@@ -22,7 +22,7 @@ from datetime import datetime, timezone, timedelta
 from pydantic import BaseModel, Field
 from typing import List, Optional
 
-mongo_url = os.environ['MONGO_URL']
+mongo_url = os.environ['MONGO_URL'].strip()
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
