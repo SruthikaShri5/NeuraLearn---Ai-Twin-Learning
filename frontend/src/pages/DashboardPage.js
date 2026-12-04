@@ -10,7 +10,6 @@ import AICompanion from "@/components/AICompanion";
 import EmotionDetector from "@/components/EmotionDetector";
 import SoundscapePanel from "@/components/SoundscapePanel";
 import AITutor from "@/components/AITutor";
-import OfflineIndicator from "@/components/OfflineIndicator";
 import AccessibilityBot from "@/components/AccessibilityBot";
 import VirtualTour from "@/components/VirtualTour";
 import MoodPicker from "@/components/MoodPicker";
@@ -30,6 +29,7 @@ import MessageChat from "@/components/MessageChat";
 import { useClassStore } from "@/lib/classStore";
 import { useAssignmentStore } from "@/lib/assignmentStore";
 import { cacheLessons, getCachedLessons } from "@/lib/offlineDB";
+import OfflineIndicator from "@/components/OfflineIndicator";
 import {
   Brain, BookOpen, BarChart3, Settings, LogOut, Trophy,
   Zap, ArrowRight, Wind, Bot, Camera, Music,
@@ -190,7 +190,7 @@ function AchievementsCard({ achievements, isJunior, headingFont }) {
   );
 }
 
-function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, onToggle, isSenior }) {
+function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, onToggle, isSenior, dueIds }) {
   return (
     <div className={`overflow-hidden ${ isSenior ? "rounded-xl border border-[#E5E7EB] bg-white" : "rounded-2xl border-2 border-[#e2e8f0] bg-white"}`} data-testid={`subject-group-${subject}`}>
       <button
@@ -218,11 +218,14 @@ function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, o
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto">
             {lessons.map((lesson) => (
               <Link key={lesson.id} to={`/lesson/${lesson.id}`} data-testid={`lesson-card-${lesson.id}`}>
-                <div className={`p-3 h-full flex flex-col gap-1 transition-all cursor-pointer ${
+                <div className={`p-3 h-full flex flex-col gap-1 transition-all cursor-pointer relative ${
                   isSenior
                     ? "rounded-lg border border-[#E5E7EB] hover:border-[#118AB2] hover:shadow-sm bg-[#FAFAFA] hover:bg-white"
                     : "rounded-xl border-2 border-[#e2e8f0] hover:border-[#118AB2] bg-[#FAFAFA] hover:bg-white"
                 }`}>
+                  {dueIds?.has(lesson.id) && (
+                    <span className="absolute top-2 right-2 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#FFD166] text-[#1A1A2E] border border-[#b8860b]">DUE</span>
+                  )}
                   <p className={`text-[#0F172A] leading-snug ${ isSenior ? "text-sm font-medium" : "font-bold text-sm"}`} style={headingFont}>
                     {lesson.title}
                   </p>
@@ -268,6 +271,13 @@ export default function DashboardPage() {
   const [showAchievements, setShowAchievements] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
   const [recoReason, setRecoReason] = useState([]);
+
+  // Show MoodPicker after every 3 quiz completions
+  useEffect(() => {
+    if (quizCountSinceReport >= 3 && !showMoodPicker) {
+      setShowMoodPicker(true);
+    }
+  }, [quizCountSinceReport]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Listen for XP updates from Focus Mode
   useEffect(() => {
@@ -326,14 +336,15 @@ export default function DashboardPage() {
     }
   }, [loading, tourCompleted, setTourActive]);
 
-  // Student heartbeat for live classroom
+  // Student heartbeat for live classroom — sends emotion state
   useEffect(() => {
     if (!user || user.role !== "student") return;
-    const interval = setInterval(() => {
-      api.post("/student/heartbeat").catch(() => {});
-    }, 60000);
-    // Ping immediately on mount
-    api.post("/student/heartbeat").catch(() => {});
+    const sendHeartbeat = () => {
+      const emotionState = useAppStore.getState().emotionState || "neutral";
+      api.post("/student/heartbeat", { emotion_state: emotionState }).catch(() => {});
+    };
+    const interval = setInterval(sendHeartbeat, 60000);
+    sendHeartbeat();
     return () => clearInterval(interval);
   }, [user]);
 
@@ -575,14 +586,16 @@ export default function DashboardPage() {
         {/* ── AI Tools Row ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-2 mb-5">
           {[
-            { label: "Neura",      icon: Sparkles, active: showCompanion, onClick: () => setShowCompanion(v => !v), testid: "companion-toggle-btn" },
-            { label: "AI Tutor",   icon: Bot,      active: showTutor,     onClick: () => setShowTutor(v => !v),     testid: "tutor-toggle-btn" },
-            { label: "Mood Cam",   icon: Camera,   active: showEmotion,   onClick: () => setShowEmotion(v => !v),   testid: "emotion-toggle-btn" },
-            { label: "Sounds",     icon: Music,    active: showSoundscape,onClick: () => setShowSoundscape(v => !v),testid: "soundscape-toggle-btn" },
-            { label: "Roadmap",    icon: Map,      active: showRoadmap,   onClick: () => setShowRoadmap(v => !v),   testid: "roadmap-toggle-btn" },
-            { label: isJunior ? "Ranks" : "Leaderboard",    icon: Trophy, active: false, onClick: () => setShowLeaderboard(true),  testid: "leaderboard-btn" },
-            { label: isJunior ? "Badges" : "Achievements",  icon: Award,  active: false, onClick: () => setShowAchievements(true), testid: "achievements-btn" },
-          ].map(({ label, icon: Icon, active, onClick, testid }) => (
+            { label: "Neura",      icon: Sparkles, active: showCompanion, onClick: () => setShowCompanion(v => !v), testid: "companion-toggle-btn", hide: false },
+            { label: "AI Tutor",   icon: Bot,      active: showTutor,     onClick: () => setShowTutor(v => !v),     testid: "tutor-toggle-btn",     hide: false },
+            // Mood Cam: hidden for hearing (visual-only) and motor (hard to position camera)
+            { label: "Mood Cam",   icon: Camera,   active: showEmotion,   onClick: () => setShowEmotion(v => !v),   testid: "emotion-toggle-btn",   hide: disability === "hearing" },
+            // Sounds: hidden for hearing users — no benefit
+            { label: "Sounds",     icon: Music,    active: showSoundscape, onClick: () => setShowSoundscape(v => !v), testid: "soundscape-toggle-btn", hide: disability === "hearing" },
+            { label: "Roadmap",    icon: Map,      active: showRoadmap,   onClick: () => setShowRoadmap(v => !v),   testid: "roadmap-toggle-btn",   hide: false },
+            { label: isJunior ? "Ranks" : "Leaderboard",   icon: Trophy, active: false, onClick: () => setShowLeaderboard(true),  testid: "leaderboard-btn",  hide: false },
+            { label: isJunior ? "Badges" : "Achievements", icon: Award,  active: false, onClick: () => setShowAchievements(true), testid: "achievements-btn", hide: false },
+          ].filter(t => !t.hide).map(({ label, icon: Icon, active, onClick, testid }) => (
             <button key={label} onClick={onClick} data-testid={testid}
               className={`inline-flex items-center gap-2 text-sm font-medium h-9 px-4 transition-all ${
                 isSenior
@@ -657,6 +670,7 @@ export default function DashboardPage() {
                     }, {})
                   ).map(([subject, subjectLessons]) => {
                     const sc = subjectColors[subject] || { bg: "bg-[#f1f5f9]", border: "border-[#e2e8f0]", text: "text-[#374151]", label: subject };
+                    const dueIds = new Set(dueReviews.map(r => r.lesson_id));
                     return (
                       <SubjectGroupCard
                         key={subject}
@@ -671,6 +685,7 @@ export default function DashboardPage() {
                           return next;
                         })}
                         isSenior={isSenior}
+                        dueIds={dueIds}
                       />
                     );
                   })}
@@ -781,6 +796,9 @@ export default function DashboardPage() {
 
             {/* Achievements mini */}
             <AchievementsCard achievements={user?.achievements} isJunior={isJunior} headingFont={headingFont} />
+
+            {/* Offline Indicator */}
+            <OfflineIndicator />
           </div>
         </div>
       </main>
@@ -809,9 +827,9 @@ export default function DashboardPage() {
       )}
 
       {/* ── Always-on utilities ────────────────────────────────────────────── */}
-      <VoiceNav />
+      {/* VoiceNav: only for disabilities that benefit from voice control */}
+      {disability !== "hearing" && disability !== "speech" && <VoiceNav />}
       <VirtualTour disability={disability} />
-      <OfflineIndicator />
       <AccessibilityBot />
     </div>
   );

@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { useGradeTheme } from "@/lib/useGradeTheme";
+import { useAuth } from "@/lib/auth-context";
 import { Focus, X, TreePine, Zap } from "lucide-react";
 import FocusTree from "./FocusTree";
 import api from "@/lib/api";
 import { toast } from "sonner";
+import { stopSoundscape } from "@/lib/soundscape";
 
 /**
  * Focus Mode Toggle Button
@@ -37,19 +39,31 @@ export function FocusModeToggle() {
 export function FocusModeOverlay() {
   const { focusMode, setFocusMode, emotionState, focusTreeMinutes, incrementFocusTree, resetFocusTree } = useAppStore();
   const { isJunior, isSenior } = useGradeTheme();
+  const { user } = useAuth();
+  const disability = user?.disability_type || "prefer_not_to_say";
   const frustrationTimerRef = useRef(null);
   const treeTimerRef = useRef(null);
   const xpAwardedRef = useRef(false);
   const [showTree, setShowTree] = useState(false);
+  const [hearingFlash, setHearingFlash] = useState(false);
 
-  // Auto-trigger after 30 continuous seconds of confused/tired
+  // Cognitive: trigger faster (10s), Hearing: visual flash instead of auto-focus
+  const triggerDelay = disability === "cognitive" ? 10000 : 30000;
+
+  // Auto-trigger after delay of confused/tired
   useEffect(() => {
     if (emotionState === "confused" || emotionState === "tired") {
       if (!frustrationTimerRef.current) {
         frustrationTimerRef.current = setTimeout(() => {
-          if (!focusMode) setFocusMode(true);
+          if (disability === "hearing") {
+            // Visual flash alert instead of focus mode overlay
+            setHearingFlash(true);
+            setTimeout(() => setHearingFlash(false), 3000);
+          } else if (!focusMode) {
+            setFocusMode(true);
+          }
           frustrationTimerRef.current = null;
-        }, 30000);
+        }, triggerDelay);
       }
     } else {
       if (frustrationTimerRef.current) {
@@ -63,12 +77,13 @@ export function FocusModeOverlay() {
         frustrationTimerRef.current = null;
       }
     };
-  }, [emotionState, focusMode, setFocusMode]);
+  }, [emotionState, focusMode, setFocusMode, triggerDelay, disability]);
 
-  // Reset XP awarded flag when focus mode exits
+  // Reset XP awarded flag and stop soundscape when focus mode exits
   useEffect(() => {
     if (!focusMode) {
       xpAwardedRef.current = false;
+      stopSoundscape();
     }
   }, [focusMode]);
 
@@ -103,6 +118,21 @@ export function FocusModeOverlay() {
       if (treeTimerRef.current) clearInterval(treeTimerRef.current);
     };
   }, [focusMode, incrementFocusTree]);
+
+  if (!focusMode && !hearingFlash) return null;
+
+  // Hearing disability: show a visual flash banner instead of focus overlay
+  if (hearingFlash) return (
+    <div className="fixed inset-0 z-50 pointer-events-none flex items-start justify-center pt-6 animate-pulse">
+      <div className="px-6 py-4 rounded-2xl border-4 border-[#FFD166] bg-[#FFFBEB] shadow-2xl flex items-center gap-3">
+        <span className="text-3xl">😕</span>
+        <div>
+          <p className="font-black text-[#b8860b] text-base">Neura noticed you might be struggling</p>
+          <p className="text-sm text-[#92400e]">Take a short break or try a different lesson</p>
+        </div>
+      </div>
+    </div>
+  );
 
   if (!focusMode) return null;
 

@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useAppStore } from "@/lib/store";
 import { useGradeTheme } from "@/lib/useGradeTheme";
+import { useAuth } from "@/lib/auth-context";
 import { X, Sparkles } from "lucide-react";
+import { speak } from "@/lib/tts";
 
 const MASCOT_URL = "/mascot.svg";
 
@@ -40,24 +42,36 @@ export default function AICompanion({ onClose }) {
   const tickRef = useRef(0);
   const { emotionState, cognitiveLoad, attentionScore } = useAppStore();
   const { isJunior } = useGradeTheme();
+  const { user } = useAuth();
+  const disability = user?.disability_type || "prefer_not_to_say";
+  const isVisual = disability === "visual";
   const [message, setMessage] = useState("");
   const [msgIndex, setMsgIndex] = useState(0);
 
   const cfg = EMOTION_CONFIG[emotionState] || EMOTION_CONFIG.neutral;
 
-  // Rotate messages every 8 seconds
+  // Rotate messages every 8 seconds — speak aloud for visual users
   useEffect(() => {
     const msgs = isJunior ? MESSAGES_JR : MESSAGES_SR;
-    setMessage(msgs[msgIndex % msgs.length]);
+    const msg = msgs[msgIndex % msgs.length];
+    setMessage(msg);
+    if (isVisual) speak(msg);
     const t = setInterval(() => {
       setMsgIndex((i) => {
         const next = (i + 1) % msgs.length;
-        setMessage(msgs[next]);
+        const nextMsg = msgs[next];
+        setMessage(nextMsg);
+        if (isVisual) speak(nextMsg);
         return next;
       });
     }, 8000);
     return () => clearInterval(t);
-  }, [isJunior, msgIndex]);
+  }, [isJunior, msgIndex, isVisual]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Speak emotion change for visual users
+  useEffect(() => {
+    if (isVisual && cfg.msg) speak(`Neura senses you are ${cfg.label}. ${cfg.msg}`);
+  }, [emotionState, isVisual]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Canvas orb animation
   useEffect(() => {
