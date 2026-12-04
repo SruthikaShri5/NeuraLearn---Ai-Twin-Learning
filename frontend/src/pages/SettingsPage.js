@@ -6,15 +6,16 @@ import { useGradeTheme } from "@/lib/useGradeTheme";
 import api from "@/lib/api";
 import { Switch } from "@/components/ui/switch";
 import { Slider } from "@/components/ui/slider";
-import { ArrowLeft, Settings, Accessibility, Volume2, Hand, RotateCcw, Save, Map, ChevronDown, Copy, Check } from "lucide-react";
+import { ArrowLeft, Settings, Accessibility, Volume2, Hand, RotateCcw, Save, Map, ChevronDown, Copy, Check, Globe, Shield } from "lucide-react";
 import { toast } from "sonner";
 import VirtualTour from "@/components/VirtualTour";
 import { DISABILITY_LABELS, getDisabilityProfile, applyDisabilityBodyClass } from "@/lib/disabilityProfiles";
+import { TTS_LANGUAGES } from "@/lib/tts";
 
 export default function SettingsPage() {
   const { user, updateUser } = useAuth();
   const navigate = useNavigate();
-  const { settings, updateSettings, setTourActive, setTourCompleted } = useAppStore();
+  const { settings, updateSettings, setTourActive, setTourCompleted, streakFreezeCount, setStreakFreezeCount } = useAppStore();
   const { isJunior, isSenior, headingFont } = useGradeTheme();
   const [localSettings, setLocalSettings] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -27,7 +28,6 @@ export default function SettingsPage() {
     if (user?.disability_type) setDisabilityType(user.disability_type);
     if (user?.grade_level) setGradeLevel(user.grade_level);
     if (user?.child_code) setChildCode(user.child_code);
-    // Fetch child code if student and not present
     if (user?.role === "student" && !user?.child_code) {
       api.get("/student/my-code").then(({ data }) => setChildCode(data.child_code)).catch(() => {});
     }
@@ -48,6 +48,7 @@ export default function SettingsPage() {
       reduceMotion: s.reduce_motion ?? false,
       hapticIntensity: s.haptic_intensity ?? "medium",
       soundscapeVolume: s.soundscape_volume ?? 50,
+      ttsLanguage: s.tts_language ?? "en-IN",
       gaze: s.input_channels?.gaze ?? false,
       voice: s.input_channels?.voice ?? false,
       gesture: s.input_channels?.gesture ?? false,
@@ -61,7 +62,6 @@ export default function SettingsPage() {
 
   const update = (key, value) => {
     setLocalSettings((s) => ({ ...s, [key]: value }));
-    // Apply immediately for UX
     updateSettings({ [key]: value });
   };
 
@@ -75,6 +75,7 @@ export default function SettingsPage() {
         reduce_motion: localSettings.reduceMotion,
         haptic_intensity: localSettings.hapticIntensity,
         soundscape_volume: localSettings.soundscapeVolume,
+        tts_language: localSettings.ttsLanguage,
         input_channels: {
           gaze: localSettings.gaze, voice: localSettings.voice,
           gesture: localSettings.gesture, touch: localSettings.touch,
@@ -86,7 +87,6 @@ export default function SettingsPage() {
         disability_type: disabilityType,
         grade_level: gradeLevel,
       });
-      // Refresh full user from server to avoid partial context overwrite
       const { data } = await api.get("/auth/me");
       if (data.user) updateUser(data.user);
       applyDisabilityBodyClass(disabilityType);
@@ -101,7 +101,7 @@ export default function SettingsPage() {
     if (!window.confirm("Reset all settings to defaults? This won't delete your learning data.")) return;
     const defaults = {
       highContrast: false, fontSize: "medium", reduceMotion: false,
-      hapticIntensity: "medium", soundscapeVolume: 50,
+      hapticIntensity: "medium", soundscapeVolume: 50, ttsLanguage: "en-IN",
       gaze: false, voice: false, gesture: false, touch: true, keyboard: true,
       federatedSharing: true,
     };
@@ -115,6 +115,7 @@ export default function SettingsPage() {
         reduce_motion: defaults.reduceMotion,
         haptic_intensity: defaults.hapticIntensity,
         soundscape_volume: defaults.soundscapeVolume,
+        tts_language: defaults.ttsLanguage,
         input_channels: {
           gaze: defaults.gaze, voice: defaults.voice,
           gesture: defaults.gesture, touch: defaults.touch,
@@ -166,7 +167,6 @@ export default function SettingsPage() {
                 ))}
               </select>
             </div>
-            {/* Child code for parent linking — students only */}
             {user?.role === "student" && (
               <div className="p-4 rounded-xl bg-[#06D6A0]/10 border-2 border-[#06D6A0]">
                 <p className="font-bold text-[#065f46] mb-1">🔗 Your Parent Link Code</p>
@@ -194,6 +194,61 @@ export default function SettingsPage() {
             )}
           </div>
         </section>
+
+        {/* Language & Voice */}
+        <section className="neura-card p-6" data-testid="settings-language">
+          <div className="flex items-center gap-2 mb-4">
+            <Globe className="w-5 h-5 text-[#118AB2]" />
+            <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Language & Voice</h2>
+          </div>
+          <div>
+            <p className="font-bold text-[#0F172A] mb-2">Text-to-Speech Language</p>
+            <div className="relative">
+              <select
+                value={localSettings.ttsLanguage}
+                onChange={(e) => update("ttsLanguage", e.target.value)}
+                data-testid="settings-tts-language"
+                className="w-full h-12 pl-4 pr-10 border-2 border-[#0F172A] rounded-xl bg-white text-[#0F172A] font-semibold text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[#118AB2]/30 cursor-pointer"
+              >
+                {Object.entries(TTS_LANGUAGES).map(([code, label]) => (
+                  <option key={code} value={code}>{label}</option>
+                ))}
+              </select>
+              <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none" />
+            </div>
+            <p className="text-xs text-[#64748B] mt-2">Voice availability depends on your device's installed language packs.</p>
+          </div>
+        </section>
+
+        {/* Streak Freeze — students only */}
+        {user?.role === "student" && (
+          <section className="neura-card p-6" data-testid="settings-streak-freeze">
+            <div className="flex items-center gap-2 mb-3">
+              <Shield className="w-5 h-5 text-[#EF476F]" />
+              <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Streak Freeze</h2>
+            </div>
+            <p className="text-sm text-[#64748B] mb-4">
+              Spend 50 XP to protect your streak for one day. You have{" "}
+              <span className="font-bold text-[#EF476F]">{streakFreezeCount}</span>{" "}
+              freeze{streakFreezeCount !== 1 ? "s" : ""} stored.
+            </p>
+            <button
+              onClick={async () => {
+                if ((user?.xp || 0) < 50) { toast.error("Not enough XP — need 50 XP"); return; }
+                try {
+                  await api.post("/user/streak-freeze");
+                  setStreakFreezeCount(streakFreezeCount + 1);
+                  toast.success(isJunior ? "🛡️ Streak Freeze saved! Your streak is protected!" : "Streak Freeze purchased — streak protected for 1 day");
+                } catch { toast.error("Could not purchase streak freeze"); }
+              }}
+              disabled={(user?.xp || 0) < 50}
+              className="neura-btn bg-[#EF476F] text-white h-11 px-6 disabled:opacity-40"
+              data-testid="settings-buy-freeze-btn"
+            >
+              🛡️ Buy Freeze (-50 XP)
+            </button>
+          </section>
+        )}
 
         {/* Accessibility */}
         <section className="neura-card p-6" data-testid="settings-accessibility">

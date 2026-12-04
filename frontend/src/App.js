@@ -22,7 +22,6 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import ForgotPasswordPage from "@/pages/ForgotPasswordPage";
 import BreathingInterface from "@/components/BreathingInterface";
 import OfflineIndicator from "@/components/OfflineIndicator";
-import AccessibilityBot from "@/components/AccessibilityBot";
 import KeyboardShortcuts from "@/components/KeyboardShortcuts";
 import { Toaster } from "@/components/ui/sonner";
 
@@ -255,6 +254,7 @@ function AppContent() {
 
       {breathingActive && <BreathingInterface />}
       <KeyboardShortcuts />
+      <OfflineIndicator />
       <Toaster position="top-right" />
     </div>
   );

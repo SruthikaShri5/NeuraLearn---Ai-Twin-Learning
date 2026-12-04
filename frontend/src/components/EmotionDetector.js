@@ -1,48 +1,181 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { useAppStore } from "@/lib/store";
-import { Camera, CameraOff, X, RefreshCw } from "lucide-react";
+import { Camera, CameraOff, X, RefreshCw, Cpu } from "lucide-react";
 
-const EMOTION_LABELS = ["neutral", "happy", "focused", "tired", "confused"];
+// ── Landmark indices (MediaPipe Face Mesh 468-point model) ──────────────────
+// Eye aspect ratio: 6 points per eye
+const LEFT_EYE  = [362, 385, 387, 263, 373, 380];
+const RIGHT_EYE = [33,  160, 158, 133, 153, 144];
+// Mouth corners + top/bottom lip
+const MOUTH_CORNERS = [61, 291];   // left, right corner
+const MOUTH_TOP     = 13;
+const MOUTH_BOTTOM  = 14;
+// Brow inner corners
+const LEFT_BROW_INNER  = 336;
+const RIGHT_BROW_INNER = 107;
+// Nose bridge (reference for brow distance normalisation)
+const NOSE_BRIDGE = 168;
+// Forehead top (for face height normalisation)
+const FOREHEAD    = 10;
+const CHIN        = 152;
 
 const EMOTION_COLORS = {
-  neutral:   "#118AB2",
-  happy:     "#06D6A0",
-  focused:   "#C8B6FF",
-  tired:     "#FFD166",
-  confused:  "#EF476F",
+  neutral:    "#118AB2",
+  happy:      "#06D6A0",
+  focused:    "#C8B6FF",
+  tired:      "#FFD166",
+  confused:   "#EF476F",
+  frustrated: "#FF6B35",
 };
 
 const EMOTION_EMOJIS = {
-  neutral:   "😐",
-  happy:     "😊",
-  focused:   "🎯",
-  tired:     "😴",
-  confused:  "🤔",
+  neutral:    "😐",
+  happy:      "😊",
+  focused:    "🎯",
+  tired:      "😴",
+  confused:   "🤔",
+  frustrated: "😤",
 };
 
+// ── Geometry helpers ────────────────────────────────────────────────────────
+function dist(a, b) {
+  return Math.sqrt((a.x - b.x) ** 2 + (a.y - b.y) ** 2);
+}
+
+// Eye Aspect Ratio — < 0.20 = closed/tired, > 0.30 = wide/alert
+function eyeAspectRatio(lm, indices) {
+  const [p1, p2, p3, p4, p5, p6] = indices.map(i => lm[i]);
+  const vertical = (dist(p2, p6) + dist(p3, p5)) / 2;
+  const horizontal = dist(p1, p4);
+  return horizontal > 0 ? vertical / horizontal : 0;
+}
+
+// Mouth curve ratio — positive = smile, negative = frown
+function mouthCurve(lm) {
+  const left   = lm[MOUTH_CORNERS[0]];
+  const right  = lm[MOUTH_CORNERS[1]];
+  const top    = lm[MOUTH_TOP];
+  const bottom = lm[MOUTH_BOTTOM];
+  const midY   = (left.y + right.y) / 2;
+  const openness = dist(top, bottom);
+  // Corner lift: positive means corners are above midpoint (smile)
+  const cornerLift = midY - (left.y + right.y) / 2;
+  return { cornerLift, openness };
+}
+
+// Brow furrow — smaller distance = furrowed (confused/frustrated)
+function browFurrow(lm, faceHeight) {
+  const leftBrow  = lm[LEFT_BROW_INNER];
+  const rightBrow = lm[RIGHT_BROW_INNER];
+  const nose      = lm[NOSE_BRIDGE];
+  const leftDist  = dist(leftBrow, nose);
+  const rightDist = dist(rightBrow, nose);
+  // Normalise by face height so it's scale-independent
+  return faceHeight > 0 ? (leftDist + rightDist) / 2 / faceHeight : 0;
+}
+
+// ── Classify emotion from landmarks ────────────────────────────────────────
+function classifyEmotion(landmarks) {
+  const lm = landmarks;
+
+  const leftEAR  = eyeAspectRatio(lm, LEFT_EYE);
+  const rightEAR = eyeAspectRatio(lm, RIGHT_EYE);
+  const avgEAR   = (leftEAR + rightEAR) / 2;
+
+  const faceHeight = dist(lm[FOREHEAD], lm[CHIN]);
+  const brow       = browFurrow(lm, faceHeight);
+  const { cornerLift, openness } = mouthCurve(lm);
+
+  // Mouth openness normalised by face height
+  const normOpen = faceHeight > 0 ? openness / faceHeight : 0;
+
+  let emotion = "neutral";
+  let confidence = 0.60;
+
+  // Tired / drowsy — eyes nearly closed
+  if (avgEAR < 0.18) {
+    emotion = "tired"; confidence = 0.82;
+  }
+  // Happy — smile (corners lifted, mouth slightly open)
+  else if (normOpen > 0.04 && cornerLift < -0.002) {
+    emotion = "happy"; confidence = 0.85;
+  }
+  // Frustrated — brow furrowed + mouth open (talking/tense)
+  else if (brow < 0.12 && normOpen > 0.03) {
+    emotion = "frustrated"; confidence = 0.75;
+  }
+  // Confused — brow furrowed, mouth closed
+  else if (brow < 0.13) {
+    emotion = "confused"; confidence = 0.70;
+  }
+  // Focused — wide eyes, neutral mouth
+  else if (avgEAR > 0.32 && normOpen < 0.03) {
+    emotion = "focused"; confidence = 0.72;
+  }
+
+  // Cognitive load: inverse of EAR (more closed = higher load)
+  const cogLoad = Math.round(Math.max(20, Math.min(90, (1 - avgEAR / 0.4) * 80 + 20)));
+  // Attention: wide eyes + low brow furrow = high attention
+  const attention = Math.round(Math.max(30, Math.min(100, avgEAR * 200 + brow * 100)));
+
+  return { emotion, confidence: Math.round(confidence * 100), cogLoad, attention };
+}
+
+// ── Fallback heuristic (brightness/motion) used when MediaPipe unavailable ─
+function heuristicEmotion(brightness, motionDelta, faceBrightness, faceVariance, frameCount) {
+  let emotion = "neutral", conf = 0.55;
+  if (faceBrightness > 165 && faceVariance > 20)       { emotion = "happy";      conf = 0.65; }
+  else if (faceBrightness > 150)                        { emotion = "happy";      conf = 0.58; }
+  else if (faceBrightness < 70)                         { emotion = "tired";      conf = 0.60; }
+  else if (faceBrightness < 90 && motionDelta < 1)      { emotion = "tired";      conf = 0.55; }
+  else if (motionDelta > 8 && faceVariance > 25)        { emotion = "frustrated"; conf = 0.58; }
+  else if (motionDelta > 4)                             { emotion = "focused";    conf = 0.62; }
+  else if (motionDelta < 0.5 && frameCount > 30
+           && faceVariance < 10)                        { emotion = "confused";   conf = 0.50; }
+  const cogLoad  = Math.round(Math.max(20, Math.min(90, 50 + motionDelta * 4 + faceVariance * 0.3)));
+  const attention = Math.round(Math.max(30, Math.min(100, faceBrightness / 1.8 + motionDelta * 2)));
+  return { emotion, confidence: Math.round(conf * 100), cogLoad, attention };
+}
+
 export default function EmotionDetector({ onClose }) {
-  const videoRef   = useRef(null);
-  const canvasRef  = useRef(null);
-  const streamRef  = useRef(null);
-  const intervalRef = useRef(null);
-  const frameCount = useRef(0);
-  const prevBright = useRef(null);
+  const videoRef    = useRef(null);
+  const canvasRef   = useRef(null);
+  const streamRef   = useRef(null);
+  const faceMeshRef = useRef(null);
+  const cameraRef   = useRef(null);
+  const intervalRef = useRef(null);   // fallback heuristic interval
+  const frameCount  = useRef(0);
+  const prevBright  = useRef(null);
+  const latestLandmarksRef = useRef(null);
 
   const { setEmotionState, setCognitiveLoad, setAttentionScore } = useAppStore();
 
-  // Use local reactive state for display
-  const [cameraActive,    setCameraActive]    = useState(false);
+  const [cameraActive,     setCameraActive]     = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
-  const [errorMsg,        setErrorMsg]        = useState(null);
-  const [detectedEmotion, setDetectedEmotion] = useState("neutral");
-  const [confidence,      setConfidence]      = useState(0);
-  const [cogLoad,         setCogLoad]         = useState(30);
-  const [attention,       setAttention]       = useState(75);
+  const [errorMsg,         setErrorMsg]         = useState(null);
+  const [detectedEmotion,  setDetectedEmotion]  = useState("neutral");
+  const [confidence,       setConfidence]       = useState(0);
+  const [cogLoad,          setCogLoad]          = useState(30);
+  const [attention,        setAttention]        = useState(75);
+  const [mode,             setMode]             = useState("loading"); // "mediapipe" | "heuristic" | "simulated"
 
-  // ── Stop everything ────────────────────────────────────────────────────────
+  // ── Push result to UI + store ─────────────────────────────────────────────
+  const pushResult = useCallback((emotion, conf, cog, att) => {
+    setDetectedEmotion(emotion);
+    setConfidence(conf);
+    setCogLoad(cog);
+    setAttention(att);
+    setEmotionState(emotion);
+    setCognitiveLoad(cog);
+    setAttentionScore(att);
+  }, [setEmotionState, setCognitiveLoad, setAttentionScore]);
+
+  // ── Stop everything ───────────────────────────────────────────────────────
   const stopAll = useCallback(() => {
+    cameraRef.current?.stop();
+    cameraRef.current = null;
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current.getTracks().forEach(t => t.stop());
       streamRef.current = null;
     }
     if (intervalRef.current) {
@@ -52,90 +185,132 @@ export default function EmotionDetector({ onClose }) {
     setCameraActive(false);
   }, []);
 
-  // ── Simulated detection (fallback) ─────────────────────────────────────────
+  // ── Simulated fallback ────────────────────────────────────────────────────
   const startSimulated = useCallback(() => {
+    setMode("simulated");
+    const EMOTIONS = ["neutral", "happy", "focused", "tired", "confused"];
     let tick = 0;
     intervalRef.current = setInterval(() => {
       tick++;
       if (tick % 8 === 0) {
-        const emotion = EMOTION_LABELS[Math.floor(Math.random() * EMOTION_LABELS.length)];
-        const conf    = 55 + Math.floor(Math.random() * 30);
-        const cog     = 30 + Math.floor(Math.random() * 40);
-        const att     = 50 + Math.floor(Math.random() * 40);
-        setDetectedEmotion(emotion);
-        setConfidence(conf);
-        setCogLoad(cog);
-        setAttention(att);
-        setEmotionState(emotion);
-        setCognitiveLoad(cog);
-        setAttentionScore(att);
+        const emotion = EMOTIONS[Math.floor(Math.random() * EMOTIONS.length)];
+        pushResult(emotion, 55 + Math.floor(Math.random() * 30),
+          30 + Math.floor(Math.random() * 40), 50 + Math.floor(Math.random() * 40));
       }
     }, 1000);
-  }, [setEmotionState, setCognitiveLoad, setAttentionScore]);
+  }, [pushResult]);
 
-  // ── Frame analysis ─────────────────────────────────────────────────────────
-  const analyzeFrame = useCallback(() => {
+  // ── Heuristic fallback (canvas brightness/motion) ────────────────────────
+  const runHeuristic = useCallback(() => {
     const video  = videoRef.current;
     const canvas = canvasRef.current;
     if (!video || !canvas || video.readyState < 2) return;
 
     const ctx = canvas.getContext("2d");
-    canvas.width  = 160;
-    canvas.height = 120;
+    canvas.width = 160; canvas.height = 120;
     ctx.drawImage(video, 0, 0, 160, 120);
+    const data = ctx.getImageData(0, 0, 160, 120).data;
 
-    const imageData = ctx.getImageData(0, 0, 160, 120).data;
     let brightness = 0;
-    for (let i = 0; i < imageData.length; i += 4) {
-      brightness += (imageData[i] + imageData[i + 1] + imageData[i + 2]) / 3;
-    }
-    brightness /= imageData.length / 4;
+    for (let i = 0; i < data.length; i += 4)
+      brightness += (data[i] + data[i+1] + data[i+2]) / 3;
+    brightness /= data.length / 4;
 
-    const motionDelta = prevBright.current !== null
-      ? Math.abs(brightness - prevBright.current)
-      : 0;
+    const motionDelta = prevBright.current !== null ? Math.abs(brightness - prevBright.current) : 0;
     prevBright.current = brightness;
     frameCount.current++;
 
-    // Heuristic emotion mapping
-    let emotion = "neutral";
-    let conf    = 0.6;
-    if (brightness > 160)                                    { emotion = "happy";   conf = 0.70; }
-    else if (brightness < 80)                                { emotion = "tired";   conf = 0.65; }
-    else if (motionDelta > 5)                                { emotion = "focused"; conf = 0.72; }
-    else if (motionDelta < 0.5 && frameCount.current > 30)  { emotion = "confused";conf = 0.55; }
+    // Face region (centre third)
+    let faceBrightness = 0, facePixels = 0, faceVariance = 0;
+    for (let y = 30; y < 90; y++) {
+      for (let x = 53; x < 107; x++) {
+        const idx = (y * 160 + x) * 4;
+        const lum = (data[idx] + data[idx+1] + data[idx+2]) / 3;
+        faceBrightness += lum; facePixels++;
+      }
+    }
+    faceBrightness = facePixels > 0 ? faceBrightness / facePixels : brightness;
+    for (let y = 30; y < 90; y++) {
+      for (let x = 53; x < 107; x++) {
+        const idx = (y * 160 + x) * 4;
+        const lum = (data[idx] + data[idx+1] + data[idx+2]) / 3;
+        faceVariance += (lum - faceBrightness) ** 2;
+      }
+    }
+    faceVariance = facePixels > 0 ? Math.sqrt(faceVariance / facePixels) : 0;
 
-    // Update every ~3 seconds (30 frames at 10fps)
     if (frameCount.current % 30 === 0) {
-      const cog = Math.round(Math.max(20, Math.min(90, 50 + motionDelta * 5)));
-      const att = Math.round(Math.max(30, Math.min(100, brightness / 2)));
+      const r = heuristicEmotion(brightness, motionDelta, faceBrightness, faceVariance, frameCount.current);
+      pushResult(r.emotion, r.confidence, r.cogLoad, r.attention);
+    }
+  }, [pushResult]);
 
-      setDetectedEmotion(emotion);
-      setConfidence(Math.round(conf * 100));
-      setCogLoad(cog);
-      setAttention(att);
-      setEmotionState(emotion);
-      setCognitiveLoad(cog);
-      setAttentionScore(att);
+  // ── Init MediaPipe Face Mesh ──────────────────────────────────────────────
+  const initMediaPipe = useCallback((stream) => {
+    if (!window.FaceMesh || !window.Camera) {
+      // MediaPipe CDN not loaded yet — use heuristic
+      setMode("heuristic");
+      intervalRef.current = setInterval(runHeuristic, 100);
+      return;
     }
 
-    // Draw face bounding box overlay
-    ctx.strokeStyle = "#06D6A0";
-    ctx.lineWidth   = 2;
-    ctx.strokeRect(40, 20, 80, 80);
-    ctx.fillStyle   = "#06D6A0";
-    ctx.font        = "10px Nunito";
-    ctx.fillText(emotion, 40, 115);
-  }, [setEmotionState, setCognitiveLoad, setAttentionScore]);
+    try {
+      const faceMesh = new window.FaceMesh({
+        locateFile: (file) =>
+          `https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/${file}`,
+      });
 
-  // ── Start camera ───────────────────────────────────────────────────────────
+      faceMesh.setOptions({
+        maxNumFaces: 1,
+        refineLandmarks: true,
+        minDetectionConfidence: 0.5,
+        minTrackingConfidence: 0.5,
+      });
+
+      faceMesh.onResults((results) => {
+        if (!results.multiFaceLandmarks?.length) return;
+        latestLandmarksRef.current = results.multiFaceLandmarks[0];
+      });
+
+      faceMeshRef.current = faceMesh;
+
+      const camera = new window.Camera(videoRef.current, {
+        onFrame: async () => {
+          if (videoRef.current && faceMeshRef.current) {
+            await faceMeshRef.current.send({ image: videoRef.current });
+          }
+          // Process latest landmarks every ~10 frames (~300ms at 30fps)
+          frameCount.current++;
+          if (frameCount.current % 10 === 0 && latestLandmarksRef.current) {
+            const r = classifyEmotion(latestLandmarksRef.current);
+            pushResult(r.emotion, r.confidence, r.cogLoad, r.attention);
+          }
+        },
+        width: 320,
+        height: 240,
+      });
+
+      cameraRef.current = camera;
+      camera.start().then(() => {
+        setCameraActive(true);
+        setMode("mediapipe");
+      }).catch(() => {
+        setMode("heuristic");
+        intervalRef.current = setInterval(runHeuristic, 100);
+      });
+
+    } catch {
+      setMode("heuristic");
+      intervalRef.current = setInterval(runHeuristic, 100);
+    }
+  }, [pushResult, runHeuristic]);
+
+  // ── Start camera ──────────────────────────────────────────────────────────
   const startCamera = useCallback(async () => {
     stopAll();
     setErrorMsg(null);
-    // Reset video element before attaching new stream
-    if (videoRef.current) {
-      videoRef.current.srcObject = null;
-    }
+    if (videoRef.current) videoRef.current.srcObject = null;
+
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 320, height: 240, facingMode: "user" },
@@ -146,19 +321,18 @@ export default function EmotionDetector({ onClose }) {
         videoRef.current.srcObject = stream;
         const tryPlay = () => {
           videoRef.current?.play()
-            .then(() => setCameraActive(true))
-            .catch(() => {
-              // Retry once after short delay (needed on some mobile browsers)
-              setTimeout(() => {
-                videoRef.current?.play().then(() => setCameraActive(true)).catch(() => {});
-              }, 300);
-            });
+            .then(() => {
+              setCameraActive(true);
+              initMediaPipe(stream);
+            })
+            .catch(() => setTimeout(() => {
+              videoRef.current?.play()
+                .then(() => { setCameraActive(true); initMediaPipe(stream); })
+                .catch(() => {});
+            }, 300));
         };
-        if (videoRef.current.readyState >= 1) {
-          tryPlay();
-        } else {
-          videoRef.current.onloadedmetadata = tryPlay;
-        }
+        if (videoRef.current.readyState >= 1) tryPlay();
+        else videoRef.current.onloadedmetadata = tryPlay;
       }
     } catch (err) {
       if (err.name === "NotAllowedError") {
@@ -169,25 +343,27 @@ export default function EmotionDetector({ onClose }) {
       }
       startSimulated();
     }
-  }, [stopAll, startSimulated]);
+  }, [stopAll, initMediaPipe, startSimulated]);
 
-  // Start frame analysis loop when camera is active
-  useEffect(() => {
-    if (cameraActive) {
-      intervalRef.current = setInterval(analyzeFrame, 100); // 10 fps
-    }
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-    };
-  }, [cameraActive, analyzeFrame]);
-
-  // Auto-start on mount
   useEffect(() => {
     startCamera();
     return () => stopAll();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const color = EMOTION_COLORS[detectedEmotion] || "#118AB2";
+
+  const modeLabel = mode === "mediapipe"  ? "LIVE · AI"
+                  : mode === "heuristic"  ? "LIVE · Heuristic"
+                  : mode === "simulated"  ? "SIM"
+                  : "…";
+
+  const modeColor = mode === "mediapipe"  ? "bg-[#06D6A0]/20 text-[#06D6A0]"
+                  : mode === "heuristic"  ? "bg-[#FFD166]/20 text-[#b8860b]"
+                  : "bg-[#64748B]/20 text-[#94a3b8]";
+
+  const dotColor  = mode === "mediapipe"  ? "bg-[#06D6A0] animate-pulse"
+                  : mode === "heuristic"  ? "bg-[#FFD166] animate-pulse"
+                  : "bg-[#64748B]";
 
   return (
     <div
@@ -196,62 +372,47 @@ export default function EmotionDetector({ onClose }) {
       role="complementary"
       aria-label="Emotion detection panel"
     >
-      {/* ── Header ── */}
+      {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-[#0F172A]">
         <div className="flex items-center gap-2">
           <Camera className="w-4 h-4 text-[#06D6A0]" />
           <span className="text-sm font-bold text-white" style={{ fontFamily: "Fredoka, sans-serif" }}>
             Emotion Detector
           </span>
-          {/* Live / Sim badge */}
-          <span className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${
-            cameraActive ? "bg-[#EF476F]/20 text-[#EF476F]" : "bg-[#64748B]/20 text-[#94a3b8]"
-          }`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${cameraActive ? "bg-[#EF476F] animate-pulse" : "bg-[#64748B]"}`} />
-            {cameraActive ? "LIVE" : "SIM"}
+          <span className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${modeColor}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+            {modeLabel}
           </span>
         </div>
         <div className="flex items-center gap-1">
-          {/* Retry camera button */}
-          {!cameraActive && (
-            <button
-              onClick={startCamera}
-              className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white"
-              title="Retry camera"
-              aria-label="Retry camera"
-            >
+          {mode !== "mediapipe" && (
+            <button onClick={startCamera} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white" title="Retry" aria-label="Retry camera">
               <RefreshCw className="w-3.5 h-3.5" />
             </button>
           )}
-          <button
-            onClick={onClose}
-            className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white"
-            aria-label="Close emotion detector"
-            data-testid="emotion-close-btn"
-          >
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white" aria-label="Close emotion detector" data-testid="emotion-close-btn">
             <X className="w-4 h-4" />
           </button>
         </div>
       </div>
 
-      {/* ── Camera feed — always rendered, hidden until active ── */}
+      {/* Camera feed */}
       <div className="relative w-full bg-[#0F172A]" style={{ height: "160px" }}>
-        {/* Video always in DOM so ref is available before play() */}
         <video
           ref={videoRef}
           className="w-full h-full object-cover"
-          autoPlay
-          muted
-          playsInline
+          autoPlay muted playsInline
           style={{ transform: "scaleX(-1)", display: cameraActive ? "block" : "none" }}
           aria-label="Camera feed for emotion detection"
         />
         <canvas ref={canvasRef} className="hidden" aria-hidden="true" />
+
         {cameraActive && (
           <div className="absolute bottom-2 left-2 px-2 py-1 rounded-lg text-xs font-bold text-white" style={{ background: "rgba(0,0,0,0.5)" }}>
             {EMOTION_EMOJIS[detectedEmotion]} {detectedEmotion}
           </div>
         )}
+
         {!cameraActive && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
             <CameraOff className="w-10 h-10 text-white/30" />
@@ -260,29 +421,23 @@ export default function EmotionDetector({ onClose }) {
                 ? "Camera access blocked.\nAllow camera in browser settings."
                 : "No camera detected.\nSimulated detection active."}
             </p>
-            <button
-              onClick={startCamera}
-              className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#118AB2]/20 text-[#118AB2] hover:bg-[#118AB2]/30 border border-[#118AB2]/40"
-            >
+            <button onClick={startCamera} className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#118AB2]/20 text-[#118AB2] hover:bg-[#118AB2]/30 border border-[#118AB2]/40">
               <RefreshCw className="w-3 h-3" /> Try Again
             </button>
           </div>
         )}
       </div>
 
-      {/* ── Error message ── */}
+      {/* Error message */}
       {errorMsg && (
         <div className="px-4 py-2 bg-[#FFD166]/10 border-b border-[#FFD166]/30">
           <p className="text-xs text-[#b8860b] font-semibold">{errorMsg}</p>
         </div>
       )}
 
-      {/* ── Detected emotion ── */}
+      {/* Detected emotion */}
       <div className="px-4 pt-3 pb-2">
-        <div
-          className="flex items-center gap-3 p-3 rounded-xl border-2 mb-3"
-          style={{ borderColor: color, backgroundColor: color + "15" }}
-        >
+        <div className="flex items-center gap-3 p-3 rounded-xl border-2 mb-3" style={{ borderColor: color, backgroundColor: color + "15" }}>
           <span className="text-3xl" aria-hidden="true">{EMOTION_EMOJIS[detectedEmotion] || "😐"}</span>
           <div className="flex-1">
             <p className="font-bold text-[#0F172A] capitalize text-sm" style={{ fontFamily: "Fredoka, sans-serif" }}>
@@ -290,37 +445,35 @@ export default function EmotionDetector({ onClose }) {
             </p>
             <div className="flex items-center gap-2 mt-1">
               <div className="flex-1 h-1.5 bg-[#e2e8f0] rounded-full overflow-hidden">
-                <div
-                  className="h-full rounded-full transition-all duration-500"
-                  style={{ width: `${confidence}%`, backgroundColor: color }}
-                />
+                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${confidence}%`, backgroundColor: color }} />
               </div>
               <span className="text-xs font-bold text-[#64748B]">{confidence}%</span>
             </div>
           </div>
         </div>
 
-        {/* ── Cognitive metrics ── */}
+        {/* Metrics */}
         <div className="grid grid-cols-2 gap-2 mb-3">
           <div className="p-2.5 rounded-xl bg-[#118AB2]/10 text-center">
             <p className="text-[10px] font-bold text-[#64748B] mb-0.5">Cognitive Load</p>
-            <p className="text-xl font-bold text-[#118AB2]" style={{ fontFamily: "Fredoka, sans-serif" }}>
-              {cogLoad}%
-            </p>
+            <p className="text-xl font-bold text-[#118AB2]" style={{ fontFamily: "Fredoka, sans-serif" }}>{cogLoad}%</p>
           </div>
           <div className="p-2.5 rounded-xl bg-[#06D6A0]/10 text-center">
             <p className="text-[10px] font-bold text-[#64748B] mb-0.5">Attention</p>
-            <p className="text-xl font-bold text-[#06D6A0]" style={{ fontFamily: "Fredoka, sans-serif" }}>
-              {attention}%
-            </p>
+            <p className="text-xl font-bold text-[#06D6A0]" style={{ fontFamily: "Fredoka, sans-serif" }}>{attention}%</p>
           </div>
         </div>
 
-        <p className="text-[10px] text-[#94a3b8] text-center pb-2">
-          {cameraActive
-            ? "Analysing brightness & motion patterns (heuristic PoC)"
-            : "Simulated detection — allow camera for heuristic analysis"}
-        </p>
+        <div className="flex items-center gap-1.5 justify-center pb-2">
+          <Cpu className="w-3 h-3 text-[#94a3b8]" />
+          <p className="text-[10px] text-[#94a3b8] text-center">
+            {mode === "mediapipe"
+              ? "MediaPipe Face Mesh · 468 landmarks · EAR + brow + mouth"
+              : mode === "heuristic"
+              ? "Brightness & motion heuristics (MediaPipe loading…)"
+              : "Simulated — allow camera for real detection"}
+          </p>
+        </div>
       </div>
     </div>
   );

@@ -1,15 +1,32 @@
-/* NeuraLearn Service Worker v8 — Clone fix */
-const CACHE_NAME = 'neuralearn-v8';
-const API_CACHE = 'neuralearn-api-v8';
+/* NeuraLearn Service Worker v9 — OpenDyslexic offline cache */
+const CACHE_NAME = 'neuralearn-v9';
+const API_CACHE = 'neuralearn-api-v9';
 
 const SHELL_ASSETS = ['/manifest.json', '/mascot.svg'];
 
-// Install: cache only non-html shell assets
+// CDN fonts to cache for offline use
+const FONT_URLS = [
+  'https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/open-dyslexic-regular.css',
+  'https://cdn.jsdelivr.net/npm/open-dyslexic@1.0.3/fonts/OpenDyslexic-Regular.otf',
+];
+
+// Install: cache shell assets + OpenDyslexic font for offline use
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.addAll(SHELL_ASSETS).catch(() => {})
-    )
+    Promise.all([
+      caches.open(CACHE_NAME).then((cache) =>
+        cache.addAll(SHELL_ASSETS).catch(() => {})
+      ),
+      caches.open(CACHE_NAME).then((cache) =>
+        Promise.all(
+          FONT_URLS.map((url) =>
+            fetch(url, { mode: 'cors' })
+              .then((res) => { if (res.ok) cache.put(url, res); })
+              .catch(() => {}) // silently skip if offline at install time
+          )
+        )
+      ),
+    ])
   );
   self.skipWaiting();
 });
@@ -54,6 +71,23 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('/index.html').then((r) => r || fetch('/index.html')))
+    );
+    return;
+  }
+
+  // CDN fonts (OpenDyslexic): cache-first so they work offline
+  if (url.hostname.includes('jsdelivr.net') || url.hostname.includes('cdn.jsdelivr.net')) {
+    event.respondWith(
+      caches.match(request).then((cached) => {
+        if (cached) return cached;
+        return fetch(request).then((res) => {
+          if (res.ok) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(request, clone));
+          }
+          return res;
+        }).catch(() => new Response('', { status: 503 }));
+      })
     );
     return;
   }

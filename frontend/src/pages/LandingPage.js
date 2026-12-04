@@ -1,13 +1,198 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
+import api from "@/lib/api";
 import {
   Brain, BookOpen, Heart, Shield, Sparkles, ArrowRight,
   Users, Zap, GraduationCap, CheckCircle, Star, Target,
-  RefreshCw, Mic, Wind, BarChart3, LogOut
+  RefreshCw, Mic, Wind, BarChart3, LogOut, Eye
 } from "lucide-react";
 
+// ——— Neura Orb: mouse-reactive canvas orb for landing page ———
+function NeuraOrbCanvas() {
+  const canvasRef = useRef(null);
+  const mouseRef = useRef({ x: 0.5, y: 0.5 });
+  const frameRef = useRef(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    let t = 0;
+
+    const onMove = (e) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseRef.current = {
+        x: (e.clientX - rect.left) / rect.width,
+        y: (e.clientY - rect.top) / rect.height,
+      };
+    };
+    window.addEventListener("mousemove", onMove);
+
+    const draw = () => {
+      const W = canvas.width = canvas.offsetWidth;
+      const H = canvas.height = canvas.offsetHeight;
+      const cx = W / 2, cy = H / 2;
+      const r = Math.min(W, H) * 0.38;
+      ctx.clearRect(0, 0, W, H);
+
+      const mx = mouseRef.current.x;
+      const my = mouseRef.current.y;
+      // Colour shifts with mouse position
+      const hue1 = Math.round(200 + mx * 60);  // 200–260 (blue–purple)
+      const hue2 = Math.round(160 + my * 60);  // 160–220 (teal–blue)
+
+      // Outer glow
+      const glow = ctx.createRadialGradient(cx, cy, r * 0.3, cx, cy, r * 1.4);
+      glow.addColorStop(0, `hsla(${hue1},80%,65%,0.18)`);
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.4, 0, Math.PI * 2); ctx.fill();
+
+      // Core orb
+      const grad = ctx.createRadialGradient(
+        cx - r * 0.25 + mx * r * 0.3, cy - r * 0.25 + my * r * 0.3, r * 0.05,
+        cx, cy, r
+      );
+      grad.addColorStop(0, `hsla(${hue1},90%,85%,0.95)`);
+      grad.addColorStop(0.5, `hsla(${hue2},80%,60%,0.9)`);
+      grad.addColorStop(1, `hsla(${hue1 + 30},70%,40%,0.85)`);
+      ctx.fillStyle = grad;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+
+      // Animated ring
+      ctx.save();
+      ctx.strokeStyle = `hsla(${hue1},80%,70%,0.5)`;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.lineDashOffset = -t * 0.8;
+      ctx.beginPath(); ctx.arc(cx, cy, r + 14 + Math.sin(t * 0.04) * 4, 0, Math.PI * 2);
+      ctx.stroke(); ctx.restore();
+
+      // Floating particles
+      for (let i = 0; i < 6; i++) {
+        const angle = (t * 0.02) + (i * Math.PI * 2) / 6;
+        const pr = r * 0.72 + Math.sin(t * 0.05 + i) * r * 0.12;
+        const px = cx + Math.cos(angle) * pr;
+        const py = cy + Math.sin(angle) * pr;
+        ctx.fillStyle = `hsla(${hue2 + i * 15},80%,75%,0.7)`;
+        ctx.beginPath(); ctx.arc(px, py, 3.5, 0, Math.PI * 2); ctx.fill();
+      }
+
+      t++;
+      frameRef.current = requestAnimationFrame(draw);
+    };
+    draw();
+    return () => {
+      cancelAnimationFrame(frameRef.current);
+      window.removeEventListener("mousemove", onMove);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="w-full h-full"
+      style={{ display: "block" }}
+      aria-hidden="true"
+    />
+  );
+}
+
+// ——— Live Impact Counter ———
+function ImpactCounter() {
+  const [stats, setStats] = useState(null);
+  const [displayed, setDisplayed] = useState({ lessons_completed: 0, students_helped: 0, hours_of_learning: 0 });
+
+  useEffect(() => {
+    api.get("/stats").then(r => setStats(r.data)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (!stats) return;
+    const keys = ["lessons_completed", "students_helped", "hours_of_learning"];
+    const duration = 1200;
+    const steps = 40;
+    let step = 0;
+    const interval = setInterval(() => {
+      step++;
+      const progress = step / steps;
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayed({
+        lessons_completed: Math.round((stats.lessons_completed || 0) * eased),
+        students_helped: Math.round((stats.students_helped || 0) * eased),
+        hours_of_learning: Math.round((stats.hours_of_learning || 0) * eased),
+      });
+      if (step >= steps) clearInterval(interval);
+    }, duration / steps);
+    return () => clearInterval(interval);
+  }, [stats]);
+
+  const items = [
+    { key: "lessons_completed", label: "Lessons Completed", suffix: "+", color: "#118AB2" },
+    { key: "students_helped", label: "Students Helped", suffix: "+", color: "#06D6A0" },
+    { key: "hours_of_learning", label: "Hours of Learning", suffix: "h", color: "#FFD166" },
+  ];
+
+  return (
+    <section className="py-10 px-4 sm:px-6" style={{ background: "#0F172A" }}>
+      <div className="max-w-4xl mx-auto">
+        <p className="text-center text-xs font-bold uppercase tracking-widest text-[#64748B] mb-6">Live Platform Impact</p>
+        <div className="grid grid-cols-3 gap-6">
+          {items.map(item => (
+            <div key={item.key} className="text-center">
+              <p className="text-3xl sm:text-4xl font-black mb-1" style={{ fontFamily: "Fredoka, sans-serif", color: item.color }}>
+                {displayed[item.key]}{item.suffix}
+              </p>
+              <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#94A3B8" }}>{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ——— WCAG Badge ———
+function WCAGBadge() {
+  const [showTooltip, setShowTooltip] = useState(false);
+  return (
+    <div className="relative inline-block">
+      <button
+        onMouseEnter={() => setShowTooltip(true)}
+        onMouseLeave={() => setShowTooltip(false)}
+        onFocus={() => setShowTooltip(true)}
+        onBlur={() => setShowTooltip(false)}
+        className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border"
+        style={{ background: "white", borderColor: "#E5E7EB", color: "#374151" }}
+        aria-label="WCAG AAA Compliant - click for details"
+      >
+        <CheckCircle className="w-3.5 h-3.5 text-[#06D6A0]" /> WCAG AAA
+      </button>
+      {showTooltip && (
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-64 p-3 rounded-xl border-2 border-[#1A1A2E] bg-white shadow-xl z-50 text-left">
+          <p className="font-bold text-xs text-[#1A1A2E] mb-2">WCAG AAA Compliance</p>
+          <ul className="space-y-1">
+            {[
+              "Skip-to-content link",
+              "Full keyboard navigation",
+              "Screen reader (aria-label, aria-live)",
+              "4.5:1+ colour contrast ratios",
+              "OpenDyslexic font support",
+              "Reduce motion toggle",
+              "Voice navigation (15+ commands)",
+            ].map(item => (
+              <li key={item} className="flex items-center gap-1.5 text-[10px] text-[#374151]">
+                <CheckCircle className="w-3 h-3 text-[#06D6A0] shrink-0" /> {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </div>
+  );
+}
 const MASCOT_URL = "https://static.prod-images.emergentagent.com/jobs/3e9d1e6d-1ec4-4242-b98e-375a3fb3e12c/images/0d5a58ad11917c107d19197bb800270b2ab4affe5ac9d9ef444167284e0b11be.png";
 const KIDS_URL = "https://images.pexels.com/photos/8617938/pexels-photo-8617938.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940";
 const TEACHER_URL = "https://images.pexels.com/photos/8613089/pexels-photo-8613089.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940";
@@ -120,6 +305,78 @@ const ROLES = [
     cta: "Parent Signup",
   },
 ];
+
+const SIMULATION_MODES = [
+  { id: "dyslexia",  label: "Dyslexia",  bodyClass: "disability-dyslexia",  color: "#FFD166", desc: "OpenDyslexic font, extra spacing" },
+  { id: "visual",   label: "Visual",    bodyClass: "disability-visual",    color: "#118AB2", desc: "High contrast, large text" },
+  { id: "motor",    label: "Motor",     bodyClass: "disability-motor",     color: "#06D6A0", desc: "Large touch targets" },
+  { id: "cognitive",label: "Cognitive", bodyClass: "disability-cognitive", color: "#C8B6FF", desc: "No animations, simplified" },
+  { id: "hearing",  label: "Hearing",   bodyClass: "disability-hearing",   color: "#EF476F", desc: "Visual cues, no audio" },
+];
+
+function DisabilitySimulator() {
+  const [active, setActive] = useState(null);
+  const timerRef = useRef(null);
+
+  const simulate = (mode) => {
+    SIMULATION_MODES.forEach(m => document.body.classList.remove(m.bodyClass));
+    clearTimeout(timerRef.current);
+    if (active === mode.id) { setActive(null); return; }
+    document.body.classList.add(mode.bodyClass);
+    setActive(mode.id);
+    toast(`👁️ Simulating ${mode.label} mode — auto-resets in 60s`, { duration: 4000 });
+    timerRef.current = setTimeout(() => {
+      document.body.classList.remove(mode.bodyClass);
+      setActive(null);
+    }, 60000);
+  };
+
+  useEffect(() => () => {
+    SIMULATION_MODES.forEach(m => document.body.classList.remove(m.bodyClass));
+    clearTimeout(timerRef.current);
+  }, []);
+
+  return (
+    <section className="py-12 px-4 sm:px-6" style={{ background: "#F8FAFC" }}>
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-black border-2 mb-3" style={{ background: "#EF476F", borderColor: "#1A1A2E", color: "white" }}>
+            <Eye className="w-3.5 h-3.5" /> Try It Yourself
+          </div>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-2" style={{ fontFamily: "Fredoka, sans-serif", color: "#1A1A2E" }}>
+            Experience Each Disability Mode
+          </h2>
+          <p className="text-sm max-w-xl mx-auto" style={{ color: "#6B7280" }}>
+            Click any mode to experience how NeuraLearn transforms for that student. Auto-resets after 60 seconds.
+          </p>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          {SIMULATION_MODES.map((mode) => (
+            <button
+              key={mode.id}
+              onClick={() => simulate(mode)}
+              className="p-4 rounded-2xl border-2 flex flex-col items-center gap-2 text-center transition-all hover:-translate-y-1 hover:shadow-lg"
+              style={{
+                borderColor: active === mode.id ? mode.color : "#E5E7EB",
+                background: active === mode.id ? mode.color + "20" : "white",
+                boxShadow: active === mode.id ? `0 0 0 3px ${mode.color}40` : undefined,
+              }}
+            >
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center border-2" style={{ background: mode.color, borderColor: "#1A1A2E" }}>
+                <Shield className="w-5 h-5 text-white" />
+              </div>
+              <p className="font-bold text-sm" style={{ color: "#1A1A2E" }}>{mode.label}</p>
+              <p className="text-[10px] leading-tight" style={{ color: "#6B7280" }}>{mode.desc}</p>
+              {active === mode.id && (
+                <span className="text-[10px] font-black px-2 py-0.5 rounded-full" style={{ background: mode.color, color: "#1A1A2E" }}>ACTIVE</span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export default function LandingPage() {
   const { user, logout, loading } = useAuth();
@@ -279,7 +536,7 @@ export default function LandingPage() {
 
                 {/* Trust badges */}
                 <div className="flex flex-wrap gap-2 pt-2">
-                  {["CBSE Aligned", "WCAG AAA", "Offline PWA", "Free to Use", "Class 1-12"].map((b) => (
+                  {["CBSE Aligned", "Offline PWA", "Free to Use", "Class 1-12"].map((b) => (
                     <div
                       key={b}
                       className="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full border"
@@ -288,10 +545,11 @@ export default function LandingPage() {
                       <CheckCircle className="w-3.5 h-3.5 text-[#06D6A0]" /> {b}
                     </div>
                   ))}
+                  <WCAGBadge />
                 </div>
               </div>
 
-              {/* Right - mascot */}
+              {/* Right - Neura Orb */}
               <div className="flex justify-center lg:justify-end">
                 <div className="relative p-8">
                   {/* Floating badge - top right */}
@@ -305,19 +563,11 @@ export default function LandingPage() {
                   <div
                     className="w-56 h-56 lg:w-72 lg:h-72 rounded-[2rem] overflow-hidden relative z-10"
                     style={{
-                      background: "#000000",
-                      padding: "5px",
                       background: "linear-gradient(135deg, #FFD6BA, #C8B6FF, #118AB2)",
                       boxShadow: "8px 8px 0px #1A1A2E",
                     }}
                   >
-                    <div className="w-full h-full rounded-[1.5rem] overflow-hidden bg-black flex items-center justify-center">
-                      <img
-                        src={MASCOT_URL}
-                        alt="Neura mascot"
-                        className="w-[85%] h-[85%] object-contain float-animation"
-                      />
-                    </div>
+                    <NeuraOrbCanvas />
                   </div>
 
                   {/* Floating badge - bottom left */}
@@ -346,6 +596,9 @@ export default function LandingPage() {
             ))}
           </div>
         </section>
+
+        {/* Live Impact Counter */}
+        <ImpactCounter />
 
         {/* "-€ Grade Bands "-€ */}
         <section id="grades" className="py-12 px-4 sm:px-6" style={{ background: "transparent" }}>
@@ -461,6 +714,9 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        {/* Disability Simulator */}
+        <DisabilitySimulator />
 
         {/* "-€ Roles "-€ */}
         <section id="roles" className="py-12 px-4 sm:px-6" style={{ background: "transparent" }}>

@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, ArrowRight, Check, X, BookOpen, Brain, Trophy, Sparkles,
-  RefreshCw, Volume2, VolumeX, ChevronRight, ChevronLeft, Lightbulb, Target, PenLine, StickyNote, PlayCircle } from "lucide-react";
+  RefreshCw, Volume2, VolumeX, ChevronRight, ChevronLeft, Lightbulb, Target, PenLine, StickyNote, PlayCircle, Globe } from "lucide-react";
 import { getAdaptationText, highlightKeywords } from "@/lib/lessonUtils";
 import { getDisabilityProfile } from "@/lib/disabilityProfiles";
 import Confetti from "react-confetti";
@@ -18,6 +18,17 @@ import VideoPlayer from "@/components/VideoPlayer";
 import VoiceAssistant from "@/components/VoiceAssistant";
 import { speak, stopSpeaking } from "@/lib/tts";
 import { cacheLessons, getCachedLessons } from "@/lib/offlineDB";
+
+const TRANSLATE_LANGS = [
+  { code: "en", label: "English" },
+  { code: "hi", label: "हिंदी" },
+  { code: "ta", label: "தமிழ்" },
+  { code: "te", label: "తెలుగు" },
+  { code: "kn", label: "ಕನ್ನಡ" },
+  { code: "ml", label: "മലയാളം" },
+  { code: "mr", label: "मराठी" },
+  { code: "bn", label: "বাংলা" },
+];
 
 // "--€ Caption Overlay for Hearing disability "--------------------------------€
 function CaptionOverlay({ text }) {
@@ -219,6 +230,10 @@ export default function LessonPage() {
   const disability = user?.disability_type || "prefer_not_to_say";
   const profile = user?.learning_profile || {};
   const dna = profile;
+
+  // Keep a ref to user so submitQuiz never has a stale closure
+  const userRef = useRef(user);
+  useEffect(() => { userRef.current = user; }, [user]);
   
   // Empowerment Flags
   const isTTSActive = profile.tts_active;
@@ -239,10 +254,30 @@ export default function LessonPage() {
   const [showConfetti, setShowConfetti] = useState(false);
   const [startTime] = useState(Date.now());
   const [nextReviewDate, setNextReviewDate] = useState(null);
+  const [translateLang, setTranslateLang] = useState("en");
+  const [translating, setTranslating] = useState(false);
+  const [translated, setTranslated] = useState(null); // { introduction, explanation }
 
   // Derive currentQuestion early (before any callbacks that reference it)
   const quiz = lesson?.quiz || [];
   const currentQuestion = quiz[currentQ];
+
+  const handleTranslate = async (langCode) => {
+    setTranslateLang(langCode);
+    if (langCode === "en") { setTranslated(null); return; }
+    setTranslating(true);
+    try {
+      const { data } = await api.post("/ai/translate-lesson", { lesson_id: lessonId, language_code: langCode });
+      setTranslated({ introduction: data.introduction, explanation: data.explanation });
+      toast(data.cached ? "🌐 Translation loaded" : "🌐 Translated via AI", { duration: 2000 });
+    } catch {
+      toast.error("Translation failed — showing English");
+      setTranslateLang("en");
+    } finally { setTranslating(false); }
+  };
+
+  const displayIntro = translated?.introduction || lesson?.introduction || "";
+  const displayExplanation = translated?.explanation || lesson?.explanation || "";
 
   // Dynamic tracking state
   const [metrics, setMetrics] = useState({
@@ -321,7 +356,7 @@ export default function LessonPage() {
       // Refresh user profile (non-blocking)
       api.get("/auth/me").then(r => {
         if (r.data.user) {
-          const oldProfile = user?.learning_profile || {};
+          const oldProfile = userRef.current?.learning_profile || {};
           const newProfile = r.data.user?.learning_profile || {};
           updateUser(r.data.user);
           // DNA Evolution toast — dramatic and visible for demo
@@ -457,11 +492,11 @@ export default function LessonPage() {
   // Auto-read for Visual Independence
   useEffect(() => {
     if (lesson && isTTSActive && phase === 'learn') {
-      const text = `${lesson.title}. ${lesson.introduction}. ${lesson.explanation}`;
+      const text = `${lesson.title}. ${displayIntro}. ${displayExplanation}`;
       speak(text);
     }
     return () => stopSpeaking();
-  }, [lesson, isTTSActive, phase]);
+  }, [lesson, isTTSActive, phase, translated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (loading || !lesson) {
     return (
@@ -470,11 +505,6 @@ export default function LessonPage() {
       </div>
     );
   }
-
-  // Split explanation into steps for cognitive
-  const explanationSteps = lesson.explanation
-    ? lesson.explanation.split(". ").filter(s => s.trim().length > 5).map(s => s.trim() + (s.endsWith(".") ? "" : "."))
-    : [lesson.explanation];
 
   // Hints from examples for cognitive
   const hints = lesson.examples?.map(e => `${e.problem} → ${e.answer}`) || [];
@@ -523,9 +553,23 @@ export default function LessonPage() {
               <h1 className={`font-bold text-[#0F172A] ${isJunior ? "text-3xl" : "text-2xl"}`} style={headingFont}>
                 {lesson.title}
               </h1>
-              {(disability === "visual" || disability === "dyslexia") && (
-                <ReadAloudBtn text={`${lesson.title}. ${lesson.introduction}. ${lesson.explanation}`} label="Read lesson" />
-              )}
+              <div className="flex items-center gap-2 shrink-0">
+                {(disability === "visual" || disability === "dyslexia") && (
+                  <ReadAloudBtn text={`${lesson.title}. ${displayIntro}. ${displayExplanation}`} label="Read lesson" />
+                )}
+                <div className="relative">
+                  <select
+                    value={translateLang}
+                    onChange={e => handleTranslate(e.target.value)}
+                    disabled={translating}
+                    className="h-8 pl-7 pr-2 text-xs font-bold border-2 border-[#0F172A] rounded-lg bg-white appearance-none cursor-pointer disabled:opacity-50"
+                    aria-label="Translate lesson"
+                  >
+                    {TRANSLATE_LANGS.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
+                  </select>
+                  <Globe className="absolute left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#64748B] pointer-events-none" />
+                </div>
+              </div>
             </div>
 
             {/* Learning DNA personalisation badge */}
@@ -560,7 +604,7 @@ export default function LessonPage() {
                 </div>
                 {disability === "visual" && <ReadAloudBtn text={lesson.introduction} label="Read" />}
               </div>
-              <p className="text-[#334155] text-lg leading-relaxed">{lesson.introduction}</p>
+              <p className="text-[#334155] text-lg leading-relaxed">{displayIntro}</p>
             </div>
 
             {/* Video Lesson Section */}
@@ -600,7 +644,7 @@ export default function LessonPage() {
 
               {/* 1. DYSLEXIA: Always apply fonts/spacing regardless of DNA */}
               {disability === "dyslexia" && (
-                <div className="text-[#334155] text-lg leading-loose space-y-2" dangerouslySetInnerHTML={{ __html: highlightKeywords(lesson.explanation, lesson.key_concepts?.slice(0, 5) || [lesson.title]).split(". ").map((s) => `<p class="mb-2">• ${s.trim()}${s.endsWith(".") ? "" : "."}</p>`).join("") }} />
+                <div className="text-[#334155] text-lg leading-loose space-y-2" dangerouslySetInnerHTML={{ __html: highlightKeywords(displayExplanation, lesson.key_concepts?.slice(0, 5) || [lesson.title]).split(". ").map((s) => `<p class="mb-2">• ${s.trim()}${s.endsWith(".") ? "" : "."}</p>`).join("") }} />
               )}
 
               {/* 2. DNA: INTERACTIVE Learner */}
@@ -610,10 +654,10 @@ export default function LessonPage() {
                      <p className="font-bold text-[#065f46] mb-3">Experimental Challenge</p>
                      <p className="text-sm text-[#334155] mb-4">Can you find the core idea in the text below? Click it once you find it!</p>
                      <p className="p-4 bg-white rounded-lg border-2 border-[#e2e8f0] cursor-pointer hover:border-[#06D6A0]" onClick={() => trackInteraction()}>
-                       {lesson.explanation.split(". ")[0]}...
+                       {displayExplanation.split(". ")[0]}...
                      </p>
                    </div>
-                   <p className="text-[#334155] text-lg leading-relaxed">{lesson.explanation}</p>
+                   <p className="text-[#334155] text-lg leading-relaxed">{displayExplanation}</p>
                 </div>
               )}
 
@@ -623,9 +667,9 @@ export default function LessonPage() {
                   <div className="flex flex-col items-center p-8 bg-[#118AB2]/5 rounded-2xl border-2 border-[#118AB2]">
                     <Volume2 className="w-12 h-12 text-[#118AB2] mb-3 animate-bounce" />
                     <p className="text-center font-bold text-[#118AB2]">Listen to the rhythmic explanation</p>
-                    <ReadAloudBtn text={lesson.explanation} label="Play Master Audio" />
+                    <ReadAloudBtn text={displayExplanation} label="Play Master Audio" />
                   </div>
-                  <p className="text-[#334155] text-lg leading-relaxed opacity-60 italic">"{lesson.explanation.slice(0, 100)}..."</p>
+                  <p className="text-[#334155] text-lg leading-relaxed opacity-60 italic">"{displayExplanation.slice(0, 100)}..."</p>
                 </div>
               )}
 
@@ -634,17 +678,17 @@ export default function LessonPage() {
                 <>
                   {/* COGNITIVE or Short Attention Span or low complexity: break into steps */}
                   {(disability === "cognitive" || dna.attention_span_score < 0.5 || dna.content_complexity === "low") ? (
-                    <StepByStep steps={explanationSteps} />
+                    <StepByStep steps={displayExplanation.split(". ").filter(s => s.trim().length > 5).map(s => s.trim() + (s.endsWith(".") ? "" : "."))} />
                   ) : dna.explanation_style === "narrative" ? (
                     <div className="space-y-4">
                       <div className="p-4 bg-[#118AB2]/5 rounded-xl border-l-4 border-[#118AB2]">
-                        <p className="text-[#334155] text-lg leading-relaxed italic">"{ lesson.explanation.split('.')[0] }."</p>
+                        <p className="text-[#334155] text-lg leading-relaxed italic">"{ displayExplanation.split('.')[0] }."</p>
                       </div>
-                      <p className="text-[#334155] text-lg leading-relaxed">{lesson.explanation}</p>
+                      <p className="text-[#334155] text-lg leading-relaxed">{displayExplanation}</p>
                     </div>
                   ) : dna.content_complexity === "high" ? (
                     <div className="space-y-3">
-                      <p className="text-[#334155] text-lg leading-relaxed">{lesson.explanation}</p>
+                      <p className="text-[#334155] text-lg leading-relaxed">{displayExplanation}</p>
                       {lesson.real_life_example && (
                         <div className="p-4 bg-[#06D6A0]/10 rounded-xl border border-[#06D6A0]">
                           <p className="text-xs font-bold text-[#065f46] mb-1">Advanced Application</p>
@@ -653,7 +697,7 @@ export default function LessonPage() {
                       )}
                     </div>
                   ) : (
-                    <p className="text-[#334155] text-lg leading-relaxed">{lesson.explanation}</p>
+                    <p className="text-[#334155] text-lg leading-relaxed">{displayExplanation}</p>
                   )}
                 </>
               )}

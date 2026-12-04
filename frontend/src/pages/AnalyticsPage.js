@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "@/lib/api";
-import { ArrowLeft, BarChart3, Clock, Brain, Target, TrendingUp, Sparkles, Activity } from "lucide-react";
+import { ArrowLeft, BarChart3, Clock, Brain, Target, TrendingUp, Sparkles, Activity, Download, FileText } from "lucide-react";
 import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar } from "recharts";
 import { useAuth } from "@/lib/auth-context";
+import ReportCard from "@/components/ReportCard";
 
 const COLORS_CHART = ["#118AB2", "#FFD166", "#EF476F", "#06D6A0", "#C8B6FF", "#FFD6BA"];
 
@@ -11,6 +12,7 @@ export default function AnalyticsPage() {
   const { user } = useAuth();
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showReportCard, setShowReportCard] = useState(false);
   
   const profile = user?.learning_profile || {};
 
@@ -57,6 +59,13 @@ export default function AnalyticsPage() {
     { name: "Needs Work (<60%)", value: masteryData.filter((m) => m.score < 60).length || 0 },
   ].filter((d) => d.value > 0);
 
+  // Learning DNA Timeline — accuracy + complexity over last 10 sessions
+  const dnaTimeline = sessions.slice(-10).map((s, i) => ({
+    session: i + 1,
+    accuracy: s.score || 0,
+    date: s.completed_at?.slice(5, 10) || "",
+  }));
+
   const totalMinutes = Math.round((analytics?.total_time_seconds || 0) / 60);
   const avgSessionScore = sessions.length
     ? Math.round(sessions.reduce((a, s) => a + (s.score || 0), 0) / sessions.length)
@@ -83,6 +92,28 @@ export default function AnalyticsPage() {
           </div>
         ) : (
           <>
+            {/* Export buttons */}
+            <div className="flex justify-end gap-2 mb-4">
+              <button
+                onClick={() => setShowReportCard(true)}
+                className="inline-flex items-center gap-2 px-4 h-9 text-sm font-bold rounded-xl border-2 border-[#0F172A] bg-[#FFD166] hover:bg-[#f5c800] text-[#0F172A]"
+                data-testid="report-card-btn"
+              >
+                <FileText className="w-4 h-4" /> Report Card
+              </button>
+              <button
+                onClick={() => {
+                  document.title = `NeuraLearn Analytics — ${user?.name || 'Student'}`;
+                  window.print();
+                  setTimeout(() => { document.title = 'NeuraLearn - Adaptive Learning'; }, 1000);
+                }}
+                className="inline-flex items-center gap-2 px-4 h-9 text-sm font-bold rounded-xl border-2 border-[#0F172A] bg-white hover:bg-[#f1f5f9] text-[#0F172A]"
+                data-testid="analytics-export-btn"
+              >
+                <Download className="w-4 h-4" /> Export PDF
+              </button>
+            </div>
+
             {/* Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" data-testid="analytics-summary">
               <div className="neura-card p-5 bg-[#118AB2]/10">
@@ -206,10 +237,45 @@ export default function AnalyticsPage() {
                   <div className="h-[250px] flex items-center justify-center text-[#64748B]">No session data yet</div>
                 )}
               </div>
+
+              {/* DNA Timeline sparkline */}
+              <div className="neura-card p-6 lg:col-span-2" data-testid="chart-dna-timeline">
+                <div className="flex items-center gap-2 mb-4">
+                  <Sparkles className="w-5 h-5 text-[#C8B6FF]" />
+                  <h3 className="font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Learning Twin Evolution — Score over Last 10 Sessions</h3>
+                </div>
+                {dnaTimeline.length > 1 ? (
+                  <ResponsiveContainer width="100%" height={200}>
+                    <LineChart data={dnaTimeline}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748B' }} />
+                      <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} />
+                      <Tooltip contentStyle={{ borderRadius: '12px', border: '2px solid #0F172A' }}
+                        formatter={(v) => [`${v}%`, 'Quiz Score']} />
+                      <Line type="monotone" dataKey="accuracy" stroke="#C8B6FF" strokeWidth={3}
+                        dot={{ r: 5, fill: '#C8B6FF', stroke: '#0F172A', strokeWidth: 2 }}
+                        activeDot={{ r: 7 }} />
+                    </LineChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-[200px] flex items-center justify-center text-[#64748B]">Complete more lessons to see your evolution</div>
+                )}
+                {dnaTimeline.length > 1 && (() => {
+                  const first = dnaTimeline[0].accuracy;
+                  const last = dnaTimeline[dnaTimeline.length - 1].accuracy;
+                  const diff = last - first;
+                  return (
+                    <p className="text-xs text-center mt-2 font-semibold" style={{ color: diff >= 0 ? '#06D6A0' : '#EF476F' }}>
+                      {diff >= 0 ? `↗️ +${diff}% improvement` : `↘️ ${diff}% — keep practising!`} over last {dnaTimeline.length} sessions
+                    </p>
+                  );
+                })()}
+              </div>
             </div>
           </>
         )}
       </main>
+      {showReportCard && <ReportCard analytics={analytics} onClose={() => setShowReportCard(false)} />}
     </div>
   );
 }

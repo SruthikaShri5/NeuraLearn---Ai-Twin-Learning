@@ -7,7 +7,7 @@ import { applyDisabilityBodyClass } from "./disabilityProfiles";
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser] = useState(null); // null=checking, false=not-auth, object=auth
+  const [user, setUser] = useState(null); // null=loading, false=not-auth, object=auth
   const [loading, setLoading] = useState(true);
 
   const applyUserSettings = useCallback((userData) => {

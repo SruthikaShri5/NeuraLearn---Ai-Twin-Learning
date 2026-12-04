@@ -37,14 +37,23 @@ export default function VoiceNav({ onCommand }) {
   const [listening, setListening] = useState(false);
   const [lastCommand, setLastCommand] = useState(null);
   const [transcript, setTranscript] = useState("");
-  const [supported, setSupported] = useState(false);
+  const [supported, setSupported] = useState(null); // null=checking, true, false
+  const [browserName, setBrowserName] = useState("");
   const [error, setError] = useState(null);
   const recognitionRef = useRef(null);
   const shouldListenRef = useRef(false);
 
   useEffect(() => {
+    const ua = navigator.userAgent;
+    const isFirefox = ua.includes("Firefox");
+    const isSafari = ua.includes("Safari") && !ua.includes("Chrome") && !ua.includes("Chromium");
     const isSupported = "webkitSpeechRecognition" in window || "SpeechRecognition" in window;
     setSupported(isSupported);
+    if (!isSupported) {
+      if (isFirefox) setBrowserName("Firefox");
+      else if (isSafari) setBrowserName("Safari");
+      else setBrowserName("this browser");
+    }
   }, []);
 
   const announce = useCallback((text) => {
@@ -177,7 +186,22 @@ export default function VoiceNav({ onCommand }) {
     setTranscript("");
   }, []);
 
-  if (!supported) return null;
+  if (supported === null) return null;
+
+  if (!supported) return (
+    <div className="fixed bottom-20 right-4 z-50">
+      <div className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border ${
+        isSenior
+          ? "bg-amber-50 border-amber-300 text-amber-700"
+          : "bg-[#FFD166]/20 border-[#1A1A2E] text-[#92400e] shadow-[2px_2px_0px_#1A1A2E]"
+      }`}>
+        <MicOff className="w-3.5 h-3.5 shrink-0" />
+        <span>Voice commands need Chrome or Edge<br />
+          <span className="font-normal opacity-75">{browserName} not supported</span>
+        </span>
+      </div>
+    </div>
+  );
 
   return (
     <div className="fixed bottom-20 right-4 z-50 flex flex-col items-center gap-2">

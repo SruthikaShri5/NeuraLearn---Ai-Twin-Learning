@@ -23,19 +23,23 @@ const EMOTION_RATE = {
   bored:      1.2,
 };
 
-/**
- * Get the adaptive TTS rate based on current emotion state.
- */
+// BCP-47 lang codes for regional language TTS
+export const TTS_LANGUAGES = {
+  "en-IN": "English (India)",
+  "hi-IN": "Hindi",
+  "ta-IN": "Tamil",
+  "te-IN": "Telugu",
+  "kn-IN": "Kannada",
+  "ml-IN": "Malayalam",
+  "mr-IN": "Marathi",
+  "bn-IN": "Bengali",
+};
+
 export function getAdaptiveRate() {
   const emotion = useAppStore.getState().emotionState || "neutral";
   return EMOTION_RATE[emotion] ?? 0.9;
 }
 
-/**
- * Speak text with adaptive rate.
- * @param {string} text
- * @param {object} options - override { rate, pitch, volume }
- */
 export function speak(text, options = {}) {
   if (!window.speechSynthesis || !text) return;
   window.speechSynthesis.cancel();
@@ -44,6 +48,14 @@ export function speak(text, options = {}) {
   utt.rate   = options.rate   ?? getAdaptiveRate();
   utt.pitch  = options.pitch  ?? 1;
   utt.volume = options.volume ?? 1;
+  // Use stored language preference, fallback to en-IN
+  const lang = options.lang ?? (useAppStore.getState().settings?.ttsLanguage || "en-IN");
+  utt.lang = lang;
+
+  // Pick a voice matching the language if available
+  const voices = window.speechSynthesis.getVoices();
+  const match = voices.find(v => v.lang === lang) || voices.find(v => v.lang.startsWith(lang.split("-")[0]));
+  if (match) utt.voice = match;
 
   window.speechSynthesis.speak(utt);
 }

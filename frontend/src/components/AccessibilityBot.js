@@ -146,7 +146,7 @@ export default function AccessibilityBot() {
       {/* Floating button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`fixed bottom-4 right-4 w-12 h-12 rounded-full border-2 border-[#0F172A] shadow-[3px_3px_0px_#0F172A] flex items-center justify-center z-50 transition-all ${
+        className={`fixed bottom-4 left-4 w-12 h-12 rounded-full border-2 border-[#0F172A] shadow-[3px_3px_0px_#0F172A] flex items-center justify-center z-50 transition-all ${
           open ? "bg-[#118AB2] text-white" : "bg-white text-[#118AB2]"
         }`}
         aria-label="Accessibility Bot"
@@ -157,7 +157,7 @@ export default function AccessibilityBot() {
 
       {/* Feedback toast */}
       {feedback && (
-        <div className="fixed bottom-20 right-4 z-50 bg-[#0F172A] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg">
+        <div className="fixed bottom-20 left-4 z-50 bg-[#0F172A] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg">
           <Check className="w-4 h-4 text-[#06D6A0]" />
           {feedback}
         </div>
@@ -165,7 +165,7 @@ export default function AccessibilityBot() {
 
       {/* Panel */}
       {open && (
-        <div className="fixed bottom-20 right-4 w-72 neura-card p-4 z-50 bg-white" role="dialog" aria-label="Accessibility Bot" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed bottom-20 left-4 w-72 neura-card p-4 z-50 bg-white" role="dialog" aria-label="Accessibility Bot" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Accessibility className="w-4 h-4 text-[#118AB2]" />

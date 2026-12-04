@@ -25,6 +25,7 @@ export const useAppStore = create(persist((set, get) => ({
     reduceMotion: false,
     hapticIntensity: "medium",
     soundscapeVolume: 50,
+    ttsLanguage: "en-IN",
     inputChannels: { gaze: false, voice: false, gesture: false, touch: true, keyboard: true },
     federatedSharing: true,
   },
@@ -102,6 +103,11 @@ export const useAppStore = create(persist((set, get) => ({
   quizCountSinceReport: 0,
   incrementQuizCount: () => set((s) => ({ quizCountSinceReport: s.quizCountSinceReport + 1 })),
   resetQuizCount: () => set({ quizCountSinceReport: 0 }),
+
+  // Streak freeze
+  streakFreezeCount: 0,
+  setStreakFreezeCount: (v) => set({ streakFreezeCount: v }),
+  useStreakFreeze: () => set((s) => ({ streakFreezeCount: Math.max(0, s.streakFreezeCount - 1) })),
 
   // AI Tutor thinking state
   tutorThinking: false,

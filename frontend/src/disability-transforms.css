@@ -3,14 +3,14 @@
 
 /* Dyslexia Empowerment */
 body.dyslexia-font {
-  font-family: 'OpenDyslexic', 'Comic Sans MS', cursive, sans-serif !important;
+  font-family: 'OpenDyslexic', 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif !important;
   line-height: 1.8 !important;
   word-spacing: 0.2rem !important;
   letter-spacing: 0.05rem !important;
 }
 
 body.dyslexia-font p, body.dyslexia-font span, body.dyslexia-font h1, body.dyslexia-font h2, body.dyslexia-font h3 {
-  font-family: 'OpenDyslexic', 'Comic Sans MS', cursive, sans-serif !important;
+  font-family: 'OpenDyslexic', 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif !important;
 }
 
 /* High Contrast Empowerment */
@@ -66,7 +66,7 @@ body.visual-feedback .neura-card:hover {
 
 /* Dyslexia Mode: Special font and spacing */
 body.disability-dyslexia {
-  font-family: 'OpenDyslexic', 'Comic Sans MS', cursive, sans-serif !important;
+  font-family: 'OpenDyslexic', 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif !important;
   line-height: 1.8 !important;
   word-spacing: 0.2rem !important;
   letter-spacing: 0.05rem !important;
@@ -77,7 +77,7 @@ body.disability-dyslexia span,
 body.disability-dyslexia h1, 
 body.disability-dyslexia h2, 
 body.disability-dyslexia h3 {
-  font-family: 'OpenDyslexic', 'Comic Sans MS', cursive, sans-serif !important;
+  font-family: 'OpenDyslexic', 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif !important;
 }
 
 /* Visual (Auditory) Mode: High Contrast & Focus */

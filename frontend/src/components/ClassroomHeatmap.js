@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import api from "@/lib/api";
 import { useGradeTheme } from "@/lib/useGradeTheme";
-import { RefreshCw, Users, Wifi } from "lucide-react";
+import { RefreshCw, Users, Wifi, Brain } from "lucide-react";
 
 const AVATARS = {
   owl:"🦉", fox:"🦊", bunny:"🐰", bear:"🐻", cat:"🐱", dog:"🐶",
@@ -13,6 +13,41 @@ const STATUS_CONFIG = {
   yellow: { label: "Struggling", bg: "bg-[#FFD166]",  ring: "ring-[#FFD166]",  text: "text-[#b8860b]",  dot: "#FFD166" },
   red:    { label: "High Risk",  bg: "bg-[#EF476F]",  ring: "ring-[#EF476F]",  text: "text-[#EF476F]",  dot: "#EF476F" },
 };
+
+const EMOTION_EMOJI = {
+  happy: "😊", focused: "🎯", neutral: "😐", tired: "😴",
+  confused: "😕", frustrated: "😤", bored: "😑",
+};
+
+function EmotionPulse({ students }) {
+  const counts = {};
+  students.forEach(s => {
+    const e = s.emotion || "neutral";
+    counts[e] = (counts[e] || 0) + 1;
+  });
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (sorted.length === 0) return null;
+  return (
+    <div className="mt-4 p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
+      <div className="flex items-center gap-2 mb-2">
+        <Brain className="w-4 h-4 text-[#C8B6FF]" />
+        <p className="text-xs font-bold text-[#374151] uppercase tracking-wider">Emotion Pulse</p>
+        <span className="ml-auto text-[10px] font-bold text-[#06D6A0] flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#06D6A0] animate-pulse inline-block" /> LIVE
+        </span>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {sorted.map(([emotion, count]) => (
+          <div key={emotion} className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#e2e8f0] text-xs font-semibold text-[#374151]">
+            <span>{EMOTION_EMOJI[emotion] || "😐"}</span>
+            <span className="capitalize">{emotion}</span>
+            <span className="font-black text-[#118AB2]">{count}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 /**
  * ClassroomHeatmap
@@ -142,9 +177,7 @@ export default function ClassroomHeatmap() {
 
       {/* Selected student detail */}
       {selected && (
-        <div className={`mt-4 p-3 rounded-xl border-2 flex items-center gap-3 ${
-          STATUS_CONFIG[selected.status]?.bg + "/10"
-        } border-[#e2e8f0]`}>
+        <div className={`mt-4 p-3 rounded-xl border-2 flex items-center gap-3 border-[#e2e8f0]`}>
           <span className="text-2xl">{AVATARS[selected.avatar] || "🦉"}</span>
           <div className="flex-1">
             <p className="font-bold text-sm text-[#0F172A]">{selected.name}</p>
@@ -152,15 +185,19 @@ export default function ClassroomHeatmap() {
               {selected.grade_level?.replace("class_", "Class ")} ·{" "}
               Avg: {selected.avg_score}% · Streak: {selected.streak}d ·{" "}
               {selected.days_inactive === 999 ? "Never active" : selected.days_inactive === 0 ? "Active today" : `Inactive ${selected.days_inactive}d`}
+              {selected.emotion && selected.emotion !== "neutral" && (
+                <span className="ml-2">· {EMOTION_EMOJI[selected.emotion] || "😐"} {selected.emotion}</span>
+              )}
             </p>
           </div>
-          <span
-            className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_CONFIG[selected.status]?.bg} text-white`}
-          >
+          <span className={`text-xs font-bold px-2 py-1 rounded-full ${STATUS_CONFIG[selected.status]?.bg} text-white`}>
             {STATUS_CONFIG[selected.status]?.label}
           </span>
         </div>
       )}
+
+      {/* Emotion Pulse */}
+      {students.length > 0 && <EmotionPulse students={students} />}
     </div>
   );
 }

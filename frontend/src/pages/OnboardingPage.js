@@ -392,7 +392,9 @@ export default function OnboardingPage() {
                 key={opt}
                 onClick={() => {
                   recordMetric("quiz", 1);
-                  handleNext();
+                  // Move to next main step instead of incrementing discoverySubStep past array bounds
+                  setDiscoverySubStep(0);
+                  setStep(s => s + 1);
                 }}
                 className="w-full p-4 rounded-xl border-2 border-[#e2e8f0] hover:border-[#118AB2] text-left font-bold text-[#334155]"
               >

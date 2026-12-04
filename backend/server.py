@@ -161,8 +161,14 @@ class UpdateSettingsRequest(BaseModel):
     reduce_motion: Optional[bool] = None
     haptic_intensity: Optional[str] = None
     soundscape_volume: Optional[int] = None
+    tts_language: Optional[str] = None
     input_channels: Optional[dict] = None
     federated_sharing: Optional[bool] = None
+
+
+class TranslateLessonRequest(BaseModel):
+    lesson_id: str
+    language_code: str  # e.g. "hi", "ta", "te"
 
 
 class RegisterRequest(BaseModel):
@@ -591,12 +597,19 @@ async def get_my_child_code(user: dict = Depends(get_current_user)):
 # ============ STUDENT HEARTBEAT (for live classroom) ============
 
 @api_router.post("/student/heartbeat")
-async def student_heartbeat(user: dict = Depends(get_current_user)):
+async def student_heartbeat(request: Request, user: dict = Depends(get_current_user)):
     """Student pings this every 60s while active — keeps classroom heatmap accurate."""
     if user.get("role") != "student":
         raise HTTPException(status_code=403, detail="Student access required")
     now_iso = datetime.now(timezone.utc).isoformat()
-    await db.users.update_one({"_id": ObjectId(user["_id"])}, {"$set": {"last_active": now_iso}})
+    update_fields = {"last_active": now_iso}
+    try:
+        body = await request.json()
+        if body.get("emotion_state"):
+            update_fields["current_emotion"] = body["emotion_state"]
+    except Exception:
+        pass
+    await db.users.update_one({"_id": ObjectId(user["_id"])}, {"$set": update_fields})
     return {"ok": True}
 
 
@@ -777,6 +790,37 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
         "xp_gained": xp_gained, "time_spent_seconds": req.time_spent_seconds,
         "completed_at": datetime.now(timezone.utc).isoformat()
     })
+
+    # Struggle Detection — if student fails same lesson 3x with score < 50, notify teacher
+    if score < 50:
+        recent_attempts = await db.sessions.find(
+            {"user_id": user["_id"], "lesson_id": req.lesson_id},
+            {"_id": 0, "score": 1}
+        ).sort("completed_at", -1).to_list(3)
+        low_scores = [s for s in recent_attempts if s.get("score", 100) < 50]
+        struggle_threshold = profile.get("struggle_threshold", 3)
+        if len(low_scores) >= struggle_threshold - 1:  # -1 because current session not yet saved
+            # Find teacher via enrollment
+            enrollment = await db.enrollments.find_one({"studentId": user["_id"], "status": "active"})
+            if enrollment:
+                teacher_id = enrollment.get("teacherId")
+                if teacher_id:
+                    struggle_msg = (
+                        f"⚠️ Struggle Alert: {user.get('name', 'A student')} has scored below 50% "
+                        f"on '{lesson.get('title', req.lesson_id)}' {len(low_scores) + 1} times. "
+                        f"They may need extra support."
+                    )
+                    await db.messages.insert_one({
+                        "id": str(uuid.uuid4()),
+                        "from_user_id": "system",
+                        "to_user_id": teacher_id,
+                        "text": struggle_msg,
+                        "type": "struggle_alert",
+                        "student_id": user["_id"],
+                        "lesson_id": req.lesson_id,
+                        "created_at": datetime.now(timezone.utc).isoformat(),
+                        "read": False,
+                    })
 
     # SM-2 spaced repetition
     existing_sr = await db.spaced_repetition.find_one({"user_id": user["_id"], "lesson_id": req.lesson_id})
@@ -1191,12 +1235,13 @@ async def get_students_status(user: dict = Depends(get_current_user)):
     if user.get("role") not in ("teacher", "admin"):
         raise HTTPException(status_code=403, detail="Teacher access required")
     
-    # Get students via enrollment
     enrollments = await db.enrollments.find({"teacherId": str(user["_id"]), "status": "active"}).to_list(200)
     student_ids = [ObjectId(e["studentId"]) for e in enrollments]
     
-    query = {"_id": {"$in": student_ids}}
-    students = await db.users.find(query, {"_id": 1, "name": 1, "grade_level": 1, "avatar": 1, "streak": 1, "last_active": 1}).to_list(200)
+    students = await db.users.find(
+        {"_id": {"$in": student_ids}},
+        {"_id": 1, "name": 1, "grade_level": 1, "avatar": 1, "streak": 1, "last_active": 1, "current_emotion": 1}
+    ).to_list(200)
     result = []
     now = datetime.now(timezone.utc)
     for s in students:
@@ -1210,7 +1255,7 @@ async def get_students_status(user: dict = Depends(get_current_user)):
             try:
                 last_active = datetime.fromisoformat(last_active_str.replace("Z", "+00:00"))
                 diff = now - last_active
-                is_online = diff.total_seconds() < 120 # Online if active in last 2 mins
+                is_online = diff.total_seconds() < 120
                 days_inactive = diff.days
             except Exception:
                 pass
@@ -1218,23 +1263,16 @@ async def get_students_status(user: dict = Depends(get_current_user)):
         avg_recent = round(sum(s2.get("score", 0) for s2 in sessions) / len(sessions)) if sessions else 0
         streak = s.get("streak", 0)
         
-        # New Status Logic
         if is_online:
-            if avg_recent < 40 and len(sessions) >= 1:
-                status = "yellow" # Online but struggling
-            else:
-                status = "green"  # Online and doing okay
+            status = "yellow" if (avg_recent < 40 and len(sessions) >= 1) else "green"
         else:
-            if days_inactive > 2 or (avg_recent < 40 and len(sessions) >= 2):
-                status = "red"    # Inactive or high risk
-            else:
-                status = "yellow" # Away or moderate risk
+            status = "red" if (days_inactive > 2 or (avg_recent < 40 and len(sessions) >= 2)) else "yellow"
                 
         result.append({
             "id": s_id, "name": s.get("name", ""), "grade_level": s.get("grade_level", ""),
             "avatar": s.get("avatar", "owl"), "status": status, "avg_score": avg_recent,
             "streak": streak, "days_inactive": days_inactive, "session_count": len(sessions),
-            "is_online": is_online
+            "is_online": is_online, "emotion": s.get("current_emotion", "neutral")
         })
     return {"students": result, "total": len(result)}
 
@@ -1383,6 +1421,15 @@ General guidelines:
     reply = ""
     source = ""
 
+    # 1. Try Ollama (local dev)
+    try:
+        reply, source = await _call_ollama(full_prompt)
+        if reply:
+            return {"reply": reply, "source": source}
+    except Exception as e:
+        logging.debug(f"Ollama unavailable (expected in prod): {e}")
+
+    # 2. Try Groq
     try:
         reply, source = await _call_groq(system_prompt, req.history or [], req.message)
         if reply:
@@ -1390,6 +1437,15 @@ General guidelines:
     except Exception as e:
         logging.warning(f"Groq failed: {e}")
 
+    # 3. Try Gemini
+    try:
+        reply, source = await _call_gemini(system_prompt, req.history or [], req.message)
+        if reply:
+            return {"reply": reply, "source": source}
+    except Exception as e:
+        logging.warning(f"Gemini failed: {e}")
+
+    # 4. Rule-based fallback
     reply = _rule_based_tutor(req.message, req.emotion_state, req.grade_level, req.disability_type)
     return {"reply": reply, "fallback": True, "error": "all_providers_failed"}
 
@@ -1536,6 +1592,110 @@ def _rule_based_tutor(message: str, emotion: str, grade: str, disability: str) -
         ]
     
     return random.choice(responses)
+
+
+# ============ STREAK FREEZE ============
+
+@api_router.post("/user/streak-freeze")
+async def buy_streak_freeze(user: dict = Depends(get_current_user)):
+    """Spend 50 XP to store a streak freeze."""
+    if user.get("role") != "student":
+        raise HTTPException(status_code=403, detail="Student access required")
+    if (user.get("xp") or 0) < 50:
+        raise HTTPException(status_code=400, detail="Not enough XP")
+    await db.users.update_one(
+        {"_id": ObjectId(user["_id"])},
+        {"$inc": {"xp": -50, "streak_freeze_count": 1}}
+    )
+    return {"ok": True}
+
+
+# ============ MULTILINGUAL LESSON TRANSLATION ============
+
+LANG_NAMES = {
+    "hi": "Hindi", "ta": "Tamil", "te": "Telugu", "kn": "Kannada",
+    "ml": "Malayalam", "mr": "Marathi", "bn": "Bengali", "en": "English"
+}
+
+@api_router.post("/ai/translate-lesson")
+async def translate_lesson(req: TranslateLessonRequest, user: dict = Depends(get_current_user)):
+    """Translate lesson introduction + explanation via Gemini. Cached in MongoDB."""
+    if req.language_code == "en":
+        lesson = await db.lessons.find_one({"id": req.lesson_id}, {"_id": 0})
+        if not lesson:
+            raise HTTPException(status_code=404, detail="Lesson not found")
+        return {"introduction": lesson["introduction"], "explanation": lesson["explanation"], "cached": True}
+
+    # Check cache
+    cached = await db.lesson_translations.find_one(
+        {"lesson_id": req.lesson_id, "language_code": req.language_code}, {"_id": 0}
+    )
+    if cached:
+        return {"introduction": cached["introduction"], "explanation": cached["explanation"], "cached": True}
+
+    lesson = await db.lessons.find_one({"id": req.lesson_id}, {"_id": 0})
+    if not lesson:
+        raise HTTPException(status_code=404, detail="Lesson not found")
+
+    lang_name = LANG_NAMES.get(req.language_code, req.language_code)
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        raise HTTPException(status_code=503, detail="Translation service unavailable")
+
+    prompt = (
+        f"Translate the following educational content to {lang_name}. "
+        f"Keep it simple and appropriate for school students. "
+        f"Return ONLY a JSON object with keys 'introduction' and 'explanation'.\n\n"
+        f"Introduction: {lesson['introduction']}\n\nExplanation: {lesson['explanation']}"
+    )
+    import httpx
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+    async with httpx.AsyncClient(timeout=30) as client:
+        r = await client.post(url, json={
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1000}
+        })
+        r.raise_for_status()
+        raw = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
+
+    # Parse JSON from response
+    import re as _re
+    json_match = _re.search(r'\{[\s\S]*\}', raw)
+    if not json_match:
+        raise HTTPException(status_code=500, detail="Translation parsing failed")
+    import json as _json
+    translated = _json.loads(json_match.group())
+
+    # Cache it
+    await db.lesson_translations.update_one(
+        {"lesson_id": req.lesson_id, "language_code": req.language_code},
+        {"$set": {
+            "lesson_id": req.lesson_id, "language_code": req.language_code,
+            "introduction": translated["introduction"],
+            "explanation": translated["explanation"],
+            "cached_at": datetime.now(timezone.utc).isoformat()
+        }},
+        upsert=True
+    )
+    return {"introduction": translated["introduction"], "explanation": translated["explanation"], "cached": False}
+
+
+# ============ PUBLIC STATS (Impact Counter) ============
+
+@api_router.get("/stats")
+async def get_public_stats():
+    """Public endpoint — no auth. Returns live platform stats for landing page."""
+    total_sessions = await db.sessions.count_documents({})
+    total_students = await db.users.count_documents({"role": "student"})
+    total_time_result = await db.sessions.aggregate([
+        {"$group": {"_id": None, "total": {"$sum": "$time_spent_seconds"}}}
+    ]).to_list(1)
+    total_hours = round((total_time_result[0]["total"] if total_time_result else 0) / 3600)
+    return {
+        "lessons_completed": total_sessions,
+        "students_helped": total_students,
+        "hours_of_learning": total_hours,
+    }
 
 
 # ============ FOCUS TREE XP ============
@@ -1731,17 +1891,106 @@ async def startup():
     await db.password_reset_tokens.create_index("expires_at", expireAfterSeconds=0)
     await db.spaced_repetition.create_index([("user_id", 1), ("lesson_id", 1)], unique=True)
     await db.spaced_repetition.create_index("next_review_date")
+    await db.lesson_translations.create_index([("lesson_id", 1), ("language_code", 1)], unique=True)
     await seed_admin()
     await seed_concepts()
     await seed_lessons()
+    # Start weekly digest background task
+    import asyncio
+    asyncio.create_task(_weekly_digest_scheduler())
 
-    # Auto seed demo students if no students exist yet
-    student_count = await db.users.count_documents({"role": "student"})
-    if student_count == 0:
+
+async def _weekly_digest_scheduler():
+    """Runs forever, sends parent digest every Sunday at 08:00 UTC."""
+    import asyncio
+    while True:
+        now = datetime.now(timezone.utc)
+        # Next Sunday 08:00 UTC
+        days_until_sunday = (6 - now.weekday()) % 7
+        if days_until_sunday == 0 and now.hour >= 8:
+            days_until_sunday = 7
+        next_run = now.replace(hour=8, minute=0, second=0, microsecond=0) + timedelta(days=days_until_sunday)
+        wait_seconds = (next_run - now).total_seconds()
+        await asyncio.sleep(wait_seconds)
+        await _send_parent_weekly_digests()
+
+
+async def _send_parent_weekly_digests():
+    """Send weekly progress email to all parents with linked children."""
+    smtp_host = os.environ.get("SMTP_HOST", "")
+    smtp_user = os.environ.get("SMTP_USER", "")
+    smtp_pass = os.environ.get("SMTP_PASS", "")
+    if not (smtp_host and smtp_user and smtp_pass):
+        logging.info("Weekly digest skipped — SMTP not configured")
+        return
+
+    parents = await db.users.find({"role": "parent", "linked_children": {"$exists": True, "$ne": []}}).to_list(500)
+    week_ago = (datetime.now(timezone.utc) - timedelta(days=7)).isoformat()
+
+    for parent in parents:
         try:
-            await _auto_seed_demo_students()
+            linked_ids = parent.get("linked_children") or []
+            if not linked_ids:
+                continue
+            child = await db.users.find_one({"_id": ObjectId(linked_ids[0])}, {"password_hash": 0})
+            if not child:
+                continue
+
+            child_id = str(child["_id"])
+            sessions_this_week = await db.sessions.find(
+                {"user_id": child_id, "completed_at": {"$gte": week_ago}}, {"_id": 0}
+            ).to_list(100)
+
+            xp_this_week = sum(s.get("xp_gained", 0) for s in sessions_this_week)
+            lessons_completed = len(sessions_this_week)
+            streak = child.get("streak", 0)
+            strong = child.get("learning_profile", {}).get("strong_subjects", [])
+            strongest = strong[0].replace("_", " ").title() if strong else "General"
+
+            encouragement_lines = [
+                f"{child.get('name', 'Your child')} is making great progress — keep encouraging them!",
+                f"Every lesson completed is a step toward a brighter future.",
+                f"Consistency is key — {child.get('name', 'your child')}'s streak shows real dedication!",
+            ]
+            import random as _rand
+            encouragement = _rand.choice(encouragement_lines)
+
+            html = f"""
+            <div style="font-family:Arial,sans-serif;max-width:520px;margin:0 auto;padding:24px;background:#f8fafc;border-radius:12px;">
+              <h2 style="color:#118AB2;">NeuraLearn Weekly Report 📊</h2>
+              <p>Hi {parent.get('name', 'Parent')},</p>
+              <p>Here's <strong>{child.get('name', 'your child')}'s</strong> learning summary for this week:</p>
+              <table style="width:100%;border-collapse:collapse;margin:16px 0;">
+                <tr><td style="padding:8px;background:#fff;border-radius:8px;">⚡ XP Earned</td><td style="font-weight:bold;color:#118AB2;">{xp_this_week} XP</td></tr>
+                <tr><td style="padding:8px;">📚 Lessons Completed</td><td style="font-weight:bold;">{lessons_completed}</td></tr>
+                <tr><td style="padding:8px;background:#fff;border-radius:8px;">🔥 Current Streak</td><td style="font-weight:bold;color:#EF476F;">{streak} days</td></tr>
+                <tr><td style="padding:8px;">🌟 Strongest Subject</td><td style="font-weight:bold;color:#06D6A0;">{strongest}</td></tr>
+              </table>
+              <p style="color:#374151;font-style:italic;">{encouragement}</p>
+              <a href="{os.environ.get('FRONTEND_URL', 'http://localhost:3000')}/parent-dashboard" 
+                 style="display:inline-block;margin-top:16px;padding:12px 28px;background:#118AB2;color:white;border-radius:8px;text-decoration:none;font-weight:bold;">
+                View Full Dashboard
+              </a>
+            </div>
+            """
+
+            import smtplib
+            from email.mime.text import MIMEText
+            from email.mime.multipart import MIMEMultipart
+            smtp_port = int(os.environ.get("SMTP_PORT", "587"))
+            msg = MIMEMultipart("alternative")
+            msg["Subject"] = f"NeuraLearn Weekly Report — {child.get('name', 'Your Child')}"
+            msg["From"] = smtp_user
+            msg["To"] = parent["email"]
+            msg.attach(MIMEText(html, "html"))
+            with smtplib.SMTP(smtp_host, smtp_port) as s:
+                s.ehlo(); s.starttls(); s.login(smtp_user, smtp_pass)
+                s.sendmail(smtp_user, parent["email"], msg.as_string())
+            logging.info(f"Weekly digest sent to {parent['email']}")
         except Exception as e:
-            logging.warning(f"Demo student seed skipped: {e}")
+            logging.warning(f"Weekly digest failed for {parent.get('email')}: {e}")
+
+
 
 
 async def _auto_seed_demo_students():
