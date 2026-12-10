@@ -26,18 +26,9 @@ export default function VoiceAssistant({ onCommand }) {
   const isListeningRef = useRef(false);
 
   const handleVoiceCommand = useCallback((text) => {
-    let cmd = null;
     let fb = "";
 
-    if (text.includes("next") || text.includes("continue") || text.includes("forward")) {
-      cmd = 'next'; fb = "Going forward";
-    } else if (text.includes("previous") || text.includes("back") || text.includes("go back")) {
-      cmd = 'prev'; fb = "Going back";
-    } else if (text.includes("read") || text.includes("repeat") || text.includes("speak")) {
-      cmd = 'read'; fb = "Reading again";
-    } else if (text.includes("quiz") || text.includes("start quiz") || text.includes("test")) {
-      cmd = 'quiz'; fb = "Starting quiz";
-    } else if (text.includes("option a") || text.includes("option 1") || text.includes("first")) {
+    if (text.includes("option a") || text.includes("option 1") || text.includes("first")) {
       onCommand('select', 0); fb = "Selected option A";
     } else if (text.includes("option b") || text.includes("option 2") || text.includes("second")) {
       onCommand('select', 1); fb = "Selected option B";
@@ -45,9 +36,16 @@ export default function VoiceAssistant({ onCommand }) {
       onCommand('select', 2); fb = "Selected option C";
     } else if (text.includes("option d") || text.includes("option 4") || text.includes("fourth")) {
       onCommand('select', 3); fb = "Selected option D";
+    } else if (text.includes("next") || text.includes("continue") || text.includes("forward")) {
+      onCommand('next'); fb = "Going forward";
+    } else if (text.includes("previous") || text.includes("back") || text.includes("go back")) {
+      onCommand('prev'); fb = "Going back";
+    } else if (text.includes("read") || text.includes("repeat") || text.includes("speak")) {
+      onCommand('read'); fb = "Reading again";
+    } else if (text.includes("quiz") || text.includes("start quiz") || text.includes("test")) {
+      onCommand('quiz'); fb = "Starting quiz";
     }
 
-    if (cmd) onCommand(cmd);
     if (fb) {
       setFeedback(fb);
       speak(fb);

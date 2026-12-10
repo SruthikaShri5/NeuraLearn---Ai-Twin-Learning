@@ -417,6 +417,8 @@ export default function LessonPage() {
 
   const nextQuestion = useCallback(() => {
     const quiz = lesson?.quiz || [];
+    // For voice/visual users, allow advancing even without selection
+    if (!selected && disability !== "visual" && disability !== "motor") return;
     const nextIdx = currentQ + 1;
     if (nextIdx < quiz.length) {
       setCurrentQ(nextIdx);
@@ -425,7 +427,7 @@ export default function LessonPage() {
     } else {
       submitQuizRef.current && submitQuizRef.current();
     }
-  }, [lesson, currentQ, answers, disability]);
+  }, [lesson, currentQ, answers, disability, selected]);
 
   // Enter key to advance quiz
   useEffect(() => {
@@ -648,7 +650,7 @@ export default function LessonPage() {
               )}
 
               {/* 2. DNA: INTERACTIVE Learner */}
-              {dna.learning_style === "interactive" && disability !== "dyslexia" && (
+              {dna.learning_style === "interactive" && disability !== "dyslexia" && disability !== "hearing" && (
                 <div className="space-y-6">
                    <div className="p-5 bg-[#06D6A0]/10 border-2 border-dashed border-[#06D6A0] rounded-2xl text-center">
                      <p className="font-bold text-[#065f46] mb-3">Experimental Challenge</p>
@@ -673,8 +675,13 @@ export default function LessonPage() {
                 </div>
               )}
 
-              {/* 4. DNA: VISUAL / READING or Default */}
-              {(dna.learning_style === "visual" || dna.learning_style === "reading" || (!dna.learning_style)) && disability !== "dyslexia" && (
+              {/* 4. HEARING: Visual step-by-step cards */}
+              {disability === "hearing" && (
+                <VisualExplanation text={displayExplanation} subject={lesson.subject} />
+              )}
+
+              {/* 5. DNA: VISUAL / READING or Default */}
+              {(dna.learning_style === "visual" || dna.learning_style === "reading" || (!dna.learning_style)) && disability !== "dyslexia" && disability !== "hearing" && (
                 <>
                   {/* COGNITIVE or Short Attention Span or low complexity: break into steps */}
                   {(disability === "cognitive" || dna.attention_span_score < 0.5 || dna.content_complexity === "low") ? (
@@ -904,7 +911,7 @@ export default function LessonPage() {
               )}
               <button
                 onClick={nextQuestion}
-                disabled={!selected}
+                disabled={!selected && disability !== "visual"}
                 className={`neura-btn text-lg disabled:opacity-40 ${currentQ > 0 ? 'flex-1' : 'w-full'} ${disability === "motor" ? 'h-20 text-xl' : 'h-14'} ${
                   isJunior ? "bg-[#118AB2] text-white" : "bg-indigo-600 text-white"
                 }`}
