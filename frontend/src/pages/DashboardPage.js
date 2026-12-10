@@ -448,17 +448,19 @@ export default function DashboardPage() {
                           disability === "hearing"   ? "#ECFDF5" :
                           disability === "motor"     ? "#FFFBEB" :
                           disability === "cognitive" ? "#F5F3FF" :
-                          disability === "speech"    ? "#FFF1F2" : "#F8FAFC",
+                          disability === "speech"    ? "#FFF1F2" :
+                          disability === "multiple"  ? "#F0F4FF" : "#F8FAFC",
               borderColor: disability === "visual"    ? "#118AB2" :
                            disability === "hearing"   ? "#06D6A0" :
                            disability === "motor"     ? "#FFD166" :
                            disability === "cognitive" ? "#C8B6FF" :
-                           disability === "speech"    ? "#EF476F" : "#E2E8F0",
+                           disability === "speech"    ? "#EF476F" :
+                           disability === "multiple"  ? "#6366F1" : "#E2E8F0",
             }}>
-            <span className="text-xl">
-              {disability === "visual" ? "👁️" : disability === "hearing" ? "👂" : disability === "motor" ? "🖐️" : disability === "cognitive" ? "🧠" : disability === "speech" ? "💬" : "♿"}
+            <span className="text-xl" aria-hidden="true">
+              {disability === "visual" ? "👁️" : disability === "hearing" ? "👂" : disability === "motor" ? "🖐️" : disability === "cognitive" ? "🧠" : disability === "speech" ? "💬" : disability === "multiple" ? "♿" : "♿"}
             </span>
-            <div>
+            <div className="flex-1">
               <p className="font-bold text-sm capitalize text-[#1A1A2E]">
                 {disability.replace(/_/g, " ")} Mode Active
               </p>
@@ -467,7 +469,10 @@ export default function DashboardPage() {
                  disability === "hearing"   ? "Visual-only mode. No audio required. Icons guide each step." :
                  disability === "motor"     ? "Large tap targets active. Press 1-4 to answer quiz questions." :
                  disability === "cognitive" ? "Bite-sized steps mode. One concept at a time with hints." :
-                 disability === "speech"    ? "Text-only mode. No speaking required." : "Adaptive mode active."}
+                 disability === "speech"    ? "Text-only mode. No speaking required." :
+                 disability === "multiple"  ? "Combined mode: dyslexia font + large targets + visual captions + step-by-step." :
+                 disability === "dyslexia"  ? "OpenDyslexic font active. Keywords highlighted. Read-aloud available." :
+                 "Adaptive mode active."}
               </p>
             </div>
           </div>

@@ -189,7 +189,7 @@ function AppContent() {
 
   return (
     <div className={containerClass}>
-      <a href="#main-content" className="skip-link" data-testid="skip-link">
+      <a href="#main-content" className="skip-to-content" data-testid="skip-link">
         Skip to main content
       </a>
       <BrowserRouter>

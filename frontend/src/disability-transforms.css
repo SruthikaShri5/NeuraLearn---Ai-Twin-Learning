@@ -1,4 +1,10 @@
 
+/* ─── FONT SIZE CLASSES ──────────────────────────────────────────────── */
+body.font-small    { font-size: 14px !important; }
+body.font-medium   { font-size: 16px !important; }
+body.font-large    { font-size: 19px !important; }
+body.font-extra-large { font-size: 22px !important; }
+
 /* ─── AUTO-EMPOWERMENT CLASSES ────────────────────────────────────────── */
 
 /* Dyslexia Empowerment */
@@ -231,4 +237,98 @@ body.disability-motor nav a,
 body.disability-motor nav button {
   min-width: 48px !important;
   min-height: 48px !important;
+}
+
+/* ─── MULTIPLE NEEDS MODE ─────────────────────────────────────────────── */
+
+/* Combines: dyslexia font + large targets + captions + high contrast + step mode */
+body.disability-multiple {
+  font-family: 'OpenDyslexic', 'Comic Sans MS', 'Trebuchet MS', Arial, sans-serif !important;
+  line-height: 1.8 !important;
+  word-spacing: 0.2rem !important;
+  letter-spacing: 0.05rem !important;
+}
+
+body.disability-multiple button,
+body.disability-multiple a,
+body.disability-multiple [role="button"] {
+  min-height: 56px !important;
+  font-size: 1.1rem !important;
+  padding-left: 1.5rem !important;
+  padding-right: 1.5rem !important;
+}
+
+body.disability-multiple .neura-card {
+  border-width: 3px !important;
+  border-style: solid !important;
+  padding: 1.5rem !important;
+}
+
+body.disability-multiple *:focus {
+  outline: 4px solid #118AB2 !important;
+  outline-offset: 3px !important;
+}
+
+body.disability-multiple .animate-pulse,
+body.disability-multiple .float-animation {
+  animation: none !important;
+}
+
+/* ─── CAPTIONS ACTIVE (hearing) ───────────────────────────────────────── */
+body.captions-active [data-audio-only] {
+  display: none !important;
+}
+
+/* ─── REDUCE MOTION ───────────────────────────────────────────────────── */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* ─── SKIP TO CONTENT ─────────────────────────────────────────────────── */
+.skip-to-content {
+  position: absolute;
+  top: -100px;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.75rem 1.5rem;
+  background: #118AB2;
+  color: white;
+  font-weight: bold;
+  border-radius: 0 0 0.5rem 0.5rem;
+  text-decoration: none;
+  transition: top 0.2s;
+}
+.skip-to-content:focus {
+  top: 0;
+}
+
+/* ─── VISUAL IMPAIRMENT: stronger focus rings everywhere ──────────────── */
+body.disability-visual button:focus,
+body.disability-visual a:focus,
+body.disability-visual input:focus,
+body.disability-visual select:focus,
+body.disability-visual textarea:focus {
+  outline: 5px solid #FFD166 !important;
+  outline-offset: 4px !important;
+}
+
+/* ─── COGNITIVE: no background gradients, calm colors ────────────────── */
+body.disability-cognitive .bg-gradient-to-br,
+body.disability-cognitive .bg-gradient-to-r,
+body.disability-cognitive .bg-gradient-to-t {
+  background-image: none !important;
+  background-color: #f8fafc !important;
+}
+
+/* ─── SPEECH: emphasize text input areas ─────────────────────────────── */
+body.disability-speech input[type="text"],
+body.disability-speech textarea {
+  border: 3px solid #118AB2 !important;
+  font-size: 1.1rem !important;
+  padding: 0.75rem 1rem !important;
+  border-radius: 0.75rem !important;
+  background: #f0f9ff !important;
 }

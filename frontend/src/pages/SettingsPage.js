@@ -63,6 +63,16 @@ export default function SettingsPage() {
   const update = (key, value) => {
     setLocalSettings((s) => ({ ...s, [key]: value }));
     updateSettings({ [key]: value });
+    // Live-apply font size
+    if (key === "fontSize") {
+      ["font-small", "font-medium", "font-large", "font-extra-large"].forEach(c => document.body.classList.remove(c));
+      document.body.classList.add(`font-${value}`);
+    }
+    // Live-apply reduce motion
+    if (key === "reduceMotion") {
+      if (value) document.body.classList.add("reduce-motion");
+      else document.body.classList.remove("reduce-motion");
+    }
   };
 
   const handleSave = async () => {
@@ -158,6 +168,20 @@ export default function SettingsPage() {
                 ))}
               </select>
               <p className="text-xs text-[#64748B] mt-2">{getDisabilityProfile(disabilityType).tip}</p>
+              {disabilityType === "multiple" && (
+                <div className="mt-3 p-3 rounded-xl bg-[#C8B6FF]/10 border border-[#C8B6FF] text-xs text-[#5b21b6]">
+                  <p className="font-bold mb-1">♿ Multiple Needs Mode combines:</p>
+                  <ul className="space-y-0.5 list-disc list-inside">
+                    <li>Dyslexia-friendly font + spacing</li>
+                    <li>Large touch targets (56px min)</li>
+                    <li>Visual captions + no audio dependency</li>
+                    <li>Step-by-step lesson mode</li>
+                    <li>High-contrast focus rings</li>
+                    <li>Text-only AI Tutor option</li>
+                  </ul>
+                  <p className="mt-2 text-[#374151]">You can fine-tune individual features using the toggles below.</p>
+                </div>
+              )}
             </div>
             <div>
               <p className="font-bold text-[#0F172A] mb-2">Class / Grade</p>

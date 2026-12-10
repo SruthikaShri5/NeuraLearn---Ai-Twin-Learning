@@ -11,8 +11,9 @@ const QUICK_PROMPTS = {
   dyslexia:  ["Short explanation please", "Give me bullet points", "Key words only", "One step at a time"],
   hearing:   ["Show me visually", "Text explanation", "Key concepts list", "Step by step"],
   cognitive: ["Explain simply", "One idea at a time", "Give me a hint", "Check my understanding"],
-  motor:     ["1) Explain  2) Example  3) Hint", "Summarise", "Next step", "Am I right?"],
+  motor:     ["1) Explain", "2) Example", "3) Hint", "4) Am I right?"],
   speech:    ["Explain this", "Show example", "Give hint", "Is this correct?"],
+  multiple:  ["Short explanation", "Step by step", "Give hint", "Key words only"],
   junior:    ["Explain this simply 🧠", "Give me a hint 💡", "Show an example ✏️", "Why is this important? 🌟"],
   senior:    ["Explain the concept", "Give a worked example", "What are common mistakes?", "What can you do?"],
 };
@@ -87,6 +88,8 @@ function getWelcomeMessage(user, disability, isJunior) {
     return `Hello ${name}. I'm Neura. Type a number to respond:\n1) Explain lesson\n2) Give example\n3) Start quiz\n4) Ask question`;
   if (disability === "speech")
     return `Hello ${name}. I'm Neura — text only, no speaking needed. What would you like help with?`;
+  if (disability === "multiple")
+    return `Hi ${name}! I'm Neura. I've combined all your accessibility preferences.\n\n• Short explanations with bullet points\n• Step-by-step breakdowns\n• Large tap buttons below\n• No speaking required\n\nWhat would you like to learn today?`;
   if (isJunior)
     return `Hi ${name}! 👋 I'm Neura, your AI tutor! Ask me anything about what you're learning!`;
   return `Hello ${name}. I'm your AI tutor powered by Groq. What would you like to explore today?`;

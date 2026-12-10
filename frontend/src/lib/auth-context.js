@@ -28,6 +28,13 @@ export function AuthProvider({ children }) {
     if (userData.disability_type) {
       applyDisabilityBodyClass(userData.disability_type);
     }
+    // Apply font size class
+    const fontSize = s.font_size || "medium";
+    ["font-small", "font-medium", "font-large", "font-extra-large"].forEach(c => document.body.classList.remove(c));
+    document.body.classList.add(`font-${fontSize}`);
+    // Apply reduce-motion
+    if (s.reduce_motion) document.body.classList.add("reduce-motion");
+    else document.body.classList.remove("reduce-motion");
     // Re-apply empowerment classes from learning profile
     const profile = userData.learning_profile || {};
     const empowerment = {

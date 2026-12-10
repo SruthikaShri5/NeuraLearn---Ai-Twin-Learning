@@ -228,6 +228,13 @@ export default function LessonPage() {
   const { isJunior, headingFont, isJunior: jr } = useGradeTheme();
   const { incrementQuizCount } = useAppStore();
   const disability = user?.disability_type || "prefer_not_to_say";
+  const isMultiple = disability === "multiple";
+  // Multiple needs: treat as dyslexia + hearing + cognitive combined
+  const effectiveDyslexia = disability === "dyslexia" || isMultiple;
+  const effectiveHearing  = disability === "hearing"  || isMultiple;
+  const effectiveCognitive = disability === "cognitive" || isMultiple;
+  const effectiveVisual   = disability === "visual";
+  const effectiveMotor    = disability === "motor"    || isMultiple;
   const profile = user?.learning_profile || {};
   const dna = profile;
 
@@ -305,7 +312,7 @@ export default function LessonPage() {
         setLesson(data.lesson);
         // Cache this lesson for offline access
         cacheLessons([data.lesson]).catch(() => {});
-        if ((disability === "visual" || disability === "dyslexia" || disabilityProfile.autoRead) && data.lesson?.introduction) {
+        if ((effectiveVisual || effectiveDyslexia || disabilityProfile.autoRead) && data.lesson?.introduction) {
           setTimeout(() => speak(`Lesson: ${data.lesson.title}. ${data.lesson.introduction}`), 500);
         }
       } catch (err) {
@@ -315,7 +322,7 @@ export default function LessonPage() {
           const found = cached.find(l => l.id === lessonId);
           if (found) {
             setLesson(found);
-            if ((disability === "visual" || disability === "dyslexia" || disabilityProfile.autoRead) && found?.introduction) {
+            if ((effectiveVisual || effectiveDyslexia || disabilityProfile.autoRead) && found?.introduction) {
               setTimeout(() => speak(`Lesson: ${found.title}. ${found.introduction}`), 500);
             }
             return;
@@ -385,7 +392,7 @@ export default function LessonPage() {
       else if (data.score >= 60) { vibrate('correct'); playFeedback('correct'); }
       else { vibrate('wrong'); playFeedback('wrong'); }
       if (data.next_review_date) setNextReviewDate(data.next_review_date);
-      if (disability === "visual") speak(`Quiz complete. Your score is ${data.score} percent.`);
+      if (effectiveVisual) speak(`Quiz complete. Your score is ${data.score} percent.`);
       // Show achievement toasts
       if (data.new_achievements?.length > 0) {
         const EMOJI = { first_lesson:"🎉", perfect_score:"💯", streak_3:"🔥", streak_7:"🏆", streak_30:"👑", speed_learner:"⚡", knowledge_seeker:"📚", master_mind:"🧠", no_hints:"💡", comeback_kid:"💪" };
@@ -418,7 +425,7 @@ export default function LessonPage() {
   const nextQuestion = useCallback(() => {
     const quiz = lesson?.quiz || [];
     // For voice/visual users, allow advancing even without selection
-    if (!selected && disability !== "visual" && disability !== "motor") return;
+    if (!selected && !effectiveVisual && !effectiveMotor) return;
     const nextIdx = currentQ + 1;
     if (nextIdx < quiz.length) {
       setCurrentQ(nextIdx);
@@ -447,7 +454,7 @@ export default function LessonPage() {
     setAnswers((a) => ({ ...a, [qId]: answer }));
     vibrate('click');
     playFeedback('click');
-    if (disability === "visual") speak(`Selected: ${answer}`);
+    if (effectiveVisual) speak(`Selected: ${answer}`);
   }, [disability]);
 
   // Use refs so voice callbacks always read latest state (no stale closure)
@@ -514,12 +521,13 @@ export default function LessonPage() {
   // Disability banner config
   const adaptationTip = getAdaptationText(lesson, disability);
   const banners = {
-    dyslexia: { bg: "bg-[#FFD166]/20", text: "text-[#b8860b]", msg: "📖 Dyslexia-friendly mode — short sentences, highlighted keywords, audio support" },
-    visual: { bg: "bg-[#118AB2]/10", text: "text-[#118AB2]", msg: "🔊 Text-to-speech active - content will be read aloud automatically" },
-    hearing: { bg: "bg-[#118AB2]/10", text: "text-[#118AB2]", msg: "👁️ Visual learning mode - all content shown as visual steps, no audio needed" },
-    motor: { bg: "bg-[#06D6A0]/10", text: "text-[#06D6A0]", msg: "⌨️ Keyboard mode active - press number keys 1-4 to select quiz answers" },
-    cognitive: { bg: "bg-[#FFD166]/20", text: "text-[#b8860b]", msg: "🧠 Step-by-step mode - content broken into small, easy steps with hints available" },
-    speech: { bg: "bg-[#C8B6FF]/20", text: "text-[#7c3aed]", msg: "✅ Text-only mode - all interactions are text-based, no speaking required" },
+    dyslexia:  { bg: "bg-[#FFD166]/20", text: "text-[#b8860b]",  msg: "📖 Dyslexia-friendly mode — short sentences, highlighted keywords, audio support" },
+    visual:    { bg: "bg-[#118AB2]/10", text: "text-[#118AB2]",  msg: "🔊 Text-to-speech active — content will be read aloud automatically" },
+    hearing:   { bg: "bg-[#06D6A0]/10", text: "text-[#065f46]",  msg: "👁️ Visual learning mode — all content shown as visual steps, no audio needed" },
+    motor:     { bg: "bg-[#06D6A0]/10", text: "text-[#06D6A0]",  msg: "⌨️ Keyboard mode active — press number keys 1-4 to select quiz answers" },
+    cognitive: { bg: "bg-[#FFD166]/20", text: "text-[#b8860b]",  msg: "🧠 Step-by-step mode — content broken into small, easy steps with hints available" },
+    speech:    { bg: "bg-[#C8B6FF]/20", text: "text-[#7c3aed]",  msg: "✅ Text-only mode — all interactions are text-based, no speaking required" },
+    multiple:  { bg: "bg-[#f0f4ff]",    text: "text-[#4338ca]",  msg: "♿ Multiple Needs mode — dyslexia font + large targets + visual steps + captions combined" },
   };
   const banner = banners[disability];
 
@@ -556,7 +564,7 @@ export default function LessonPage() {
                 {lesson.title}
               </h1>
               <div className="flex items-center gap-2 shrink-0">
-                {(disability === "visual" || disability === "dyslexia") && (
+                {(effectiveVisual || effectiveDyslexia) && (
                   <ReadAloudBtn text={`${lesson.title}. ${displayIntro}. ${displayExplanation}`} label="Read lesson" />
                 )}
                 <div className="relative">
@@ -604,7 +612,7 @@ export default function LessonPage() {
                   <BookOpen className="w-5 h-5 text-[#118AB2]" />
                   <h2 className="font-bold text-[#0F172A]" style={headingFont}>Introduction</h2>
                 </div>
-                {disability === "visual" && <ReadAloudBtn text={lesson.introduction} label="Read" />}
+                {effectiveVisual && <ReadAloudBtn text={lesson.introduction} label="Read" />}
               </div>
               <p className="text-[#334155] text-lg leading-relaxed">{displayIntro}</p>
             </div>
@@ -627,7 +635,7 @@ export default function LessonPage() {
                     {dna.explanation_style === "narrative" ? "The Story So Far" : "Let's Learn"}
                   </h2>
                 </div>
-                {(disability === "visual" || dna.learning_style === "audio") && <ReadAloudBtn text={lesson.explanation} label="Read" />}
+                {(effectiveVisual || dna.learning_style === "audio") && <ReadAloudBtn text={lesson.explanation} label="Read" />}
               </div>
 
               {/* Learning DNA Adaptation Banner */}
@@ -644,13 +652,13 @@ export default function LessonPage() {
                 </p>
               </div>
 
-              {/* 1. DYSLEXIA: Always apply fonts/spacing regardless of DNA */}
-              {disability === "dyslexia" && (
+              {/* 1. DYSLEXIA / MULTIPLE */}
+              {effectiveDyslexia && (
                 <div className="text-[#334155] text-lg leading-loose space-y-2" dangerouslySetInnerHTML={{ __html: highlightKeywords(displayExplanation, lesson.key_concepts?.slice(0, 5) || [lesson.title]).split(". ").map((s) => `<p class="mb-2">• ${s.trim()}${s.endsWith(".") ? "" : "."}</p>`).join("") }} />
               )}
 
               {/* 2. DNA: INTERACTIVE Learner */}
-              {dna.learning_style === "interactive" && disability !== "dyslexia" && disability !== "hearing" && (
+              {dna.learning_style === "interactive" && !effectiveDyslexia && !effectiveHearing && (
                 <div className="space-y-6">
                    <div className="p-5 bg-[#06D6A0]/10 border-2 border-dashed border-[#06D6A0] rounded-2xl text-center">
                      <p className="font-bold text-[#065f46] mb-3">Experimental Challenge</p>
@@ -676,15 +684,15 @@ export default function LessonPage() {
               )}
 
               {/* 4. HEARING: Visual step-by-step cards */}
-              {disability === "hearing" && (
+              {effectiveHearing && !effectiveDyslexia && (
                 <VisualExplanation text={displayExplanation} subject={lesson.subject} />
               )}
 
               {/* 5. DNA: VISUAL / READING or Default */}
-              {(dna.learning_style === "visual" || dna.learning_style === "reading" || (!dna.learning_style)) && disability !== "dyslexia" && disability !== "hearing" && (
+              {(dna.learning_style === "visual" || dna.learning_style === "reading" || (!dna.learning_style)) && !effectiveDyslexia && !effectiveHearing && (
                 <>
                   {/* COGNITIVE or Short Attention Span or low complexity: break into steps */}
-                  {(disability === "cognitive" || dna.attention_span_score < 0.5 || dna.content_complexity === "low") ? (
+                  {(effectiveCognitive || dna.attention_span_score < 0.5 || dna.content_complexity === "low") ? (
                     <StepByStep steps={displayExplanation.split(". ").filter(s => s.trim().length > 5).map(s => s.trim() + (s.endsWith(".") ? "" : "."))} />
                   ) : dna.explanation_style === "narrative" ? (
                     <div className="space-y-4">
@@ -719,12 +727,12 @@ export default function LessonPage() {
               <div className="flex items-center gap-2 mb-3">
                 <Sparkles className="w-5 h-5 text-[#FFD166]" />
                 <h2 className="font-bold text-[#0F172A]" style={headingFont}>
-                  {disability === "cognitive" ? "Try This Example" : "Examples"}
+                  {effectiveCognitive ? "Try This Example" : "Examples"}
                 </h2>
               </div>
 
               {/* Cognitive: one example at a time with hint */}
-              {disability === "cognitive" ? (
+              {effectiveCognitive ? (
                 <div className="space-y-4">
                   {lesson.examples?.[0] && (
                     <div className="p-5 bg-white rounded-xl border-2 border-[#FFD166]">
@@ -735,7 +743,7 @@ export default function LessonPage() {
                   )}
                   <HintBox hints={hints.slice(1)} />
                 </div>
-              ) : disability === "hearing" ? (
+              ) : effectiveHearing ? (
                 /* Hearing: visual cards with emoji */
                 <div className="space-y-3">
                   {lesson.examples?.map((ex, i) => (
@@ -788,9 +796,9 @@ export default function LessonPage() {
             <button
               onClick={() => {
                 setPhase("quiz");
-                if (disability === "visual" || disability === "dyslexia") speak("Quiz time! Listen to each question carefully.");
+                if (effectiveVisual || effectiveDyslexia) speak("Quiz time! Listen to each question carefully.");
               }}
-              className={`neura-btn text-lg w-full ${disability === "motor" ? 'h-20 text-xl' : 'h-14'} ${
+              className={`neura-btn text-lg w-full ${effectiveMotor ? 'h-20 text-xl' : 'h-14'} ${
                 isJunior ? "bg-[#06D6A0] text-[#0F172A]" : "bg-indigo-600 text-white"
               }`}
               data-testid="start-quiz-btn"
@@ -818,7 +826,7 @@ export default function LessonPage() {
                   </span>
                 )}
                 <Badge className="bg-[#C8B6FF] text-[#0F172A] border-2 border-[#0F172A]">Quiz</Badge>
-                {disability === "visual" && (
+                {effectiveVisual && (
                   <ReadAloudBtn text={currentQuestion.question} label="Read question" />
                 )}
               </div>
@@ -830,8 +838,8 @@ export default function LessonPage() {
             )}
             <Progress value={((currentQ + 1) / quiz.length) * 100} className="h-3 bg-[#e2e8f0]" />
 
-            <div className={`neura-card ${disability === "motor" ? 'p-10' : 'p-8'}`}>
-              <p className={`font-bold text-[#0F172A] mb-6 ${disability === "motor" ? 'text-2xl' : 'text-xl'}`} data-testid="quiz-question">
+            <div className={`neura-card ${effectiveMotor ? 'p-10' : 'p-8'}`}>
+              <p className={`font-bold text-[#0F172A] mb-6 ${effectiveMotor ? 'text-2xl' : 'text-xl'}`} data-testid="quiz-question">
                 {currentQuestion.question}
               </p>
               {/* Foundation hint */}
@@ -848,13 +856,13 @@ export default function LessonPage() {
               )}
 
               {/* Motor: keyboard-navigable quiz */}
-              {disability === "motor" ? (
+              {effectiveMotor ? (
                 <KeyboardQuiz
                   options={currentQuestion.options || []}
                   selected={selected}
                   onSelect={(opt) => handleAnswer(currentQuestion.id, opt)}
                 />
-              ) : disability === "cognitive" ? (
+              ) : effectiveCognitive ? (
                 /* Cognitive: one option at a time with clear visual */
                 <div className="space-y-4">
                   {currentQuestion.options?.map((opt, i) => (
@@ -903,7 +911,7 @@ export default function LessonPage() {
               {currentQ > 0 && (
                 <button
                   onClick={() => { setCurrentQ(q => q - 1); setSelected(answers[quiz[currentQ - 1]?.id] || null); }}
-                  className={`neura-btn bg-white text-[#0F172A] ${disability === "motor" ? 'h-20 text-xl flex-1' : 'h-14 px-6'}`}
+                  className={`neura-btn bg-white text-[#0F172A] ${effectiveMotor ? 'h-20 text-xl flex-1' : 'h-14 px-6'}`}
                   data-testid="quiz-prev-btn"
                 >
                   <ArrowLeft className="w-5 h-5" /> Back
@@ -911,8 +919,8 @@ export default function LessonPage() {
               )}
               <button
                 onClick={nextQuestion}
-                disabled={!selected && disability !== "visual"}
-                className={`neura-btn text-lg disabled:opacity-40 ${currentQ > 0 ? 'flex-1' : 'w-full'} ${disability === "motor" ? 'h-20 text-xl' : 'h-14'} ${
+                disabled={!selected && !effectiveVisual}
+                className={`neura-btn text-lg disabled:opacity-40 ${currentQ > 0 ? 'flex-1' : 'w-full'} ${effectiveMotor ? 'h-20 text-xl' : 'h-14'} ${
                   isJunior ? "bg-[#118AB2] text-white" : "bg-indigo-600 text-white"
                 }`}
                 data-testid="quiz-next-btn"
@@ -957,7 +965,7 @@ export default function LessonPage() {
                   {result.interval_days && <span className="font-bold text-[#118AB2]">({result.interval_days} days)</span>}
                 </div>
               )}
-              {disability === "visual" && (
+              {effectiveVisual && (
                 <div className="mt-4">
                   <ReadAloudBtn
                     text={`You scored ${result.score} percent. You got ${result.correct} out of ${result.total} correct. You earned ${result.xp_gained} XP.`}
@@ -1040,13 +1048,13 @@ export default function LessonPage() {
 
             <div className="flex gap-3">
               <Link to="/dashboard" className="flex-1">
-                <button className={`neura-btn bg-white text-[#0F172A] w-full ${disability === "motor" ? 'h-20' : 'h-14'}`} data-testid="back-to-dashboard-btn">
+                <button className={`neura-btn bg-white text-[#0F172A] w-full ${effectiveMotor ? 'h-20' : 'h-14'}`} data-testid="back-to-dashboard-btn">
                   <ArrowLeft className="w-5 h-5" /> Dashboard
                 </button>
               </Link>
               <button
                 onClick={() => { setPhase("learn"); setCurrentQ(0); setAnswers({}); setSelected(null); setResult(null); }}
-                className={`neura-btn bg-[#118AB2] text-white flex-1 ${disability === "motor" ? 'h-20' : 'h-14'}`}
+                className={`neura-btn bg-[#118AB2] text-white flex-1 ${effectiveMotor ? 'h-20' : 'h-14'}`}
                 data-testid="retry-lesson-btn"
               >
                 Try Again <ArrowRight className="w-5 h-5" />
@@ -1056,12 +1064,10 @@ export default function LessonPage() {
         )}
       </main>
       {/* Caption Overlay for hearing disability */}
-      {disability === "hearing" && (
+      {effectiveHearing && (
         <CaptionOverlay text={lesson ? `${lesson.introduction}. ${lesson.explanation}` : ""} />
       )}
-
-      {/* Voice Assistant for Auditory Learners */}
-      {(disability === 'visual' || user?.learning_profile?.learning_style === 'audio') && (
+      {(effectiveVisual || user?.learning_profile?.learning_style === 'audio') && (
         <VoiceAssistant onCommand={onVoiceCommand} />
       )}
     </div>
