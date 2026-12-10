@@ -42,22 +42,41 @@ export function getAdaptiveRate() {
 
 export function speak(text, options = {}) {
   if (!window.speechSynthesis || !text) return;
-  window.speechSynthesis.cancel();
+  if (options.interrupt !== false) window.speechSynthesis.cancel();
 
   const utt = new SpeechSynthesisUtterance(text);
   utt.rate   = options.rate   ?? getAdaptiveRate();
   utt.pitch  = options.pitch  ?? 1;
   utt.volume = options.volume ?? 1;
-  // Use stored language preference, fallback to en-IN
   const lang = options.lang ?? (useAppStore.getState().settings?.ttsLanguage || "en-IN");
   utt.lang = lang;
 
-  // Pick a voice matching the language if available
-  const voices = window.speechSynthesis.getVoices();
-  const match = voices.find(v => v.lang === lang) || voices.find(v => v.lang.startsWith(lang.split("-")[0]));
-  if (match) utt.voice = match;
+  const assignVoice = () => {
+    const voices = window.speechSynthesis.getVoices();
+    if (voices.length > 0) {
+      const match = voices.find(v => v.lang === lang) || voices.find(v => v.lang.startsWith(lang.split("-")[0]));
+      if (match) utt.voice = match;
+    }
+    window.speechSynthesis.speak(utt);
+  };
 
-  window.speechSynthesis.speak(utt);
+  // Voices may not be loaded yet on first call (Chrome async)
+  const voices = window.speechSynthesis.getVoices();
+  if (voices.length > 0) {
+    assignVoice();
+  } else {
+    window.speechSynthesis.onvoiceschanged = () => {
+      window.speechSynthesis.onvoiceschanged = null;
+      assignVoice();
+    };
+    // Fallback: speak without specific voice if event never fires (Firefox)
+    setTimeout(() => {
+      if (window.speechSynthesis.pending === false && window.speechSynthesis.speaking === false) {
+        console.warn("NeuraLearn TTS: onvoiceschanged never fired — speaking without assigned voice");
+        window.speechSynthesis.speak(utt);
+      }
+    }, 500);
+  }
 }
 
 /**

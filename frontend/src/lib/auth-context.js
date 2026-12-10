@@ -113,6 +113,10 @@ export function AuthProvider({ children }) {
     if (data.access_token) {
       localStorage.setItem("access_token", data.access_token);
     }
+    // L2: persist disability type so login page can simplify itself for cognitive users
+    if (formData.disability_type && formData.disability_type !== "prefer_not_to_say") {
+      localStorage.setItem("neuralearn_disability", formData.disability_type);
+    }
     setUser(data.user);
     applyUserSettings(data.user);
     return data.user;

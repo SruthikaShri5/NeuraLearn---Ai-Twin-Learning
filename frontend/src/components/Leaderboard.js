@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import api from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { useGradeTheme } from "@/lib/useGradeTheme";
 import { Trophy, X, Crown } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 const AVATARS = {
   owl:"🦉", fox:"🦊", bunny:"🐰", bear:"🐻", cat:"🐱", dog:"🐶",
@@ -15,6 +16,8 @@ export default function Leaderboard({ onClose }) {
   const { isJunior, headingFont } = useGradeTheme();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const dialogRef = useRef(null);
+  useFocusTrap(dialogRef);
 
   useEffect(() => {
     api.get("/leaderboard")
@@ -29,11 +32,15 @@ export default function Leaderboard({ onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
       <motion.div
+        ref={dialogRef}
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
         className="w-full max-w-md bg-white border-[3px] border-[#1A1A2E] rounded-2xl shadow-[8px_8px_0px_#1A1A2E] overflow-hidden max-h-[85vh] flex flex-col"
         onClick={e => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Leaderboard"
       >
         {/* Header */}
         <div className={`p-5 flex items-center justify-between ${isJunior ? "bg-[#FFD166]/20" : "bg-indigo-500/10"}`}>
@@ -50,8 +57,8 @@ export default function Leaderboard({ onClose }) {
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/10 text-[#64748B]">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="p-3 rounded-lg hover:bg-black/10 text-[#64748B] min-h-[44px] min-w-[44px]" aria-label="Close leaderboard">
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 

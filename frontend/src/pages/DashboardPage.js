@@ -79,21 +79,21 @@ function JuniorNav({ user, onLogout }) {
         </Link>
         <div className="flex items-center gap-1 sm:gap-2">
           <Link to="/knowledge-graph" className="p-1.5 rounded-xl hover:bg-[#f1f5f9] text-[#374151]" data-testid="nav-knowledge-graph" aria-label="Knowledge Graph" title="Knowledge Graph">
-            <Map className="w-4 h-4" />
+            <Map className="w-4 h-4" aria-hidden="true" />
           </Link>
           <Link to="/analytics" className="p-1.5 rounded-xl hover:bg-[#f1f5f9] text-[#374151]" data-testid="nav-analytics" aria-label="Analytics" title="Analytics">
-            <BarChart3 className="w-4 h-4" />
+            <BarChart3 className="w-4 h-4" aria-hidden="true" />
           </Link>
           <NotificationsDropdown />
           <Link to="/settings" className="p-1.5 rounded-xl hover:bg-[#f1f5f9] text-[#374151]" data-testid="nav-settings" aria-label="Settings" title="Settings">
-            <Settings className="w-4 h-4" />
+            <Settings className="w-4 h-4" aria-hidden="true" />
           </Link>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-[#1A1A2E] bg-white ml-1">
-            <span className="text-base">{AVATARS[user?.avatar] || "🦉"}</span>
-            <span className="font-bold text-xs text-[#1A1A2E] hidden sm:block">{user?.name?.split(" ")[0]}</span>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-[#1A1A2E] bg-white ml-1" aria-label={`Signed in as ${user?.name?.split(" ")[0]}`}>
+            <span className="text-base" aria-hidden="true">{AVATARS[user?.avatar] || "🦉"}</span>
+            <span className="font-bold text-xs text-[#1A1A2E] hidden sm:block" aria-hidden="true">{user?.name?.split(" ")[0]}</span>
           </div>
-          <button onClick={onLogout} className="p-1.5 rounded-xl hover:bg-[#EF476F]/10 text-[#6B7280] hover:text-[#EF476F]" data-testid="nav-logout" aria-label="Logout">
-            <LogOut className="w-4 h-4" />
+          <button onClick={onLogout} className="p-1.5 rounded-xl hover:bg-[#EF476F]/10 text-[#6B7280] hover:text-[#EF476F]" data-testid="nav-logout" aria-label="Sign out">
+            <LogOut className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -122,16 +122,16 @@ function SeniorNav({ user, onLogout }) {
             { to: "/settings", icon: Settings, label: "Settings", testid: "nav-settings" },
           ].map(({ to, icon: Icon, label, testid }) => (
             <Link key={to} to={to} className="p-2 rounded-lg hover:bg-indigo-500/10 text-[#6B7280] hover:text-[#4F46E5] transition-colors" data-testid={testid} aria-label={label} title={label}>
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4" aria-hidden="true" />
             </Link>
           ))}
           <NotificationsDropdown />
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/5 ml-2">
-            <span className="text-base">{AVATARS[user?.avatar] || "🦉"}</span>
-            <span className="text-sm font-medium text-[#1A1A2E] hidden sm:block">{user?.name?.split(" ")[0]}</span>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/5 ml-2" aria-label={`Signed in as ${user?.name?.split(" ")[0]}`}>
+            <span className="text-base" aria-hidden="true">{AVATARS[user?.avatar] || "🦉"}</span>
+            <span className="text-sm font-medium text-[#1A1A2E] hidden sm:block" aria-hidden="true">{user?.name?.split(" ")[0]}</span>
           </div>
-          <button onClick={onLogout} className="p-2 rounded-lg hover:bg-red-500/10 text-[#6B7280] hover:text-red-400 transition-colors ml-1" data-testid="nav-logout" aria-label="Logout">
-            <LogOut className="w-4 h-4" />
+          <button onClick={onLogout} className="p-2 rounded-lg hover:bg-red-500/10 text-[#6B7280] hover:text-red-400 transition-colors ml-1" data-testid="nav-logout" aria-label="Sign out">
+            <LogOut className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -197,6 +197,8 @@ function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, o
         className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f8fafc] transition-colors"
         onClick={() => onToggle(subject)}
         aria-expanded={isExpanded}
+        aria-controls={`subject-panel-${subject}`}
+        aria-label={`${colors.label} — ${lessons.length} lesson${lessons.length !== 1 ? 's' : ''}, ${isExpanded ? 'collapse' : 'expand'}`}
         data-testid={`expand-${subject}`}
       >
         <div className="flex items-center gap-3">
@@ -214,7 +216,10 @@ function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, o
         <ChevronDown className={`w-4 h-4 text-[#9CA3AF] shrink-0 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
       </button>
       {isExpanded && (
-        <div className="px-4 pb-4 border-t border-[#f1f5f9] pt-3">
+        <div
+          id={`subject-panel-${subject}`}
+          className="px-4 pb-4 border-t border-[#f1f5f9] pt-3"
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto">
             {lessons.map((lesson) => (
               <Link key={lesson.id} to={`/lesson/${lesson.id}`} data-testid={`lesson-card-${lesson.id}`}>
@@ -271,6 +276,7 @@ export default function DashboardPage() {
   const [showAchievements, setShowAchievements] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
   const [recoReason, setRecoReason] = useState([]);
+  const [notificationLog, setNotificationLog] = useState([]);
 
   // Show MoodPicker after every 3 quiz completions
   useEffect(() => {
@@ -351,7 +357,6 @@ export default function DashboardPage() {
   // Audio-first greeting for visual disability
   useEffect(() => {
     if (loading || disability !== "visual") return;
-    
     const hasGreeted = sessionStorage.getItem("neuralearn_greeted");
     if (!hasGreeted) {
       const greeting = `Welcome back, ${user?.name?.split(" ")[0]}. I've activated your audio-first experience. What would you like to do? You can say: Continue lesson, Explain topic, Start quiz, or Ask a question.`;
@@ -359,6 +364,12 @@ export default function DashboardPage() {
       sessionStorage.setItem("neuralearn_greeted", "1");
     }
   }, [loading, disability, user?.name]);
+
+  // L3: replay greeting on demand for visual users
+  const replayGreeting = useCallback(() => {
+    const greeting = `Welcome back, ${user?.name?.split(" ")[0]}. You are on the dashboard. Your XP is ${xp}. Your streak is ${streak} days. Say a voice command or press Tab to navigate.`;
+    speak(greeting);
+  }, [user?.name, xp, streak]);
 
   // Refresh recommendations when user profile changes (after quiz)
   useEffect(() => {
@@ -370,6 +381,7 @@ export default function DashboardPage() {
   }, [user?.learning_profile?.weak_subjects?.length, user?.learning_profile?.content_complexity]); // eslint-disable-line
 
   // Teacher message toasts — show each message only once
+  // Also persist to notificationLog for hearing users (M4)
   const shownMsgIds = useRef(new Set());
   useEffect(() => {
     if (!teacherMessages.length) return;
@@ -381,6 +393,11 @@ export default function DashboardPage() {
           description: msg.from ? `From: ${msg.from}` : undefined,
           duration: 6000,
         });
+        // Persist to log so hearing users can review missed notifications
+        setNotificationLog(prev => [
+          { id, text: msg.text || "New message from your teacher", from: msg.from, time: new Date().toLocaleTimeString() },
+          ...prev.slice(0, 19), // keep last 20
+        ]);
       }
     });
   }, [teacherMessages]);
@@ -443,6 +460,8 @@ export default function DashboardPage() {
         {/* ── Disability Mode Banner ─────────────────────────────────── */}
         {disability && disability !== "prefer_not_to_say" && (
           <div className="mb-4 rounded-2xl px-4 py-3 border-2 flex items-center gap-3"
+            role="status"
+            aria-label={`${disability.replace(/_/g, " ")} accessibility mode active`}
             style={{
               background: disability === "visual"    ? "#EFF8FF" :
                           disability === "hearing"   ? "#ECFDF5" :
@@ -475,6 +494,23 @@ export default function DashboardPage() {
                  "Adaptive mode active."}
               </p>
             </div>
+          </div>
+        )}
+
+        {/* Persistent Notification Log for hearing users (M4)
+            Auto-dismiss toasts are inaccessible for hearing-impaired students.
+            This panel shows the last 20 notifications persistently. */}
+        {disability === "hearing" && notificationLog.length > 0 && (
+          <div className="mb-4 rounded-2xl border-2 border-[#06D6A0] bg-[#ECFDF5] p-4" role="log" aria-label="Notification history" aria-live="polite">
+            <p className="font-bold text-sm text-[#065f46] mb-2">📋 Notifications</p>
+            <ul className="space-y-1.5 max-h-32 overflow-y-auto">
+              {notificationLog.map(n => (
+                <li key={n.id} className="text-xs text-[#374151] flex items-start gap-2">
+                  <span className="text-[#06D6A0] shrink-0">●</span>
+                  <span><span className="font-semibold">{n.from ? `${n.from}: ` : ""}</span>{n.text} <span className="text-[#9CA3AF]">({n.time})</span></span>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
 
@@ -529,19 +565,36 @@ export default function DashboardPage() {
                 )}
               </div>
             </div>
-            <button onClick={() => setBreathingActive(true)}
+            <div className="flex items-center gap-2 shrink-0">
+              {disability === "visual" && (
+                <button onClick={replayGreeting}
+                  className={`inline-flex flex-col items-center gap-1 font-bold text-[#1A1A2E] transition-all ${
+                    isSenior ? "px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-sm" : "px-5 py-3 rounded-2xl border border-[#1A1A2E]/30 bg-white hover:bg-[#f1f5f9]"
+                  }`}
+                  style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}
+                  aria-label="Replay welcome greeting"
+                  data-testid="replay-greeting-btn"
+                >
+                  <span className="text-lg" aria-hidden="true">🔊</span>
+                  <span className="text-xs">Replay</span>
+                </button>
+              )}
+              <button onClick={() => setBreathingActive(true)}
               className={`shrink-0 inline-flex flex-col items-center gap-1 font-bold text-[#1A1A2E] transition-all ${
                 isSenior ? "px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-sm" : "px-5 py-3 rounded-2xl border border-[#1A1A2E]/30 bg-white hover:bg-[#f1f5f9]"
               }`} style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }} data-testid="breathing-btn">
               <Wind className="w-5 h-5 text-[#118AB2]" />
               <span className="text-xs">Breathe</span>
             </button>
+            </div>
           </div>
           <div className="h-0.5 w-full" style={{ background: "linear-gradient(90deg, #118AB2, #06D6A0, #FFD166, #EF476F)" }} />
         </div>
 
         {/* ── Stats Grid ───────────────────────────────────────────── */}
-        <div className="grid grid-cols-4 gap-3 mb-5" data-testid="stats-grid">
+        {/* M7: aria-label on the value <p> caused double-reading. Use aria-label on the
+            container div instead and mark inner elements aria-hidden. */}
+        <div className="grid grid-cols-4 gap-3 mb-5" data-testid="stats-grid" role="region" aria-label="Learning statistics">
           {[
             { icon: Zap,    label: "XP",      value: xp,                color: "text-[#118AB2]", srColor: "text-indigo-600" },
             { icon: Flame,  label: "Streak",  value: `${streak}d`,      color: "text-[#EF476F]", srColor: "text-rose-500" },
@@ -550,10 +603,10 @@ export default function DashboardPage() {
           ].map((stat) => (
             <div key={stat.label} className={`p-4 flex flex-col gap-1.5 ${
               isSenior ? "rounded-xl border border-[#E5E7EB] bg-white" : "neura-card bg-white"
-            }`}>
-              <stat.icon className={`w-5 h-5 ${ isSenior ? stat.srColor : stat.color}`} />
-              <p className={`text-2xl font-bold ${ isSenior ? stat.srColor : stat.color}`} style={headingFont}>{stat.value}</p>
-              <p className={`text-xs uppercase tracking-wider ${ isSenior ? "text-[#9CA3AF] font-medium" : "text-[#64748B] font-semibold"}`}>{stat.label}</p>
+            }`} aria-label={`${stat.label}: ${stat.value}`}>
+              <stat.icon className={`w-5 h-5 ${ isSenior ? stat.srColor : stat.color}`} aria-hidden="true" />
+              <p className={`text-2xl font-bold ${ isSenior ? stat.srColor : stat.color}`} style={headingFont} aria-hidden="true">{stat.value}</p>
+              <p className={`text-xs uppercase tracking-wider ${ isSenior ? "text-[#9CA3AF] font-medium" : "text-[#64748B] font-semibold"}`} aria-hidden="true">{stat.label}</p>
             </div>
           ))}
         </div>
@@ -575,7 +628,14 @@ export default function DashboardPage() {
               {xpProgress >= 80 && <span>🔥</span>}
             </div>
           </div>
-          <div className={`w-full rounded-full overflow-hidden bg-[#f1f5f9] ${ isSenior ? "h-2" : "h-4 border border-[#e2e8f0]"}`}>
+          <div
+            className={`w-full rounded-full overflow-hidden bg-[#f1f5f9] ${ isSenior ? "h-2" : "h-4 border border-[#e2e8f0]"}`}
+            role="progressbar"
+            aria-valuenow={xpProgress}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-label={`Level ${level} progress: ${xp % 100} of 100 XP`}
+          >
             <div className="h-full rounded-full transition-all duration-700" style={{
               width: `${xpProgress}%`,
               background: xpProgress >= 80 ? "linear-gradient(90deg,#FFD166,#EF476F)" : xpProgress >= 50 ? "linear-gradient(90deg,#118AB2,#06D6A0)" : "linear-gradient(90deg,#118AB2,#C8B6FF)",
@@ -589,19 +649,22 @@ export default function DashboardPage() {
         </div>
 
         {/* ── AI Tools Row ───────────────────────────────────────────── */}
+        {/* Cognitive mode: show only essential tools to reduce overload (M5) */}
         <div className="flex flex-wrap gap-2 mb-5">
           {[
             { label: "Neura",      icon: Sparkles, active: showCompanion, onClick: () => setShowCompanion(v => !v), testid: "companion-toggle-btn", hide: false },
             { label: "AI Tutor",   icon: Bot,      active: showTutor,     onClick: () => setShowTutor(v => !v),     testid: "tutor-toggle-btn",     hide: false },
             // Mood Cam: hidden for hearing (visual-only) and motor (hard to position camera)
-            { label: "Mood Cam",   icon: Camera,   active: showEmotion,   onClick: () => setShowEmotion(v => !v),   testid: "emotion-toggle-btn",   hide: disability === "hearing" },
-            // Sounds: hidden for hearing users — no benefit
-            { label: "Sounds",     icon: Music,    active: showSoundscape, onClick: () => setShowSoundscape(v => !v), testid: "soundscape-toggle-btn", hide: disability === "hearing" },
+            { label: "Mood Cam",   icon: Camera,   active: showEmotion,   onClick: () => setShowEmotion(v => !v),   testid: "emotion-toggle-btn",   hide: disability === "hearing" || disability === "cognitive" },
+            // Sounds: hidden for hearing users — no benefit; hidden for cognitive — distraction
+            { label: "Sounds",     icon: Music,    active: showSoundscape, onClick: () => setShowSoundscape(v => !v), testid: "soundscape-toggle-btn", hide: disability === "hearing" || disability === "cognitive" },
             { label: "Roadmap",    icon: Map,      active: showRoadmap,   onClick: () => setShowRoadmap(v => !v),   testid: "roadmap-toggle-btn",   hide: false },
-            { label: isJunior ? "Ranks" : "Leaderboard",   icon: Trophy, active: false, onClick: () => setShowLeaderboard(true),  testid: "leaderboard-btn",  hide: false },
+            { label: isJunior ? "Ranks" : "Leaderboard",   icon: Trophy, active: false, onClick: () => setShowLeaderboard(true),  testid: "leaderboard-btn",  hide: disability === "cognitive" },
             { label: isJunior ? "Badges" : "Achievements", icon: Award,  active: false, onClick: () => setShowAchievements(true), testid: "achievements-btn", hide: false },
           ].filter(t => !t.hide).map(({ label, icon: Icon, active, onClick, testid }) => (
             <button key={label} onClick={onClick} data-testid={testid}
+              aria-pressed={active}
+              aria-label={`${label}${active ? ' (active, click to close)' : ''}`}
               className={`inline-flex items-center gap-2 text-sm font-medium h-9 px-4 transition-all ${
                 isSenior
                   ? active
@@ -833,7 +896,12 @@ export default function DashboardPage() {
 
       {/* ── Always-on utilities ────────────────────────────────────────────── */}
       {/* VoiceNav: only for disabilities that benefit from voice control */}
-      {disability !== "hearing" && disability !== "speech" && <VoiceNav />}
+      {disability !== "hearing" && disability !== "speech" && (
+        <VoiceNav onCommand={(action) => {
+          if (action === "open_tutor") setShowTutor(true);
+          else if (action === "open_companion") setShowCompanion(true);
+        }} />
+      )}
       <VirtualTour disability={disability} />
       <AccessibilityBot />
     </div>

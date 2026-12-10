@@ -266,7 +266,9 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
       }`}
       style={{ maxHeight: fullscreen ? "calc(100vh - 32px)" : "520px" }}
       role="dialog"
+      aria-modal="true"
       aria-label="Study Roadmap"
+      aria-labelledby="roadmap-title"
     >
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b border-[#E5E7EB] shrink-0">
@@ -275,7 +277,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
             style={{ background: subjectColor + "20", border: `1.5px solid ${subjectColor}50` }}>
             <div className="w-3 h-3 rounded-full" style={{ background: subjectColor }} />
           </div>
-          <h2 className="font-bold text-sm text-[#1A1A2E]"
+          <h2 id="roadmap-title" className="font-bold text-sm text-[#1A1A2E]"
             style={{ fontFamily: isJunior ? "Fredoka, sans-serif" : "Space Grotesk, sans-serif" }}>
             {isJunior ? "🗺️ Your Learning Path" : "Study Roadmap"}
             {userGrade && (
@@ -286,14 +288,14 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
           </h2>
         </div>
         <div className="flex items-center gap-1">
-          <button onClick={fetchData} className="p-1.5 rounded-lg hover:bg-[#f1f5f9] text-[#6B7280]" title="Refresh">
-            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+          <button onClick={fetchData} className="p-1.5 rounded-lg hover:bg-[#f1f5f9] text-[#6B7280]" title="Refresh" aria-label="Refresh roadmap">
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
           </button>
-          <button onClick={() => setFullscreen((v) => !v)} className="p-1.5 rounded-lg hover:bg-[#f1f5f9] text-[#6B7280]">
-            {fullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+          <button onClick={() => setFullscreen((v) => !v)} className="p-1.5 rounded-lg hover:bg-[#f1f5f9] text-[#6B7280]" aria-label={fullscreen ? "Exit fullscreen" : "Enter fullscreen"}>
+            {fullscreen ? <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" /> : <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />}
           </button>
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-red-500/10 text-[#6B7280] hover:text-red-400">
-            <X className="w-3.5 h-3.5" />
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-red-500/10 text-[#6B7280] hover:text-red-400" aria-label="Close study roadmap">
+            <X className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -346,7 +348,25 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
             </div>
           </div>
         ) : (
-          <svg ref={svgRef} className="w-full" />
+          <>
+            <svg
+              ref={svgRef}
+              className="w-full"
+              role="img"
+              aria-label={`Study roadmap for ${activeSubject ? (SUBJECT_LABELS[activeSubject] || activeSubject) : 'selected subject'} showing ${path?.nodes?.length || 0} lessons`}
+            />
+            {/* Screen-reader accessible lesson list */}
+            <div className="sr-only">
+              <ul aria-label={`${SUBJECT_LABELS[activeSubject] || activeSubject} lessons in order`}>
+                {path?.nodes?.map((n) => (
+                  <li key={n.id}>
+                    {n.label} — {n.gradeLabel?.replace('class_', 'Class ')} —
+                    {n.score !== undefined ? ` ${n.score}% mastery` : ' Not attempted'}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </>
         )}
       </div>
 

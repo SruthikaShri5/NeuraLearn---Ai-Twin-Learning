@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useAuth } from "@/lib/auth-context";
 import { useGradeTheme } from "@/lib/useGradeTheme";
 import { useAppStore } from "@/lib/store";
@@ -112,12 +113,23 @@ export default function AITutor({ onClose, lessonContext = "" }) {
   const [loading, setLoading] = useState(false);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
+  const dialogRef = useRef(null);
+  useFocusTrap(dialogRef);
+
+  // Close on Escape via focustrap-escape custom event dispatched by useFocusTrap
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    const handler = () => onClose();
+    el.addEventListener("focustrap-escape", handler);
+    return () => el.removeEventListener("focustrap-escape", handler);
+  }, [onClose]);
 
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
   useEffect(() => {
     inputRef.current?.focus();
-    // Auto-speak welcome for visual users
-    if (isTTSActive) speak(welcomeMsg);
+    // Auto-speak welcome only for TTS-active users, with a small delay to let voices load
+    if (isTTSActive) setTimeout(() => speak(welcomeMsg), 600);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sendMessage = async (text) => {
@@ -159,9 +171,11 @@ export default function AITutor({ onClose, lessonContext = "" }) {
 
   return (
     <div
+      ref={dialogRef}
       className="fixed bottom-4 right-4 w-80 sm:w-96 flex flex-col z-50 neura-card overflow-hidden bg-white"
       style={{ height: "min(520px, calc(100vh - 80px))", maxHeight: "calc(100vh - 80px)" }}
       role="dialog"
+      aria-modal="true"
       aria-label="AI Tutor"
       data-testid="ai-tutor"
     >
@@ -239,16 +253,17 @@ export default function AITutor({ onClose, lessonContext = "" }) {
           <p className="text-[10px] font-bold text-[#64748B] mb-2 uppercase tracking-wider">Quick Reply — tap to send</p>
           <div className="grid grid-cols-2 gap-1.5">
             {[
-              { label: "1️⃣ Explain this", msg: "Can you explain this topic?" },
-              { label: "2️⃣ Give example", msg: "Give me a worked example" },
-              { label: "3️⃣ Show hint", msg: "Give me a hint" },
-              { label: "4️⃣ Is this right?", msg: "Am I on the right track?" },
-              { label: "5️⃣ Simpler please", msg: "Explain more simply" },
-              { label: "6️⃣ Next concept", msg: "What should I learn next?" },
-            ].map(({ label, msg }) => (
+              { label: "Explain this",  msg: "Can you explain this topic?" },
+              { label: "Give example",  msg: "Give me a worked example" },
+              { label: "Show hint",     msg: "Give me a hint" },
+              { label: "Is this right?",msg: "Am I on the right track?" },
+              { label: "Simpler please",msg: "Explain more simply" },
+              { label: "Next concept",  msg: "What should I learn next?" },
+            ].map(({ label, msg }, i) => (
               <button key={label} onClick={() => sendMessage(msg)}
+                aria-label={`Quick reply: ${label}`}
                 className="h-10 px-2 rounded-xl border-2 border-[#118AB2]/40 bg-[#118AB2]/5 text-[#118AB2] text-xs font-bold hover:bg-[#118AB2]/15 transition-colors text-left flex items-center gap-1.5">
-                {label}
+                <span aria-hidden="true">{i + 1}.</span> {label}
               </button>
             ))}
           </div>
@@ -256,7 +271,7 @@ export default function AITutor({ onClose, lessonContext = "" }) {
       )}
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3">
+      <div className="flex-1 overflow-y-auto px-3 py-3 space-y-3" role="log" aria-live="polite" aria-label="Conversation with AI Tutor" aria-atomic="false">
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
             {msg.role === "assistant" && (

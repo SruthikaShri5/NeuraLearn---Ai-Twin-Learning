@@ -169,11 +169,16 @@ export default function AICompanion({ onClose }) {
         {isJunior ? (
           <img
             src={MASCOT_URL}
-            alt="Neura mascot"
+            alt={`Neura mascot — feeling ${cfg.label}`}
             className="w-24 h-24 object-contain float-animation"
           />
         ) : (
-          <canvas ref={canvasRef} className="w-24 h-24" aria-hidden="true" />
+          <canvas
+            ref={canvasRef}
+            className="w-24 h-24"
+            role="img"
+            aria-label={`Neura AI companion orb — current state: ${cfg.label}. ${cfg.msg}`}
+          />
         )}
         {/* Emotion message */}
         <div

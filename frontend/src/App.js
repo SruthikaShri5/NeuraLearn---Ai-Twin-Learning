@@ -1,11 +1,25 @@
 import "@/App.css";
 import "@/disability-transforms.css";
-import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { useAppStore, getGradeGroup } from "@/lib/store";
 import { updateFavicon } from "@/lib/dynamicFavicon";
 import { getAdaptiveRate } from "@/lib/tts";
+
+// Announce a message to the global aria-live status region
+export function announceStatus(msg) {
+  const el = document.getElementById("neura-status");
+  if (!el) return;
+  el.textContent = "";
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
+export function announceAlert(msg) {
+  const el = document.getElementById("neura-alert");
+  if (!el) return;
+  el.textContent = "";
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
 import LandingPage from "@/pages/LandingPage";
 import LoginPage from "@/pages/LoginPage";
 import SignupPage from "@/pages/SignupPage";
@@ -29,10 +43,16 @@ function LoadingScreen() {
   const [slow, setSlow] = useState(false);
   useEffect(() => { const t = setTimeout(() => setSlow(true), 4000); return () => clearTimeout(t); }, []);
   return (
-    <div className="min-h-screen flex items-center justify-center" style={{ background: "#FAFAFA" }}>
+    <div
+      className="min-h-screen flex items-center justify-center"
+      style={{ background: "#FAFAFA" }}
+      role="status"
+      aria-label="Loading NeuraLearn"
+      aria-live="polite"
+    >
       <div className="text-center">
-        <div className="w-14 h-14 rounded-2xl bg-[#118AB2] flex items-center justify-center mx-auto mb-4 shadow-lg">
-          <span className="text-3xl">🧠</span>
+        <div className="w-14 h-14 rounded-2xl bg-[#118AB2] flex items-center justify-center mx-auto mb-4 shadow-lg" aria-hidden="true">
+          <span className="text-3xl" aria-hidden="true">🧠</span>
         </div>
         <p className="text-lg font-bold text-[#1A1A2E] mb-1" style={{ fontFamily: "Fredoka, sans-serif" }}>NeuraLearn</p>
         <p className="text-sm text-[#6B7280] mb-1">An app that learns how you learn</p>
@@ -41,7 +61,7 @@ function LoadingScreen() {
             Waking up the server — this takes ~15s on first visit ☕
           </p>
         )}
-        <div className="flex items-center justify-center gap-1.5">
+        <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
           <span className="w-2 h-2 rounded-full bg-[#118AB2] animate-bounce" style={{ animationDelay: "0ms" }} />
           <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-bounce" style={{ animationDelay: "150ms" }} />
           <span className="w-2 h-2 rounded-full bg-[#FFD166] animate-bounce" style={{ animationDelay: "300ms" }} />
@@ -73,6 +93,39 @@ function ProtectedRoute({ children, allowedRoles }) {
   return children;
 }
 
+// Page titles for each route — satisfies WCAG 2.4.2
+const PAGE_TITLES = {
+  "/":                  "NeuraLearn — AI Learning Twin",
+  "/login":             "Sign In — NeuraLearn",
+  "/signup":            "Create Account — NeuraLearn",
+  "/forgot-password":   "Forgot Password — NeuraLearn",
+  "/reset-password":    "Reset Password — NeuraLearn",
+  "/dashboard":         "Dashboard — NeuraLearn",
+  "/knowledge-graph":   "Knowledge Graph — NeuraLearn",
+  "/analytics":         "Analytics — NeuraLearn",
+  "/settings":          "Settings — NeuraLearn",
+  "/onboarding":        "Onboarding — NeuraLearn",
+  "/teacher-dashboard": "Teacher Dashboard — NeuraLearn",
+  "/parent-dashboard":  "Parent Dashboard — NeuraLearn",
+};
+
+// Announces route changes to screen readers and updates document.title
+function RouteAnnouncer() {
+  const location = useLocation();
+  useEffect(() => {
+    const title = PAGE_TITLES[location.pathname]
+      || (location.pathname.startsWith("/lesson/") ? "Lesson — NeuraLearn" : "NeuraLearn");
+    document.title = title;
+    // Announce page change via the global polite live region
+    const el = document.getElementById("neura-status");
+    if (el) {
+      el.textContent = "";
+      requestAnimationFrame(() => { el.textContent = `Navigated to: ${title.split(" — ")[0]}`; });
+    }
+  }, [location.pathname]);
+  return null;
+}
+
 function AppContent() {
   const { settings, breathingActive, gradeGroup, emotionState, setGradeGroup } = useAppStore();
   const { user } = useAuth();
@@ -100,6 +153,23 @@ function AppContent() {
       disabilities.forEach(d => document.body.classList.remove(`disability-${d}`));
       if (user.disability_type && user.disability_type !== "prefer_not_to_say") {
         document.body.classList.add(`disability-${user.disability_type}`);
+        // Announce mode activation to screen readers (WCAG 4.1.3)
+        const modeLabels = {
+          visual: "Visual impairment mode activated — audio-first experience enabled",
+          dyslexia: "Dyslexia mode activated — OpenDyslexic font and keyword highlighting enabled",
+          hearing: "Hearing mode activated — visual-only experience enabled",
+          motor: "Motor mode activated — large touch targets and keyboard navigation enabled",
+          cognitive: "Cognitive mode activated — step-by-step simplified experience enabled",
+          speech: "Speech mode activated — text-only experience enabled",
+          multiple: "Multiple needs mode activated — combined accessibility features enabled",
+        };
+        const label = modeLabels[user.disability_type];
+        if (label) {
+          setTimeout(() => {
+            const el = document.getElementById("neura-status");
+            if (el) { el.textContent = ""; requestAnimationFrame(() => { el.textContent = label; }); }
+          }, 800);
+        }
       }
 
       // Auto-Empowerment Classes
@@ -124,12 +194,12 @@ function AppContent() {
     }
   }, [user, setGradeGroup]);
 
-  // Apply font size
+  // Apply font size via body class (matches disability-transforms.css body.font-* rules)
   useEffect(() => {
-    document.documentElement.classList.remove(
-      "font-size-small", "font-size-medium", "font-size-large", "font-size-extra-large"
+    ["font-small", "font-medium", "font-large", "font-extra-large"].forEach(c =>
+      document.body.classList.remove(c)
     );
-    document.documentElement.classList.add(`font-size-${settings.fontSize || "medium"}`);
+    document.body.classList.add(`font-${settings.fontSize || "medium"}`);
   }, [settings.fontSize]);
 
   // Dynamic favicon
@@ -189,10 +259,29 @@ function AppContent() {
 
   return (
     <div className={containerClass}>
-      <a href="#main-content" className="skip-to-content" data-testid="skip-link">
+      <a href="#main-content" className="skip-link" data-testid="skip-link">
         Skip to main content
       </a>
+      {/* Global aria-live status region for screen reader announcements */}
+      <div
+        id="neura-status"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        data-live-region
+        style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }}
+      />
+      {/* Global aria-live alert region for errors */}
+      <div
+        id="neura-alert"
+        role="alert"
+        aria-live="assertive"
+        aria-atomic="true"
+        data-live-region
+        style={{ position: 'absolute', width: 1, height: 1, padding: 0, margin: -1, overflow: 'hidden', clip: 'rect(0,0,0,0)', whiteSpace: 'nowrap', border: 0 }}
+      />
       <BrowserRouter>
+        <RouteAnnouncer />
         <Routes>
           {/* Public */}
           <Route path="/" element={<LandingPage />} />

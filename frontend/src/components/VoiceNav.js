@@ -57,11 +57,13 @@ export default function VoiceNav({ onCommand }) {
   }, []);
 
   const announce = useCallback((text) => {
-    if (!window.speechSynthesis) return;
-    window.speechSynthesis.cancel();
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.rate = 1.0; utt.volume = 0.8;
-    window.speechSynthesis.speak(utt);
+    // Use the global polite live region instead of speechSynthesis
+    // so voice command confirmations don't cancel ongoing lesson TTS
+    const el = document.getElementById("neura-status");
+    if (el) {
+      el.textContent = "";
+      requestAnimationFrame(() => { el.textContent = text; });
+    }
   }, []);
 
   const executeCommand = useCallback((cmd, rawText) => {
@@ -190,11 +192,15 @@ export default function VoiceNav({ onCommand }) {
 
   if (!supported) return (
     <div className="fixed bottom-20 right-4 z-50">
+      {/* Announce to screen readers that voice nav is unavailable */}
+      <div role="alert" aria-live="assertive" className="sr-only">
+        Voice commands are not supported in {browserName}. Please use Chrome or Edge for voice navigation.
+      </div>
       <div className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border ${
         isSenior
           ? "bg-amber-50 border-amber-300 text-amber-700"
           : "bg-[#FFD166]/20 border-[#1A1A2E] text-[#92400e] shadow-[2px_2px_0px_#1A1A2E]"
-      }`}>
+      }`} aria-hidden="true">
         <MicOff className="w-3.5 h-3.5 shrink-0" />
         <span>Voice commands need Chrome or Edge<br />
           <span className="font-normal opacity-75">{browserName} not supported</span>
@@ -205,6 +211,17 @@ export default function VoiceNav({ onCommand }) {
 
   return (
     <div className="fixed bottom-20 right-4 z-50 flex flex-col items-center gap-2">
+      {/* Screen reader live region for voice command feedback (WCAG 4.1.3) */}
+      <div
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        className="sr-only"
+      >
+        {lastCommand ? `Voice command executed: ${lastCommand.action.replace(/_/g, ' ')}` : ''}
+        {error ? `Voice navigation error: ${error}` : ''}
+      </div>
+
       {/* Error message */}
       {error && (
         <div className="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-100 border border-red-300 text-red-600 max-w-[180px] text-center">

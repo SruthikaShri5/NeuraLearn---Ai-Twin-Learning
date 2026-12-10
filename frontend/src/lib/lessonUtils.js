@@ -20,11 +20,26 @@ export function getAdaptationText(lesson, disability) {
 
 export function highlightKeywords(text, keywords = []) {
   if (!text || !keywords?.length) return text;
-  let result = text;
+  // Sanitise text before injecting HTML — strip any existing tags to prevent XSS
+  const safe = text
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+  let result = safe;
   keywords.forEach((kw) => {
     if (!kw) return;
-    const escaped = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-    result = result.replace(new RegExp(`(${escaped})`, "gi"), '<span class="keyword-highlight">$1</span>');
+    // Escape the keyword for use in regex, then also HTML-encode it for matching
+    const safeKw = kw
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+    const escaped = safeKw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    result = result.replace(
+      new RegExp(`(${escaped})`, "gi"),
+      '<span class="keyword-highlight">$1</span>'
+    );
   });
   return result;
 }

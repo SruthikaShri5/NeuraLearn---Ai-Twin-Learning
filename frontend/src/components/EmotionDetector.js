@@ -375,23 +375,23 @@ export default function EmotionDetector({ onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-[#0F172A]">
         <div className="flex items-center gap-2">
-          <Camera className="w-4 h-4 text-[#06D6A0]" />
+          <Camera className="w-4 h-4 text-[#06D6A0]" aria-hidden="true" />
           <span className="text-sm font-bold text-white" style={{ fontFamily: "Fredoka, sans-serif" }}>
             Emotion Detector
           </span>
-          <span className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${modeColor}`}>
-            <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} />
+          <span className={`flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full ${modeColor}`} aria-label={`Detection mode: ${modeLabel}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${dotColor}`} aria-hidden="true" />
             {modeLabel}
           </span>
         </div>
         <div className="flex items-center gap-1">
           {mode !== "mediapipe" && (
             <button onClick={startCamera} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white" title="Retry" aria-label="Retry camera">
-              <RefreshCw className="w-3.5 h-3.5" />
+              <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
           <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white" aria-label="Close emotion detector" data-testid="emotion-close-btn">
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -430,14 +430,21 @@ export default function EmotionDetector({ onClose }) {
 
       {/* Error message */}
       {errorMsg && (
-        <div className="px-4 py-2 bg-[#FFD166]/10 border-b border-[#FFD166]/30">
+        <div className="px-4 py-2 bg-[#FFD166]/10 border-b border-[#FFD166]/30" role="alert">
           <p className="text-xs text-[#b8860b] font-semibold">{errorMsg}</p>
         </div>
       )}
 
       {/* Detected emotion */}
       <div className="px-4 pt-3 pb-2">
-        <div className="flex items-center gap-3 p-3 rounded-xl border-2 mb-3" style={{ borderColor: color, backgroundColor: color + "15" }}>
+        <div
+          className="flex items-center gap-3 p-3 rounded-xl border-2 mb-3"
+          style={{ borderColor: color, backgroundColor: color + "15" }}
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          aria-label={`Detected emotion: ${detectedEmotion}, confidence ${confidence}%`}
+        >
           <span className="text-3xl" aria-hidden="true">{EMOTION_EMOJIS[detectedEmotion] || "😐"}</span>
           <div className="flex-1">
             <p className="font-bold text-[#0F172A] capitalize text-sm" style={{ fontFamily: "Fredoka, sans-serif" }}>

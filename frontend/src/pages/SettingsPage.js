@@ -107,8 +107,15 @@ export default function SettingsPage() {
     } finally { setSaving(false); }
   };
 
+  const [confirmReset, setConfirmReset] = useState(false);
+
   const handleReset = async () => {
-    if (!window.confirm("Reset all settings to defaults? This won't delete your learning data.")) return;
+    if (!confirmReset) {
+      setConfirmReset(true);
+      setTimeout(() => setConfirmReset(false), 5000);
+      return;
+    }
+    setConfirmReset(false);
     const defaults = {
       highContrast: false, fontSize: "medium", reduceMotion: false,
       hapticIntensity: "medium", soundscapeVolume: 50, ttsLanguage: "en-IN",
@@ -161,8 +168,8 @@ export default function SettingsPage() {
           <h2 className="text-xl font-bold text-[#0F172A] mb-4" style={headingFont}>Learning Profile</h2>
           <div className="space-y-4">
             <div>
-              <p className="font-bold text-[#0F172A] mb-2">Disability / Learning Needs</p>
-              <select value={disabilityType} onChange={(e) => setDisabilityType(e.target.value)} data-testid="settings-disability-select" className="w-full h-12 pl-4 border-2 border-[#0F172A] rounded-xl bg-white font-semibold">
+              <label htmlFor="settings-disability" className="font-bold text-[#0F172A] mb-2 block">Disability / Learning Needs</label>
+              <select id="settings-disability" value={disabilityType} onChange={(e) => setDisabilityType(e.target.value)} data-testid="settings-disability-select" className="w-full h-12 pl-4 border-2 border-[#0F172A] rounded-xl bg-white font-semibold">
                 {Object.entries(DISABILITY_LABELS).map(([id, label]) => (
                   <option key={id} value={id}>{label}</option>
                 ))}
@@ -184,8 +191,8 @@ export default function SettingsPage() {
               )}
             </div>
             <div>
-              <p className="font-bold text-[#0F172A] mb-2">Class / Grade</p>
-              <select value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} data-testid="settings-grade-select" className="w-full h-12 pl-4 border-2 border-[#0F172A] rounded-xl bg-white font-semibold">
+              <label htmlFor="settings-grade" className="font-bold text-[#0F172A] mb-2 block">Class / Grade</label>
+              <select id="settings-grade" value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} data-testid="settings-grade-select" className="w-full h-12 pl-4 border-2 border-[#0F172A] rounded-xl bg-white font-semibold">
                 {Array.from({ length: 12 }, (_, i) => (
                   <option key={i + 1} value={`class_${i + 1}`}>Class {i + 1}</option>
                 ))}
@@ -226,9 +233,10 @@ export default function SettingsPage() {
             <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Language & Voice</h2>
           </div>
           <div>
-            <p className="font-bold text-[#0F172A] mb-2">Text-to-Speech Language</p>
+            <label htmlFor="settings-tts-lang" className="font-bold text-[#0F172A] mb-2 block">Text-to-Speech Language</label>
             <div className="relative">
               <select
+                id="settings-tts-lang"
                 value={localSettings.ttsLanguage}
                 onChange={(e) => update("ttsLanguage", e.target.value)}
                 data-testid="settings-tts-language"
@@ -283,22 +291,23 @@ export default function SettingsPage() {
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-bold text-[#0F172A]">High Contrast Mode</p>
+                <label htmlFor="settings-high-contrast" className="font-bold text-[#0F172A] block">High Contrast Mode</label>
                 <p className="text-sm text-[#64748B]">Increase visibility of text and elements</p>
               </div>
-              <Switch checked={localSettings.highContrast} onCheckedChange={(v) => update("highContrast", v)} data-testid="settings-high-contrast" />
+              <Switch id="settings-high-contrast" checked={localSettings.highContrast} onCheckedChange={(v) => update("highContrast", v)} data-testid="settings-high-contrast" />
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-bold text-[#0F172A]">Reduce Motion</p>
+                <label htmlFor="settings-reduce-motion" className="font-bold text-[#0F172A] block">Reduce Motion</label>
                 <p className="text-sm text-[#64748B]">Minimize animations and transitions</p>
               </div>
-              <Switch checked={localSettings.reduceMotion} onCheckedChange={(v) => update("reduceMotion", v)} data-testid="settings-reduce-motion" />
+              <Switch id="settings-reduce-motion" checked={localSettings.reduceMotion} onCheckedChange={(v) => update("reduceMotion", v)} data-testid="settings-reduce-motion" />
             </div>
             <div>
-              <p className="font-bold text-[#0F172A] mb-2">Font Size</p>
+              <label htmlFor="settings-font-size" className="font-bold text-[#0F172A] mb-2 block">Font Size</label>
               <div className="relative">
                 <select
+                  id="settings-font-size"
                   value={localSettings.fontSize}
                   onChange={(e) => update("fontSize", e.target.value)}
                   data-testid="settings-font-size"
@@ -309,7 +318,7 @@ export default function SettingsPage() {
                   <option value="large">Large</option>
                   <option value="extra-large">Extra Large</option>
                 </select>
-                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none" />
+                <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none" aria-hidden="true" />
               </div>
             </div>
           </div>
@@ -323,10 +332,12 @@ export default function SettingsPage() {
           </div>
           <div className="space-y-4">
             <div>
-              <p className="font-bold text-[#0F172A] mb-2">Haptic Intensity</p>
-              <div className="flex gap-2">
+              <p id="haptic-label" className="font-bold text-[#0F172A] mb-2">Haptic Intensity</p>
+              <div className="flex gap-2" role="group" aria-labelledby="haptic-label">
                 {["off", "medium", "full"].map((v) => (
-                  <button key={v} onClick={() => update("hapticIntensity", v)} className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold capitalize ${
+                  <button key={v} onClick={() => update("hapticIntensity", v)}
+                    aria-pressed={localSettings.hapticIntensity === v}
+                    className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold capitalize ${
                     localSettings.hapticIntensity === v ? 'border-[#118AB2] bg-[#118AB2]/10 text-[#118AB2]' : 'border-[#e2e8f0] text-[#334155]'
                   }`} data-testid={`settings-haptic-${v}`}>
                     {v}
@@ -366,8 +377,8 @@ export default function SettingsPage() {
               { key: "gesture", label: "Hand Gestures" },
             ].map((item) => (
               <div key={item.key} className="flex items-center justify-between py-2">
-                <p className="font-bold text-[#0F172A]">{item.label}</p>
-                <Switch checked={localSettings[item.key]} onCheckedChange={(v) => update(item.key, v)} data-testid={`settings-input-${item.key}`} />
+                <label htmlFor={`settings-input-${item.key}`} className="font-bold text-[#0F172A]">{item.label}</label>
+                <Switch id={`settings-input-${item.key}`} checked={localSettings[item.key]} onCheckedChange={(v) => update(item.key, v)} data-testid={`settings-input-${item.key}`} />
               </div>
             ))}
           </div>
@@ -378,17 +389,18 @@ export default function SettingsPage() {
           <h2 className="text-xl font-bold text-[#0F172A] mb-4" style={{ fontFamily: 'Fredoka, sans-serif' }}>Privacy</h2>
           <div className="flex items-center justify-between">
             <div>
-              <p className="font-bold text-[#0F172A]">Federated Data Sharing</p>
+              <label htmlFor="settings-federated" className="font-bold text-[#0F172A] block">Federated Data Sharing</label>
               <p className="text-sm text-[#64748B]">Share anonymized learning stats with peers</p>
             </div>
-            <Switch checked={localSettings.federatedSharing} onCheckedChange={(v) => update("federatedSharing", v)} data-testid="settings-federated" />
+            <Switch id="settings-federated" checked={localSettings.federatedSharing} onCheckedChange={(v) => update("federatedSharing", v)} data-testid="settings-federated" />
           </div>
         </section>
 
         {/* Actions */}
         <div className="flex gap-3">
-          <button onClick={handleReset} className="neura-btn bg-white text-[#0F172A] flex-1 h-14" data-testid="settings-reset-btn">
-            <RotateCcw className="w-5 h-5" /> Reset to Defaults
+          <button onClick={handleReset} className="neura-btn bg-white text-[#0F172A] flex-1 h-14" data-testid="settings-reset-btn"
+            aria-label={confirmReset ? "Click again to confirm reset" : "Reset settings to defaults"}>
+            <RotateCcw className="w-5 h-5" aria-hidden="true" /> {confirmReset ? "Confirm Reset?" : "Reset to Defaults"}
           </button>
           <button onClick={handleSave} disabled={saving} className="neura-btn bg-[#118AB2] text-white flex-1 h-14 disabled:opacity-50" data-testid="settings-save-btn">
             <Save className="w-5 h-5" /> {saving ? "Saving..." : "Save Settings"}

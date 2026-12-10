@@ -43,17 +43,20 @@ export default function AccessibilityBot() {
     switch (cmd.action) {
       case "font_large":
         updateSettings({ fontSize: "large" });
-        document.documentElement.style.fontSize = "18px";
+        ["font-small","font-medium","font-large","font-extra-large"].forEach(c => document.body.classList.remove(c));
+        document.body.classList.add("font-large");
         api.put("/user/settings", { font_size: "large" }).catch(() => {});
         break;
       case "font_small":
         updateSettings({ fontSize: "small" });
-        document.documentElement.style.fontSize = "14px";
+        ["font-small","font-medium","font-large","font-extra-large"].forEach(c => document.body.classList.remove(c));
+        document.body.classList.add("font-small");
         api.put("/user/settings", { font_size: "small" }).catch(() => {});
         break;
       case "font_medium":
         updateSettings({ fontSize: "medium" });
-        document.documentElement.style.fontSize = "16px";
+        ["font-small","font-medium","font-large","font-extra-large"].forEach(c => document.body.classList.remove(c));
+        document.body.classList.add("font-medium");
         api.put("/user/settings", { font_size: "medium" }).catch(() => {});
         break;
       case "contrast_on":

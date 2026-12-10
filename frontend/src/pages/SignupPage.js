@@ -7,7 +7,7 @@ import { Brain, Mail, Lock, User, Eye, EyeOff, ArrowRight, ArrowLeft, Check,
   BookOpen, GraduationCap, Users, School, Layers, ChevronDown } from "lucide-react";
 
 // ── Native select wrapper — no Radix, no ResizeObserver errors ──────────────
-function NativeSelect({ value, onChange, options, id, testId, placeholder }) {
+function NativeSelect({ id, value, onChange, options, testId, placeholder }) {
   return (
     <div className="relative">
       <select
@@ -237,7 +237,13 @@ export default function SignupPage() {
           </h1>
 
           {error && (
-            <div className="bg-[#EF476F]/10 border-2 border-[#EF476F] rounded-xl p-3 my-4 text-[#EF476F] text-sm font-semibold" role="alert" data-testid="signup-error">
+            <div
+              className="bg-[#EF476F]/10 border-2 border-[#EF476F] rounded-xl p-3 my-4 text-[#EF476F] text-sm font-semibold"
+              role="alert"
+              aria-live="assertive"
+              id="signup-error-msg"
+              data-testid="signup-error"
+            >
               {error}
             </div>
           )}
@@ -256,35 +262,42 @@ export default function SignupPage() {
               <div>
                 <Label htmlFor="name" className="text-[#0F172A] font-bold mb-1.5 block">Full Name</Label>
                 <div className="relative">
-                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" />
+                  <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" aria-hidden="true" />
                   <Input id="name" value={form.name} onChange={(e) => updateForm("name", e.target.value)}
                     placeholder="Your full name" autoComplete="name"
+                    aria-required="true"
+                    aria-describedby={error ? "signup-error-msg" : undefined}
                     className="pl-10 h-12 border-2 border-[#0F172A] rounded-xl" data-testid="signup-name-input" />
                 </div>
               </div>
               <div>
                 <Label htmlFor="email" className="text-[#0F172A] font-bold mb-1.5 block">Email</Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" aria-hidden="true" />
                   <Input id="email" type="email" value={form.email} onChange={(e) => updateForm("email", e.target.value)}
                     placeholder="your@email.com" autoComplete="email"
+                    aria-required="true"
                     className="pl-10 h-12 border-2 border-[#0F172A] rounded-xl" data-testid="signup-email-input" />
                 </div>
               </div>
               <div>
                 <Label htmlFor="password" className="text-[#0F172A] font-bold mb-1.5 block">Password</Label>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" aria-hidden="true" />
                   <Input id="password" type={showPassword ? "text" : "password"} value={form.password}
                     onChange={(e) => updateForm("password", e.target.value)}
                     placeholder="Min 8 chars, 1 uppercase, 1 digit"
                     autoComplete="new-password"
+                    aria-required="true"
+                    aria-describedby="password-hint"
                     className="pl-10 pr-10 h-12 border-2 border-[#0F172A] rounded-xl" data-testid="signup-password-input" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]" aria-label="Toggle password">
-                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]"
+                    aria-label={showPassword ? "Hide password" : "Show password"}>
+                    {showPassword ? <EyeOff className="w-5 h-5" aria-hidden="true" /> : <Eye className="w-5 h-5" aria-hidden="true" />}
                   </button>
                 </div>
+                <p id="password-hint" className="text-xs text-[#64748B] mt-1">Minimum 8 characters, 1 uppercase letter, 1 digit</p>
               </div>
               <div className="flex gap-3 pt-2">
                 <button type="button" onClick={() => setStep(0)} className="neura-btn bg-white text-[#0F172A] flex-1 h-12" data-testid="signup-back-role">
@@ -301,8 +314,9 @@ export default function SignupPage() {
           {step === 2 && role === "student" && (
             <div className="space-y-4 mt-4">
               <div>
-                <Label className="text-[#0F172A] font-bold mb-1.5 block">Your Class / Grade</Label>
+                <Label htmlFor="grade-select" className="text-[#0F172A] font-bold mb-1.5 block">Your Class / Grade</Label>
                 <NativeSelect
+                  id="grade-select"
                   value={form.grade_level}
                   onChange={(v) => updateForm("grade_level", v)}
                   options={GRADES}
@@ -310,8 +324,9 @@ export default function SignupPage() {
                 />
               </div>
               <div>
-                <Label className="text-[#0F172A] font-bold mb-1.5 block">Disability Type</Label>
+                <Label htmlFor="disability-select" className="text-[#0F172A] font-bold mb-1.5 block">Disability Type</Label>
                 <NativeSelect
+                  id="disability-select"
                   value={form.disability_type}
                   onChange={(v) => updateForm("disability_type", v)}
                   options={DISABILITY_TYPES}

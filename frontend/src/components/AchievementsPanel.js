@@ -1,13 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import api from "@/lib/api";
 import { useGradeTheme } from "@/lib/useGradeTheme";
 import { Award, X, Lock } from "lucide-react";
 import { motion } from "framer-motion";
+import { useFocusTrap } from "@/hooks/useFocusTrap";
 
 export default function AchievementsPanel({ onClose }) {
   const { isJunior, headingFont } = useGradeTheme();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const dialogRef = useRef(null);
+  useFocusTrap(dialogRef);
 
   useEffect(() => {
     api.get("/achievements")
@@ -19,11 +22,15 @@ export default function AchievementsPanel({ onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
       <motion.div
+        ref={dialogRef}
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
         className="w-full max-w-md bg-white border-[3px] border-[#1A1A2E] rounded-2xl shadow-[8px_8px_0px_#1A1A2E] overflow-hidden max-h-[85vh] flex flex-col"
         onClick={e => e.stopPropagation()}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Achievements"
       >
         {/* Header */}
         <div className={`p-5 flex items-center justify-between ${isJunior ? "bg-[#FFD166]/20" : "bg-amber-500/10"}`}>
@@ -40,8 +47,8 @@ export default function AchievementsPanel({ onClose }) {
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-2 rounded-lg hover:bg-black/10 text-[#64748B]">
-            <X className="w-5 h-5" />
+          <button onClick={onClose} className="p-3 rounded-lg hover:bg-black/10 text-[#64748B] min-h-[44px] min-w-[44px]" aria-label="Close achievements">
+            <X className="w-5 h-5" aria-hidden="true" />
           </button>
         </div>
 
@@ -52,7 +59,14 @@ export default function AchievementsPanel({ onClose }) {
               <span>Progress</span>
               <span>{Math.round((data.earned_count / Math.max(1, data.total_count)) * 100)}%</span>
             </div>
-            <div className="h-2 bg-[#e2e8f0] rounded-full overflow-hidden">
+            <div
+              className="h-2 bg-[#e2e8f0] rounded-full overflow-hidden"
+              role="progressbar"
+              aria-valuenow={Math.round((data.earned_count / Math.max(1, data.total_count)) * 100)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Achievements progress"
+            >
               <div
                 className="h-full bg-[#FFD166] rounded-full transition-all"
                 style={{ width: `${(data.earned_count / Math.max(1, data.total_count)) * 100}%` }}

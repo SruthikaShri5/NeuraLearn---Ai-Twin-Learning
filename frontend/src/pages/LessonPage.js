@@ -34,35 +34,78 @@ const TRANSLATE_LANGS = [
 function CaptionOverlay({ text }) {
   const [visible, setVisible] = useState(false);
   const [caption, setCaption] = useState("");
+  const [paused, setPaused] = useState(false);
+  const [allSentences, setAllSentences] = useState([]);
+  const [idx, setIdx] = useState(0);
+  const intervalRef = useRef(null);
+
+  const clearTimer = () => { if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; } };
 
   useEffect(() => {
     if (!text) return;
     const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 5);
     if (!sentences.length) return;
-    let i = 0;
+    setAllSentences(sentences);
+    setIdx(0);
     setCaption(sentences[0].trim());
     setVisible(true);
-    const interval = setInterval(() => {
-      i++;
-      if (i < sentences.length) {
-        setCaption(sentences[i].trim());
-      } else {
-        setVisible(false);
-        clearInterval(interval);
-      }
-    }, 3500);
-    return () => clearInterval(interval);
+    setPaused(false);
   }, [text]);
+
+  useEffect(() => {
+    clearTimer();
+    if (!visible || paused || !allSentences.length) return;
+    intervalRef.current = setInterval(() => {
+      setIdx(prev => {
+        const next = prev + 1;
+        if (next < allSentences.length) {
+          setCaption(allSentences[next].trim());
+          return next;
+        } else {
+          setVisible(false);
+          clearTimer();
+          return prev;
+        }
+      });
+    }, 3500);
+    return clearTimer;
+  }, [visible, paused, allSentences]);
 
   if (!visible || !caption) return null;
   return (
     <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 max-w-2xl w-full px-4">
-      <div className="bg-[#0F172A]/90 backdrop-blur-sm text-white text-center px-6 py-3 rounded-2xl border-2 border-[#06D6A0] shadow-lg">
-        <p className="text-base font-semibold leading-relaxed">{caption}</p>
-        <div className="flex justify-center gap-1 mt-2">
-          <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-bounce" style={{animationDelay:"0ms"}} />
-          <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-bounce" style={{animationDelay:"150ms"}} />
-          <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-bounce" style={{animationDelay:"300ms"}} />
+      <div
+        className="bg-[#0F172A]/90 backdrop-blur-sm text-white px-6 py-3 rounded-2xl border-2 border-[#06D6A0] shadow-lg"
+        role="status"
+        aria-live="polite"
+        aria-atomic="true"
+        aria-label="Caption"
+      >
+        <p className="text-base font-semibold leading-relaxed text-center">{caption}</p>
+        <p className="sr-only">{`Caption ${idx + 1} of ${allSentences.length}`}</p>
+        <div className="flex items-center justify-center gap-3 mt-2">
+          <button
+            onClick={() => {
+              if (idx > 0) { setIdx(idx - 1); setCaption(allSentences[idx - 1].trim()); }
+            }}
+            disabled={idx === 0}
+            className="text-xs font-bold px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30"
+            aria-label="Previous caption"
+          >◀</button>
+          <button
+            onClick={() => setPaused(p => !p)}
+            className="text-xs font-bold px-3 py-1 rounded-lg bg-white/10 hover:bg-white/20"
+            aria-label={paused ? "Resume captions" : "Pause captions"}
+            aria-pressed={paused}
+          >{paused ? "▶ Resume" : "⏸ Pause"}</button>
+          <button
+            onClick={() => {
+              if (idx < allSentences.length - 1) { setIdx(idx + 1); setCaption(allSentences[idx + 1].trim()); }
+            }}
+            disabled={idx >= allSentences.length - 1}
+            className="text-xs font-bold px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-30"
+            aria-label="Next caption"
+          >▶</button>
         </div>
       </div>
     </div>
@@ -77,8 +120,13 @@ function ReadAloudBtn({ text, label = "Read aloud" }) {
     else { speak(text); setSpeaking(true); setTimeout(() => setSpeaking(false), text.length * 60); }
   };
   return (
-    <button onClick={toggle} className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#118AB2]/10 border border-[#118AB2] text-[#118AB2] text-sm font-bold hover:bg-[#118AB2]/20" aria-label={label}>
-      {speaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+    <button
+      onClick={toggle}
+      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#118AB2]/10 border border-[#118AB2] text-[#118AB2] text-sm font-bold hover:bg-[#118AB2]/20"
+      aria-label={speaking ? `Stop reading: ${label}` : label}
+      aria-pressed={speaking}
+    >
+      {speaking ? <VolumeX className="w-4 h-4" aria-hidden="true" /> : <Volume2 className="w-4 h-4" aria-hidden="true" />}
       {speaking ? "Stop" : label}
     </button>
   );
@@ -89,7 +137,14 @@ function StepByStep({ steps }) {
   const [step, setStep] = useState(0);
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-2 mb-2">
+      <div
+        className="flex items-center gap-2 mb-2"
+        role="progressbar"
+        aria-valuenow={step + 1}
+        aria-valuemin={1}
+        aria-valuemax={steps.length}
+        aria-label={`Step ${step + 1} of ${steps.length}`}
+      >
         {steps.map((_, i) => (
           <div key={i} className={`h-2 flex-1 rounded-full transition-all ${i <= step ? 'bg-[#118AB2]' : 'bg-[#e2e8f0]'}`} />
         ))}
@@ -233,7 +288,7 @@ export default function LessonPage() {
   const effectiveDyslexia = disability === "dyslexia" || isMultiple;
   const effectiveHearing  = disability === "hearing"  || isMultiple;
   const effectiveCognitive = disability === "cognitive" || isMultiple;
-  const effectiveVisual   = disability === "visual";
+  const effectiveVisual   = disability === "visual"  || isMultiple;
   const effectiveMotor    = disability === "motor"    || isMultiple;
   const profile = user?.learning_profile || {};
   const dna = profile;
@@ -392,7 +447,7 @@ export default function LessonPage() {
       else if (data.score >= 60) { vibrate('correct'); playFeedback('correct'); }
       else { vibrate('wrong'); playFeedback('wrong'); }
       if (data.next_review_date) setNextReviewDate(data.next_review_date);
-      if (effectiveVisual) speak(`Quiz complete. Your score is ${data.score} percent.`);
+      if (effectiveVisual || effectiveDyslexia) speak(`Quiz complete. Your score is ${data.score} percent. You got ${data.correct} out of ${data.total} correct.`);
       // Show achievement toasts
       if (data.new_achievements?.length > 0) {
         const EMOJI = { first_lesson:"🎉", perfect_score:"💯", streak_3:"🔥", streak_7:"🏆", streak_30:"👑", speed_learner:"⚡", knowledge_seeker:"📚", master_mind:"🧠", no_hints:"💡", comeback_kid:"💪" };
@@ -430,11 +485,11 @@ export default function LessonPage() {
     if (nextIdx < quiz.length) {
       setCurrentQ(nextIdx);
       setSelected(answers[quiz[nextIdx]?.id] || null);
-      if (disability === "visual") speak(quiz[nextIdx]?.question || "");
+      if (effectiveVisual) speak(quiz[nextIdx]?.question || "");
     } else {
       submitQuizRef.current && submitQuizRef.current();
     }
-  }, [lesson, currentQ, answers, disability, selected]);
+  }, [lesson, currentQ, answers, effectiveVisual, effectiveMotor, selected]);
 
   // Enter key to advance quiz
   useEffect(() => {
@@ -477,7 +532,7 @@ export default function LessonPage() {
         const nextIdx = qIdx + 1;
         if (nextIdx < quiz_.length) {
           setCurrentQ(nextIdx); setSelected(null);
-          if (disability === "visual") speak(quiz_[nextIdx]?.question || "");
+          if (effectiveVisual) speak(quiz_[nextIdx]?.question || "");
         } else { submitQuiz(); }
       }
     } else if (cmd === 'prev') {
@@ -485,7 +540,7 @@ export default function LessonPage() {
         const quiz_ = l?.quiz || [];
         const prevIdx = qIdx - 1;
         setCurrentQ(prevIdx); setSelected(null);
-        if (disability === "visual") speak(quiz_[prevIdx]?.question || "");
+        if (effectiveVisual) speak(quiz_[prevIdx]?.question || "");
       }
     } else if (cmd === 'read') {
       if (p === 'learn') speak(`${l?.title}. ${l?.introduction}. ${l?.explanation}`);
@@ -496,7 +551,7 @@ export default function LessonPage() {
       const options = q_.options || [];
       if (options[arg] !== undefined) handleAnswer(q_.id, options[arg]);
     }
-  }, [disability, handleAnswer]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [effectiveVisual, handleAnswer]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Auto-read for Visual Independence
   useEffect(() => {
@@ -533,13 +588,13 @@ export default function LessonPage() {
 
   return (
     <div className="min-h-screen bg-[#FAFAFA]" data-testid="lesson-page">
-      {showConfetti && <Confetti recycle={false} numberOfPieces={300} onConfettiComplete={() => setShowConfetti(false)} />}
+      {showConfetti && <Confetti recycle={false} numberOfPieces={300} onConfettiComplete={() => setShowConfetti(false)} aria-hidden="true" />}
 
       {/* Header */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]">
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]" aria-label="Lesson navigation">
         <div className="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A]" data-testid="lesson-back-link">
-            <ArrowLeft className="w-5 h-5" /> Dashboard
+          <Link to="/dashboard" className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A]" data-testid="lesson-back-link" aria-label="Back to Dashboard">
+            <ArrowLeft className="w-5 h-5" aria-hidden="true" /> Dashboard
           </Link>
           <Badge className={`border-2 ${isJunior ? "bg-[#118AB2]/10 text-[#118AB2] border-[#118AB2]" : "bg-indigo-500/10 text-indigo-600 border-indigo-500/40"}`}>
             {lesson.subject === 'mathematics' ? 'Math' : lesson.subject} · {lesson.grade?.replace("_", " ")}
@@ -836,10 +891,23 @@ export default function LessonPage() {
                 🧬 {lesson.quiz_note}
               </p>
             )}
-            <Progress value={((currentQ + 1) / quiz.length) * 100} className="h-3 bg-[#e2e8f0]" />
+            <Progress
+              value={((currentQ + 1) / quiz.length) * 100}
+              className="h-3 bg-[#e2e8f0]"
+              role="progressbar"
+              aria-valuenow={currentQ + 1}
+              aria-valuemin={1}
+              aria-valuemax={quiz.length}
+              aria-label={`Question ${currentQ + 1} of ${quiz.length}`}
+            />
 
             <div className={`neura-card ${effectiveMotor ? 'p-10' : 'p-8'}`}>
-              <p className={`font-bold text-[#0F172A] mb-6 ${effectiveMotor ? 'text-2xl' : 'text-xl'}`} data-testid="quiz-question">
+              <p className={`font-bold text-[#0F172A] mb-6 ${effectiveMotor ? 'text-2xl' : 'text-xl'}`}
+                data-testid="quiz-question"
+                aria-live="polite"
+                aria-atomic="true"
+                id="quiz-question-text"
+              >
                 {currentQuestion.question}
               </p>
               {/* Foundation hint */}
@@ -864,10 +932,12 @@ export default function LessonPage() {
                 />
               ) : effectiveCognitive ? (
                 /* Cognitive: one option at a time with clear visual */
-                <div className="space-y-4">
+                <div className="space-y-4" role="radiogroup" aria-labelledby="quiz-question-text" aria-label="Quiz answer options">
                   {currentQuestion.options?.map((opt, i) => (
                     <button
                       key={opt}
+                      role="radio"
+                      aria-checked={selected === opt}
                       onClick={() => handleAnswer(currentQuestion.id, opt)}
                       className={`w-full p-5 rounded-xl border-2 text-left text-lg font-semibold transition-all flex items-center gap-3 ${
                         selected === opt
@@ -887,10 +957,12 @@ export default function LessonPage() {
                 </div>
               ) : (
                 /* Default / Visual / Hearing / Speech */
-                <div className="space-y-3">
+                <div className="space-y-3" role="radiogroup" aria-labelledby="quiz-question-text" aria-label="Quiz answer options">
                   {currentQuestion.options?.map((opt) => (
                     <button
                       key={opt}
+                      role="radio"
+                      aria-checked={selected === opt}
                       onClick={() => handleAnswer(currentQuestion.id, opt)}
                       className={`w-full p-4 rounded-xl border-2 text-left text-lg font-semibold transition-all ${
                         selected === opt
@@ -1063,11 +1135,17 @@ export default function LessonPage() {
           </div>
         )}
       </main>
-      {/* Caption Overlay for hearing disability */}
+      {/* Caption Overlay for hearing disability — synced to current phase content */}
       {effectiveHearing && (
-        <CaptionOverlay text={lesson ? `${lesson.introduction}. ${lesson.explanation}` : ""} />
+        <CaptionOverlay text={
+          phase === "learn" && lesson
+            ? `${lesson.introduction}. ${lesson.explanation}`
+            : phase === "quiz" && currentQuestion
+            ? currentQuestion.question
+            : ""
+        } />
       )}
-      {(effectiveVisual || user?.learning_profile?.learning_style === 'audio') && (
+      {(effectiveVisual || isMultiple || user?.learning_profile?.learning_style === 'audio') && (
         <VoiceAssistant onCommand={onVoiceCommand} />
       )}
     </div>

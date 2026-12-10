@@ -138,14 +138,15 @@ function ImpactCounter() {
   return (
     <section className="py-10 px-4 sm:px-6" style={{ background: "#0F172A" }}>
       <div className="max-w-4xl mx-auto">
-        <p className="text-center text-xs font-bold uppercase tracking-widest text-[#64748B] mb-6">Live Platform Impact</p>
-        <div className="grid grid-cols-3 gap-6">
+        <p className="text-center text-xs font-bold uppercase tracking-widest mb-6" style={{ color: "#94A3B8" }}>Live Platform Impact</p>
+        <div className="grid grid-cols-3 gap-6" role="region" aria-label="Live platform impact statistics">
           {items.map(item => (
             <div key={item.key} className="text-center">
-              <p className="text-3xl sm:text-4xl font-black mb-1" style={{ fontFamily: "Fredoka, sans-serif", color: item.color }}>
+              <p className="text-3xl sm:text-4xl font-black mb-1" style={{ fontFamily: "Fredoka, sans-serif", color: item.color }}
+                aria-label={`${item.label}: ${displayed[item.key]}${item.suffix}`}>
                 {displayed[item.key]}{item.suffix}
               </p>
-              <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#94A3B8" }}>{item.label}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "#CBD5E1" }} aria-hidden="true">{item.label}</p>
             </div>
           ))}
         </div>
@@ -350,11 +351,13 @@ function DisabilitySimulator() {
             Click any mode to experience how NeuraLearn transforms for that student. Auto-resets after 60 seconds.
           </p>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3" role="group" aria-label="Disability mode simulator">
           {SIMULATION_MODES.map((mode) => (
             <button
               key={mode.id}
               onClick={() => simulate(mode)}
+              aria-pressed={active === mode.id}
+              aria-label={`${mode.label} mode${active === mode.id ? ' — active, click to deactivate' : ''}: ${mode.desc}`}
               className="p-4 rounded-2xl border-2 flex flex-col items-center gap-2 text-center transition-all hover:-translate-y-1 hover:shadow-lg"
               style={{
                 borderColor: active === mode.id ? mode.color : "#E5E7EB",
@@ -428,12 +431,13 @@ export default function LandingPage() {
         <nav
           className="sticky top-0 z-50 border-b"
           style={{ background: "rgba(255,255,255,0.95)", borderColor: "#E5E7EB", backdropFilter: "blur(12px)" }}
+          aria-label="Main navigation"
           data-testid="landing-nav"
         >
             <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
-              <Link to="/" className="flex items-center gap-2" data-testid="logo-link">
-                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "#118AB2" }}>
-                  <Brain className="w-4 h-4 text-white" />
+              <Link to="/" className="flex items-center gap-2" data-testid="logo-link" aria-label="NeuraLearn home">
+                <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: "#118AB2" }} aria-hidden="true">
+                  <Brain className="w-4 h-4 text-white" aria-hidden="true" />
                 </div>
                 <span className="text-lg font-bold" style={{ fontFamily: "Fredoka, sans-serif", color: "#1A1A2E" }}>
                   NeuraLearn
@@ -585,13 +589,15 @@ export default function LandingPage() {
 
         {/* "-€ Stats Bar "-€ */}
         <section style={{ background: "#1A1A2E" }} className="py-12 px-4 sm:px-6">
-          <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8">
+          <div className="max-w-6xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-8" role="region" aria-label="Platform statistics">
             {STATS.map((s) => (
               <div key={s.label} className="text-center group">
-                <p className="text-4xl sm:text-5xl font-black mb-1 transition-transform group-hover:scale-110 duration-300" style={{ fontFamily: "Fredoka, sans-serif", color: s.color }}>
+                <p className="text-4xl sm:text-5xl font-black mb-1 transition-transform group-hover:scale-110 duration-300"
+                  style={{ fontFamily: "Fredoka, sans-serif", color: s.color }}
+                  aria-label={`${s.label}: ${s.value}`}>
                   {s.value}
                 </p>
-                <p className="text-xs sm:text-sm font-bold uppercase tracking-widest leading-tight" style={{ color: "#9CA3AF" }}>{s.label}</p>
+                <p className="text-xs sm:text-sm font-bold uppercase tracking-widest leading-tight" style={{ color: "#CBD5E1" }} aria-hidden="true">{s.label}</p>
               </div>
             ))}
           </div>
@@ -810,6 +816,7 @@ export default function LandingPage() {
         <footer
           className="py-6 px-4 sm:px-6 border-t-2"
           style={{ background: "#1A1A2E", borderColor: "#374151" }}
+          aria-label="Site footer"
           data-testid="landing-footer"
         >
           <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">

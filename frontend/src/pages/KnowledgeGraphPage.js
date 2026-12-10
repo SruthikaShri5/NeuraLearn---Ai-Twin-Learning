@@ -289,8 +289,8 @@ export default function KnowledgeGraphPage() {
               ))}
             </div>
 
-            <button onClick={fetchData} className="p-1.5 rounded-lg hover:bg-[#f1f5f9] text-[#64748B]" title="Refresh">
-              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
+            <button onClick={fetchData} className="p-1.5 rounded-lg hover:bg-[#f1f5f9] text-[#64748B]" title="Refresh" aria-label="Refresh knowledge graph">
+              <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -315,7 +315,42 @@ export default function KnowledgeGraphPage() {
           </div>
         ) : (
           <>
-            <svg ref={svgRef} className="w-full h-full" data-testid="knowledge-graph-svg" />
+            <svg
+              ref={svgRef}
+              className="w-full h-full"
+              data-testid="knowledge-graph-svg"
+              role="img"
+              aria-label={`Knowledge graph showing ${displayedConcepts.length} concepts for ${studentGrade?.replace('class_', 'Class ') || 'your grade'}. Use the concept list below for screen reader access.`}
+            />
+
+            {/* Screen-reader accessible data table (visually hidden) */}
+            <div className="sr-only" aria-label="Knowledge graph data table">
+              <table>
+                <caption>Knowledge Graph — {studentGrade?.replace('class_', 'Class ')}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Concept</th>
+                    <th scope="col">Subject</th>
+                    <th scope="col">Grade</th>
+                    <th scope="col">Mastery</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {displayedConcepts.map((c) => (
+                    <tr key={c.id}>
+                      <td>{c.name}</td>
+                      <td>{SUBJECT_LABELS[c.subject] || c.subject}</td>
+                      <td>{c.grade?.replace('class_', 'Class ')}</td>
+                      <td>
+                        {masteryMap[c.id] !== undefined
+                          ? `${masteryMap[c.id]}% — ${masteryMap[c.id] >= 70 ? 'Mastered' : masteryMap[c.id] >= 40 ? 'Partial' : 'Gap'}`
+                          : 'Not attempted'}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
             {/* Legend */}
             <div className="absolute top-4 left-4 bg-white neura-card p-4 space-y-2 max-w-[160px]" data-testid="kg-legend">
@@ -351,7 +386,7 @@ export default function KnowledgeGraphPage() {
                   <h3 className="font-bold text-base text-[#0F172A]" style={{ fontFamily: "Fredoka, sans-serif" }}>
                     {selected.name}
                   </h3>
-                  <button onClick={() => setSelected(null)} className="text-[#64748B] hover:text-[#0F172A] text-xl leading-none" aria-label="Close">
+                  <button onClick={() => setSelected(null)} className="text-[#64748B] hover:text-[#0F172A] text-xl leading-none" aria-label="Close concept detail">
                     ×
                   </button>
                 </div>
