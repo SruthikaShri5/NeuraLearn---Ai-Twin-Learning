@@ -664,11 +664,11 @@ export default function DashboardPage() {
         {/* ── AI Tools Row ───────────────────────────────────────────── */}
         <div className="flex flex-wrap gap-2 mb-5">
           {[
-            { label: "Neura",      icon: Sparkles, active: showCompanion, onClick: () => setShowCompanion(v => !v), testid: "companion-toggle-btn", hide: false },
-            { label: "AI Tutor",   icon: Bot,      active: showTutor,     onClick: () => setShowTutor(v => !v),     testid: "tutor-toggle-btn",     hide: false },
-            { label: "Mood Cam",   icon: Camera,   active: showEmotion,   onClick: () => setShowEmotion(v => !v),   testid: "emotion-toggle-btn",   hide: disability === "hearing" || disability === "cognitive" },
-            { label: "Sounds",     icon: Music,    active: showSoundscape, onClick: () => setShowSoundscape(v => !v), testid: "soundscape-toggle-btn", hide: disability === "hearing" || disability === "cognitive" },
-            { label: "Roadmap",    icon: Map,      active: showRoadmap,   onClick: () => setShowRoadmap(v => !v),   testid: "roadmap-toggle-btn",   hide: false },
+            { label: "Neura",      icon: Sparkles, active: false, onClick: () => setShowCompanion(true),  testid: "companion-toggle-btn", hide: false },
+            { label: "AI Tutor",   icon: Bot,      active: false, onClick: () => setShowTutor(true),     testid: "tutor-toggle-btn",     hide: false },
+            { label: "Mood Cam",   icon: Camera,   active: false, onClick: () => setShowEmotion(true),   testid: "emotion-toggle-btn",   hide: disability === "hearing" || disability === "cognitive" },
+            { label: "Sounds",     icon: Music,    active: false, onClick: () => setShowSoundscape(true), testid: "soundscape-toggle-btn", hide: disability === "hearing" || disability === "cognitive" },
+            { label: "Roadmap",    icon: Map,      active: false, onClick: () => setShowRoadmap(true),   testid: "roadmap-toggle-btn",   hide: false },
             { label: isJunior ? "Ranks" : "Leaderboard",   icon: Trophy, active: false, onClick: () => setShowLeaderboard(true),  testid: "leaderboard-btn",  hide: disability === "cognitive" },
             { label: isJunior ? "Badges" : "Achievements", icon: Award,  active: false, onClick: () => setShowAchievements(true), testid: "achievements-btn", hide: false },
           ].filter(t => !t.hide).map(({ label, icon: Icon, active, onClick, testid }) => (
