@@ -737,8 +737,13 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
 
     # Neural Twin DNA Evolution
     profile = user.get("learning_profile", {})
-    prev_accuracy = profile.get("avg_quiz_accuracy", 0.0)
-    profile["avg_quiz_accuracy"] = round((prev_accuracy + score) / 2, 2)
+    prev_accuracy = profile.get("avg_quiz_accuracy", None)
+
+    # For first quiz: use the actual score directly (not averaged with 0)
+    if prev_accuracy is None or prev_accuracy == 0:
+        profile["avg_quiz_accuracy"] = float(score)
+    else:
+        profile["avg_quiz_accuracy"] = round((prev_accuracy + score) / 2, 2)
     hints = 0
 
     if req.dynamic_metrics:
