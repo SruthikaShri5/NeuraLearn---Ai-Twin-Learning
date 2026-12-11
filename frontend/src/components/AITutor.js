@@ -1,10 +1,10 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useFocusTrap } from "@/hooks/useFocusTrap";
 import { useAuth } from "@/lib/auth-context";
 import { useGradeTheme } from "@/lib/useGradeTheme";
 import { useAppStore } from "@/lib/store";
-import { X, Send, Bot, Sparkles, Volume2, Trash2 } from "lucide-react";
-import { speak } from "@/lib/tts";
+import { X, Send, Bot, Sparkles, Volume2, Trash2, Mic, MicOff } from "lucide-react";
+import { speak, stopSpeaking } from "@/lib/tts";
 import api from "@/lib/api";
 
 const QUICK_PROMPTS = {
@@ -111,10 +111,37 @@ export default function AITutor({ onClose, lessonContext = "" }) {
   const [messages, setMessages] = useState([{ role: "assistant", text: welcomeMsg }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [voiceListening, setVoiceListening] = useState(false);
+  const voiceRecRef = useRef(null);
   const bottomRef = useRef(null);
   const inputRef = useRef(null);
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef);
+
+  // Voice input for visual / motor disabilities
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const startVoice = useCallback(() => {
+    if (!SR) return;
+    const r = new SR();
+    r.lang = "en-IN";
+    r.continuous = false;
+    r.interimResults = false;
+    r.onresult = (e) => {
+      const text = e.results[0][0].transcript;
+      setInput(text);
+      setVoiceListening(false);
+    };
+    r.onerror = () => setVoiceListening(false);
+    r.onend = () => setVoiceListening(false);
+    voiceRecRef.current = r;
+    r.start();
+    setVoiceListening(true);
+  }, [SR]);
+
+  const stopVoice = useCallback(() => {
+    voiceRecRef.current?.stop();
+    setVoiceListening(false);
+  }, []);
 
   // Close on Escape via focustrap-escape custom event dispatched by useFocusTrap
   useEffect(() => {
@@ -307,27 +334,63 @@ export default function AITutor({ onClose, lessonContext = "" }) {
       {/* Input */}
       <div className="px-3 py-3 border-t border-[#e2e8f0] shrink-0">
         <div className="flex items-center gap-2">
+          {/* Voice mic for visual/motor disabilities */}
+          {(disability === "visual" || disability === "motor") && SR && (
+            <button
+              onClick={voiceListening ? stopVoice : startVoice}
+              className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all shrink-0 ${
+                voiceListening
+                  ? "bg-[#E11D48] border-[#9F1239] text-white animate-pulse"
+                  : "bg-white border-[#E2E8F0] text-[#4F46E5] hover:border-[#4F46E5]"
+              }`}
+              aria-label={voiceListening ? "Stop voice input" : "Speak your question"}
+              title={voiceListening ? "Listening… click to stop" : "Click to speak"}
+            >
+              {voiceListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+            </button>
+          )}
           <input
             ref={inputRef}
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
-            placeholder={disability === "visual" ? "Type or say a number (1-4)..." : isJunior ? "Ask Neura anything... 💬" : "Ask a question..."}
-            className={`flex-1 px-3 py-2.5 rounded-xl text-sm border-2 focus:outline-none focus:border-[#4F46E5] text-[#0F172A] border-[#E2E8F0]`}
+            placeholder={
+              voiceListening ? "🎤 Listening..." :
+              disability === "visual" ? "Type or tap mic to speak..." :
+              disability === "motor" ? "Type 1–4 or tap mic..." :
+              isJunior ? "Ask Neura anything... 💬" : "Ask a question..."
+            }
+            className="flex-1 px-3 py-2.5 rounded-xl text-sm border-2 focus:outline-none focus:border-[#4F46E5] text-[#0F172A] border-[#E2E8F0]"
             disabled={loading}
             aria-label="Message to AI tutor"
           />
+          {/* Stop speaking button for visual disability */}
+          {disability === "visual" && (
+            <button
+              onClick={() => stopSpeaking()}
+              className="w-10 h-10 flex items-center justify-center rounded-xl border-2 border-[#E2E8F0] text-[#64748B] hover:text-[#E11D48] hover:border-[#E11D48] transition-all shrink-0"
+              aria-label="Stop reading"
+              title="Stop reading aloud"
+            >
+              <Volume2 className="w-4 h-4" />
+            </button>
+          )}
           <button
             onClick={() => sendMessage()}
             disabled={loading || !input.trim()}
-            className="w-10 h-10 flex items-center justify-center rounded-xl transition-all disabled:opacity-40 bg-[#4F46E5] text-white border-2 border-[#1E293B]"
+            className="w-10 h-10 flex items-center justify-center rounded-xl transition-all disabled:opacity-40 bg-[#4F46E5] text-white border-2 border-[#1E293B] shrink-0"
             aria-label="Send message"
             data-testid="tutor-send-btn"
           >
             <Send className="w-4 h-4" />
           </button>
         </div>
+        {voiceListening && (
+          <p className="text-[10px] text-[#E11D48] font-bold text-center mt-1 animate-pulse">
+            🔴 Listening… speak your question
+          </p>
+        )}
       </div>
     </div>
   );
