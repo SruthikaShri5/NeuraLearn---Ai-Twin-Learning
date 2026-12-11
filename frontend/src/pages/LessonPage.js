@@ -18,6 +18,7 @@ import VideoPlayer from "@/components/VideoPlayer";
 import VoiceAssistant from "@/components/VoiceAssistant";
 import { speak, stopSpeaking } from "@/lib/tts";
 import { cacheLessons, getCachedLessons } from "@/lib/offlineDB";
+import BackgroundEmotionMonitor from "@/components/BackgroundEmotionMonitor";
 
 const TRANSLATE_LANGS = [
   { code: "en", label: "English" },
@@ -1147,6 +1148,10 @@ export default function LessonPage() {
       )}
       {(effectiveVisual || isMultiple || user?.learning_profile?.learning_style === 'audio') && (
         <VoiceAssistant onCommand={onVoiceCommand} />
+      )}
+      {/* Background emotion monitor — watches student during lesson */}
+      {disability !== "hearing" && disability !== "speech" && (
+        <BackgroundEmotionMonitor />
       )}
     </div>
   );

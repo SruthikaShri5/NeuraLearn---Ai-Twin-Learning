@@ -8,6 +8,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import AICompanion from "@/components/AICompanion";
 import EmotionDetector from "@/components/EmotionDetector";
+import BackgroundEmotionMonitor from "@/components/BackgroundEmotionMonitor";
 import SoundscapePanel from "@/components/SoundscapePanel";
 import AITutor from "@/components/AITutor";
 import AccessibilityBot from "@/components/AccessibilityBot";
@@ -901,6 +902,12 @@ export default function DashboardPage() {
       )}
       <VirtualTour disability={disability} />
       <AccessibilityBot />
+
+      {/* ── Background emotion monitor — always on, invisible ─────────────── */}
+      {/* Runs camera silently from login onwards, auto-triggers breathing */}
+      {disability !== "hearing" && disability !== "speech" && (
+        <BackgroundEmotionMonitor />
+      )}
     </div>
   );
 }
