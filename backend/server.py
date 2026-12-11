@@ -810,6 +810,28 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
         profile["strong_subjects"] = strong
         profile["weak_subjects"] = weak
 
+    # ── Prune stale weak_subjects that the student has never actually attempted ──
+    # Subjects set at registration or via old seed data are removed here so they
+    # never permanently dominate recommendations.
+    if profile.get("weak_subjects"):
+        all_sessions = await db.sessions.find(
+            {"user_id": user["_id"]},
+            {"_id": 0, "lesson_id": 1}
+        ).to_list(200)
+        attempted_lesson_ids = {s["lesson_id"] for s in all_sessions}
+        if attempted_lesson_ids:
+            # Find which subjects the student has actually attempted
+            attempted_lessons = await db.lessons.find(
+                {"id": {"$in": list(attempted_lesson_ids)}},
+                {"_id": 0, "subject": 1}
+            ).to_list(len(attempted_lesson_ids))
+            attempted_subjects = {l["subject"] for l in attempted_lessons}
+            # Only keep weak subjects the student has genuinely attempted
+            profile["weak_subjects"] = [s for s in profile["weak_subjects"] if s in attempted_subjects]
+        else:
+            # No sessions at all — clear all stale weak subjects
+            profile["weak_subjects"] = []
+
     # Update completion_rate
     total_sessions = await db.sessions.count_documents({"user_id": user["_id"]})
     total_lessons = await db.lessons.count_documents({"grade": user.get("grade_level", "class_1")})
@@ -1003,8 +1025,9 @@ async def get_recommendations(user: dict = Depends(get_current_user)):
             if subject_counts[subj] > 0 and (total / subject_counts[subj]) < 60
         ]
     else:
-        # No sessions yet — use stored weak_subjects from DNA
-        dynamic_weak = profile.get("weak_subjects", [])
+        # No sessions yet — do NOT surface stale stored weak_subjects as a reason.
+        # Weak subjects are only meaningful once the student has actually attempted them.
+        dynamic_weak = []
 
     # ── Build recommendations ──────────────────────────────────────────────
     # Priority 1: unattempted lessons in weak subjects

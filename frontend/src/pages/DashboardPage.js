@@ -391,7 +391,7 @@ export default function DashboardPage() {
       setRecommendations(r.data.recommendations || []);
       setRecoReason(r.data.based_on_weak || []);
     }).catch(() => {});
-  }, [user?.learning_profile?.weak_subjects?.length, user?.learning_profile?.content_complexity]); // eslint-disable-line
+  }, [user?.learning_profile?.weak_subjects?.join(","), user?.learning_profile?.content_complexity]); // eslint-disable-line
 
   // Teacher message toasts — show each message only once
   // Also persist to notificationLog for hearing users (M4)
