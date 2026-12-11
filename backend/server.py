@@ -1633,14 +1633,14 @@ LANG_NAMES = {
 
 @api_router.post("/ai/translate-lesson")
 async def translate_lesson(req: TranslateLessonRequest, user: dict = Depends(get_current_user)):
-    """Translate lesson introduction + explanation via Gemini. Cached in MongoDB."""
+    """Translate lesson introduction + explanation via Groq (llama-3.1). Cached in MongoDB."""
     if req.language_code == "en":
         lesson = await db.lessons.find_one({"id": req.lesson_id}, {"_id": 0})
         if not lesson:
             raise HTTPException(status_code=404, detail="Lesson not found")
         return {"introduction": lesson["introduction"], "explanation": lesson["explanation"], "cached": True}
 
-    # Check cache
+    # Check cache first — translation is expensive, avoid repeat calls
     cached = await db.lesson_translations.find_one(
         {"lesson_id": req.lesson_id, "language_code": req.language_code}, {"_id": 0}
     )
@@ -1652,39 +1652,48 @@ async def translate_lesson(req: TranslateLessonRequest, user: dict = Depends(get
         raise HTTPException(status_code=404, detail="Lesson not found")
 
     lang_name = LANG_NAMES.get(req.language_code, req.language_code)
-    api_key = os.environ.get("GEMINI_API_KEY", "")
-    if not api_key:
-        raise HTTPException(status_code=503, detail="Translation service unavailable")
+    api_key = os.environ.get("GROQ_API_KEY", "")
+    if not api_key or api_key == "your-groq-key-here":
+        raise HTTPException(status_code=503, detail="Translation service unavailable — GROQ_API_KEY not set")
 
     prompt = (
         f"Translate the following educational content to {lang_name}. "
         f"Keep it simple and appropriate for school students. "
-        f"Return ONLY a JSON object with keys 'introduction' and 'explanation'.\n\n"
+        f"Return ONLY a valid JSON object with exactly two keys: 'introduction' and 'explanation'. "
+        f"Do not include any extra text, markdown, or explanation outside the JSON.\n\n"
         f"Introduction: {lesson['introduction']}\n\nExplanation: {lesson['explanation']}"
     )
-    import httpx
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
-    async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.post(url, json={
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.3, "maxOutputTokens": 1000}
-        })
-        r.raise_for_status()
-        raw = r.json()["candidates"][0]["content"]["parts"][0]["text"].strip()
 
-    # Parse JSON from response
-    import re as _re
+    import httpx, re as _re, json as _json
+    async with httpx.AsyncClient(timeout=30) as client:
+        r = await client.post(
+            "https://api.groq.com/openai/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+            json={
+                "model": "llama-3.1-8b-instant",
+                "messages": [{"role": "user", "content": prompt}],
+                "max_tokens": 1200,
+                "temperature": 0.2,
+            }
+        )
+        r.raise_for_status()
+        raw = r.json()["choices"][0]["message"]["content"].strip()
+
+    # Parse JSON from Groq response (may have markdown code fences)
     json_match = _re.search(r'\{[\s\S]*\}', raw)
     if not json_match:
         raise HTTPException(status_code=500, detail="Translation parsing failed")
-    import json as _json
     translated = _json.loads(json_match.group())
 
-    # Cache it
+    if "introduction" not in translated or "explanation" not in translated:
+        raise HTTPException(status_code=500, detail="Translation response missing fields")
+
+    # Cache so the same lesson+language is never translated twice
     await db.lesson_translations.update_one(
         {"lesson_id": req.lesson_id, "language_code": req.language_code},
         {"$set": {
-            "lesson_id": req.lesson_id, "language_code": req.language_code,
+            "lesson_id": req.lesson_id,
+            "language_code": req.language_code,
             "introduction": translated["introduction"],
             "explanation": translated["explanation"],
             "cached_at": datetime.now(timezone.utc).isoformat()
