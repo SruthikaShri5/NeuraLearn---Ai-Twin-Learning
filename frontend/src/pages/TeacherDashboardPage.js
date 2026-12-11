@@ -5,7 +5,7 @@ import api from "@/lib/api";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell } from "recharts";
 import {
    Brain, LogOut, GraduationCap, Users, BookOpen, BarChart3,
-   TrendingUp, Award, Clock, ChevronRight, Search, Filter, Plus, Megaphone, FileText, CheckCircle, ChevronDown, X
+   TrendingUp, Award, Clock, ChevronRight, Search, Filter, Plus, Megaphone, FileText, CheckCircle, ChevronDown, X, Heart, MessageCircle, Calendar
  } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -227,6 +227,7 @@ export default function TeacherDashboardPage() {
   const [misconceptions, setMisconceptions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("overview");
+  const [ptmConnections, setPtmConnections] = useState([]);
   const [search, setSearch] = useState("");
   const [filterGrade, setFilterGrade] = useState("all");
   const [showHeatmap, setShowHeatmap] = useState(false);
@@ -247,18 +248,20 @@ export default function TeacherDashboardPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [studentsRes, analyticsRes, lessonsRes, riskRes, misconceptionsRes] = await Promise.all([
+        const [studentsRes, analyticsRes, lessonsRes, riskRes, misconceptionsRes, ptmRes] = await Promise.all([
           api.get("/teacher/students"),
           api.get("/teacher/class-analytics"),
           api.get("/teacher/lessons"),
           api.get("/teacher/risk-report").catch(() => ({ data: { at_risk: [] } })),
           api.get("/teacher/misconceptions").catch(() => ({ data: { misconceptions: [] } })),
+          api.get("/ptm/connections").catch(() => ({ data: { connections: [] } })),
         ]);
         setStudents(studentsRes.data.students || []);
         setClassStats(analyticsRes.data.class_stats || []);
         setLessons(lessonsRes.data.lessons || []);
         setAtRisk(riskRes.data.at_risk || []);
         setMisconceptions(misconceptionsRes.data.misconceptions || []);
+        setPtmConnections(ptmRes.data.connections || []);
         fetchMyClasses().catch(() => {});
       } catch {
         // silently fail — show empty state
@@ -381,6 +384,7 @@ export default function TeacherDashboardPage() {
             { id: "assignments", label: "Assignments", icon: FileText },
             { id: "risk", label: `At Risk (${atRisk.length})`, icon: TrendingUp },
             { id: "misconceptions", label: "Misconceptions", icon: Award },
+            { id: "parents", label: `Parent Connections${ptmConnections.filter(c => c.status === "pending").length > 0 ? ` (${ptmConnections.filter(c => c.status === "pending").length})` : ""}`, icon: Heart },
           ].map((tab) => (
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all -mb-0.5 whitespace-nowrap ${
@@ -699,6 +703,114 @@ export default function TeacherDashboardPage() {
                     <div className="text-center shrink-0">
                       <p className="text-xl font-bold text-[#E11D48]" style={{ fontFamily: "Fredoka, sans-serif" }}>{item.error_count}</p>
                       <p className="text-xs text-[#64748B]">errors</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ── Parent Connections Tab ── */}
+        {activeTab === "parents" && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm text-[#64748B] font-semibold">
+                {ptmConnections.length === 0
+                  ? "No parent connection requests yet."
+                  : `${ptmConnections.length} connection${ptmConnections.length !== 1 ? "s" : ""} · ${ptmConnections.filter(c => c.status === "pending").length} pending`}
+              </p>
+            </div>
+
+            {ptmConnections.length === 0 ? (
+              <div className="neura-card p-12 text-center">
+                <Heart className="w-12 h-12 text-[#E11D48]/30 mx-auto mb-4" />
+                <p className="text-[#64748B] font-bold text-lg">No parent connections yet</p>
+                <p className="text-sm text-[#94A3B8] mt-1">
+                  When parents send connection requests, they will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {ptmConnections.map((conn) => (
+                  <div key={conn.id} className="neura-card p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                    {/* Parent + Student info */}
+                    <div className="flex items-start gap-3 flex-1 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-[#EEF2FF] border-2 border-[#C7D2FE] flex items-center justify-center font-bold text-[#4F46E5] text-lg shrink-0">
+                        {conn.parentName?.[0]?.toUpperCase() || "P"}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-bold text-[#0F172A] truncate">{conn.parentName || "Parent"}</p>
+                        <p className="text-xs text-[#64748B]">
+                          Parent of <span className="font-semibold text-[#334155]">{conn.studentName || "Student"}</span>
+                        </p>
+                        {conn.parentEmail && (
+                          <p className="text-xs text-[#94A3B8] mt-0.5">{conn.parentEmail}</p>
+                        )}
+                        {/* Scheduled meetings */}
+                        {conn.meetings?.length > 0 && (
+                          <p className="text-xs text-[#7C3AED] mt-1 flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            {conn.meetings.length} meeting{conn.meetings.length !== 1 ? "s" : ""} scheduled
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Status + Actions */}
+                    <div className="flex items-center gap-2 flex-wrap shrink-0">
+                      {/* Status badge */}
+                      <span className={`text-xs font-bold px-3 py-1 rounded-full border ${
+                        conn.status === "approved"
+                          ? "bg-[#CCFBF1] text-[#0F766E] border-[#0D9488]"
+                          : conn.status === "rejected"
+                          ? "bg-[#FFE4E6] text-[#9F1239] border-[#E11D48]"
+                          : "bg-[#FEF3C7] text-[#92400E] border-[#D97706]"
+                      }`}>
+                        {conn.status === "approved" ? "✅ Connected"
+                          : conn.status === "rejected" ? "❌ Declined"
+                          : "⏳ Pending"}
+                      </span>
+
+                      {/* Approve / Reject — only for pending */}
+                      {conn.status === "pending" && (
+                        <>
+                          <button
+                            onClick={async () => {
+                              try {
+                                await api.put(`/ptm/approve/${conn.parentId}`, { studentId: conn.studentId, approve: true });
+                                setPtmConnections(prev => prev.map(c => c.id === conn.id ? { ...c, status: "approved" } : c));
+                                toast.success("Parent connection approved.");
+                              } catch { toast.error("Failed to approve."); }
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#CCFBF1] text-[#0F766E] border-2 border-[#0D9488] hover:bg-[#0D9488] hover:text-white transition-colors"
+                          >
+                            <CheckCircle className="w-3.5 h-3.5" /> Approve
+                          </button>
+                          <button
+                            onClick={async () => {
+                              try {
+                                await api.put(`/ptm/approve/${conn.parentId}`, { studentId: conn.studentId, approve: false });
+                                setPtmConnections(prev => prev.map(c => c.id === conn.id ? { ...c, status: "rejected" } : c));
+                                toast("Connection declined.");
+                              } catch { toast.error("Failed to decline."); }
+                            }}
+                            className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FFE4E6] text-[#9F1239] border-2 border-[#E11D48] hover:bg-[#E11D48] hover:text-white transition-colors"
+                          >
+                            <X className="w-3.5 h-3.5" /> Decline
+                          </button>
+                        </>
+                      )}
+
+                      {/* Message parent — only when approved */}
+                      {conn.status === "approved" && conn.parentId && (
+                        <button
+                          onClick={() => { setChatUserId(conn.parentId); setChatUserName(conn.parentName || "Parent"); setShowChat(true); }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#EEF2FF] text-[#4F46E5] border-2 border-[#C7D2FE] hover:bg-[#4F46E5] hover:text-white transition-colors"
+                        >
+                          <MessageCircle className="w-3.5 h-3.5" /> Message
+                        </button>
+                      )}
                     </div>
                   </div>
                 ))}
