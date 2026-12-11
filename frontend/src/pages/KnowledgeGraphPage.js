@@ -7,16 +7,16 @@ import { Brain, ArrowLeft, RefreshCw } from "lucide-react";
 import * as d3 from "d3";
 
 const COLORS = {
-  gap: "#EF476F",
-  partial: "#FFD166",
-  mastered: "#06D6A0",
-  default: "#C8B6FF",
+  gap: "#E11D48",
+  partial: "#FCD34D",
+  mastered: "#0D9488",
+  default: "#DDD6FE",
 };
 
 const SUBJECT_COLORS = {
-  mathematics:      "#F59E0B",
+  mathematics:      "#D97706",
   science:          "#10B981",
-  evs:              "#06D6A0",
+  evs:              "#0D9488",
   english:          "#8B5CF6",
   social_studies:   "#F97316",
   physics:          "#3B82F6",
@@ -170,11 +170,11 @@ export default function KnowledgeGraphPage() {
       .attr("refX", 22).attr("refY", 5)
       .attr("markerWidth", 6).attr("markerHeight", 6)
       .attr("orient", "auto-start-reverse")
-      .append("path").attr("d", "M 0 0 L 10 5 L 0 10 z").attr("fill", "#94a3b8");
+      .append("path").attr("d", "M 0 0 L 10 5 L 0 10 z").attr("fill", "#94A3B8");
 
     // Links
     const link = g.append("g").selectAll("line").data(links).join("line")
-      .attr("stroke", "#94a3b8").attr("stroke-width", 1.5)
+      .attr("stroke", "#94A3B8").attr("stroke-width", 1.5)
       .attr("stroke-opacity", 0.5).attr("marker-end", "url(#arrow)");
 
     // Node groups
@@ -231,8 +231,8 @@ export default function KnowledgeGraphPage() {
   }, [displayedConcepts, masteryMap]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]" data-testid="knowledge-graph-page">
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]">
+    <div className="min-h-screen bg-[#F8F9FB]" data-testid="knowledge-graph-page">
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
           <Link to="/dashboard" className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A] shrink-0" data-testid="kg-back-link">
             <ArrowLeft className="w-5 h-5" /> Dashboard
@@ -241,7 +241,7 @@ export default function KnowledgeGraphPage() {
           <h1 className="text-base font-bold text-[#0F172A] flex items-center gap-2 shrink-0" style={{ fontFamily: "Fredoka, sans-serif" }}>
             <Brain className="w-5 h-5" /> Knowledge Graph
             {studentGrade && (
-              <span className="text-xs font-bold text-[#118AB2] bg-[#118AB2]/10 px-2 py-0.5 rounded-full border border-[#118AB2]/30">
+              <span className="text-xs font-bold text-[#4F46E5] bg-[#4F46E5]/10 px-2 py-0.5 rounded-full border border-[#4F46E5]/30">
                 {studentGrade.replace("class_", "Class ")}
               </span>
             )}
@@ -255,8 +255,8 @@ export default function KnowledgeGraphPage() {
                 <button key={m} onClick={() => setViewMode(m)}
                   className={`px-2.5 py-1 rounded-full text-xs font-bold border-2 transition-all ${
                     viewMode === m
-                      ? "bg-[#118AB2] text-white border-[#118AB2]"
-                      : "bg-white border-[#e2e8f0] text-[#64748B] hover:border-[#118AB2]"
+                      ? "bg-[#4F46E5] text-white border-[#4F46E5]"
+                      : "bg-white border-[#e2e8f0] text-[#64748B] hover:border-[#4F46E5]"
                   }`}
                   data-testid={`kg-view-${m}`}
                 >
@@ -270,7 +270,7 @@ export default function KnowledgeGraphPage() {
               <button onClick={() => setFilterSubject("all")}
                 className={`px-2.5 py-1 rounded-full text-xs font-bold border-2 transition-all ${
                   filterSubject === "all"
-                    ? "bg-[#0F172A] text-white border-[#0F172A]"
+                    ? "bg-[#0F172A] text-white border-[#E2E8F0]"
                     : "bg-white border-[#e2e8f0] text-[#64748B]"
                 }`}>
                 All
@@ -279,7 +279,7 @@ export default function KnowledgeGraphPage() {
                 <button key={s} onClick={() => setFilterSubject(s)}
                   className={`px-2.5 py-1 rounded-full text-xs font-bold border-2 transition-all ${
                     filterSubject === s
-                      ? "text-white border-[#0F172A]"
+                      ? "text-white border-[#E2E8F0]"
                       : "bg-white border-[#e2e8f0] text-[#64748B]"
                   }`}
                   style={filterSubject === s ? { backgroundColor: SUBJECT_COLORS[s] || "#6366F1" } : {}}
@@ -299,12 +299,12 @@ export default function KnowledgeGraphPage() {
       <main id="main-content" className="relative" ref={containerRef} style={{ height: "calc(100vh - 56px)" }}>
         {loading ? (
           <div className="flex items-center justify-center h-full">
-            <div className="w-12 h-12 border-4 border-[#118AB2] border-t-transparent rounded-full animate-spin" />
+            <div className="w-12 h-12 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : displayedConcepts.length === 0 ? (
           <div className="flex items-center justify-center h-full text-center px-8">
             <div>
-              <Brain className="w-16 h-16 text-[#94a3b8] mx-auto mb-4" />
+              <Brain className="w-16 h-16 text-[#94A3B8] mx-auto mb-4" />
               <p className="font-bold text-lg text-[#0F172A]">No concepts found</p>
               <p className="text-sm text-[#64748B] mt-1">
                 {viewMode === "current"
@@ -362,7 +362,7 @@ export default function KnowledgeGraphPage() {
                 { color: COLORS.default,  label: "Not attempted" },
               ].map((item) => (
                 <div key={item.label} className="flex items-center gap-2">
-                  <div className="w-3 h-3 rounded-full border border-[#0F172A] shrink-0" style={{ backgroundColor: item.color }} />
+                  <div className="w-3 h-3 rounded-full border border-[#E2E8F0] shrink-0" style={{ backgroundColor: item.color }} />
                   <span className="text-[10px] font-semibold text-[#334155]">{item.label}</span>
                 </div>
               ))}
@@ -376,7 +376,7 @@ export default function KnowledgeGraphPage() {
                   </div>
                 ))}
               </div>
-              <p className="text-[10px] text-[#94a3b8]">{displayedConcepts.length} concepts</p>
+              <p className="text-[10px] text-[#94A3B8]">{displayedConcepts.length} concepts</p>
             </div>
 
             {/* Selected concept detail */}
@@ -396,15 +396,15 @@ export default function KnowledgeGraphPage() {
                   <p>
                     <span className="font-bold">Mastery:</span>{" "}
                     {selected.mastery_score !== undefined
-                      ? <span className={`font-bold ${selected.mastery_score >= 70 ? "text-[#06D6A0]" : selected.mastery_score >= 40 ? "text-[#b8860b]" : "text-[#EF476F]"}`}>
+                      ? <span className={`font-bold ${selected.mastery_score >= 70 ? "text-[#0D9488]" : selected.mastery_score >= 40 ? "text-[#b8860b]" : "text-[#E11D48]"}`}>
                           {selected.mastery_score}%
                         </span>
-                      : <span className="text-[#94a3b8]">Not attempted</span>}
+                      : <span className="text-[#94A3B8]">Not attempted</span>}
                   </p>
                 </div>
                 {selected.lesson_id ? (
                   <Link to={`/lesson/${selected.lesson_id}`}>
-                    <button className="neura-btn bg-[#118AB2] text-white w-full text-sm h-10" data-testid="kg-start-lesson-btn">
+                    <button className="neura-btn bg-[#4F46E5] text-white w-full text-sm h-10" data-testid="kg-start-lesson-btn">
                       Start Lesson →
                     </button>
                   </Link>

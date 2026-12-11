@@ -26,17 +26,17 @@ export default function AchievementsPanel({ onClose }) {
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="w-full max-w-md bg-white border-[3px] border-[#1A1A2E] rounded-2xl shadow-[8px_8px_0px_#1A1A2E] overflow-hidden max-h-[85vh] flex flex-col"
+        className="w-full max-w-md bg-white border-[3px] border-[#E2E8F0] rounded-2xl shadow-[8px_8px_0px_#0F172A] overflow-hidden max-h-[85vh] flex flex-col"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Achievements"
       >
         {/* Header */}
-        <div className={`p-5 flex items-center justify-between ${isJunior ? "bg-[#FFD166]/20" : "bg-amber-500/10"}`}>
+        <div className={`p-5 flex items-center justify-between ${isJunior ? "bg-[#FCD34D]/20" : "bg-amber-500/10"}`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFD166] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Award className="w-5 h-5 text-[#1A1A2E]" />
+            <div className="w-10 h-10 rounded-xl bg-[#FCD34D] border-2 border-[#E2E8F0] flex items-center justify-center">
+              <Award className="w-5 h-5 text-[#0F172A]" />
             </div>
             <div>
               <h2 className="font-bold text-[#0F172A]" style={headingFont}>
@@ -68,7 +68,7 @@ export default function AchievementsPanel({ onClose }) {
               aria-label="Achievements progress"
             >
               <div
-                className="h-full bg-[#FFD166] rounded-full transition-all"
+                className="h-full bg-[#FCD34D] rounded-full transition-all"
                 style={{ width: `${(data.earned_count / Math.max(1, data.total_count)) * 100}%` }}
               />
             </div>
@@ -79,7 +79,7 @@ export default function AchievementsPanel({ onClose }) {
         <div className="overflow-y-auto flex-1 p-4">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="w-8 h-8 border-4 border-[#FFD166] border-t-transparent rounded-full animate-spin" />
+              <div className="w-8 h-8 border-4 border-[#FCD34D] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3">
@@ -91,14 +91,14 @@ export default function AchievementsPanel({ onClose }) {
                   transition={{ delay: i * 0.05 }}
                   className={`p-4 rounded-xl border-2 text-center transition-all ${
                     ach.earned
-                      ? "border-[#FFD166] bg-[#FFD166]/10 shadow-[3px_3px_0px_#FFD166]"
+                      ? "border-[#FCD34D] bg-[#FCD34D]/10 shadow-[3px_3px_0px_#FCD34D]"
                       : "border-[#e2e8f0] bg-[#f8fafc] opacity-50"
                   }`}
                 >
                   <div className="text-3xl mb-2">
-                    {ach.earned ? ach.emoji : <Lock className="w-7 h-7 text-[#94a3b8] mx-auto" />}
+                    {ach.earned ? ach.emoji : <Lock className="w-7 h-7 text-[#94A3B8] mx-auto" />}
                   </div>
-                  <p className={`text-xs font-bold ${ach.earned ? "text-[#0F172A]" : "text-[#94a3b8]"}`}>
+                  <p className={`text-xs font-bold ${ach.earned ? "text-[#0F172A]" : "text-[#94A3B8]"}`}>
                     {ach.label}
                   </p>
                   <p className="text-[10px] text-[#64748B] mt-1 leading-tight">{ach.desc}</p>

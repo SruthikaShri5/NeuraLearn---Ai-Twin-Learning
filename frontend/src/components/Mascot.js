@@ -38,15 +38,15 @@ export default function Mascot({ message, isJunior }) {
             initial={{ opacity: 0, scale: 0.8, y: 20 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: 20 }}
-            className="bg-white border-2 border-[#1A1A2E] p-4 rounded-2xl shadow-xl max-w-[250px] relative"
+            className="bg-white border-2 border-[#E2E8F0] p-4 rounded-2xl shadow-xl max-w-[250px] relative"
           >
-            <p className="text-[#1A1A2E] font-bold text-sm leading-tight">
+            <p className="text-[#0F172A] font-bold text-sm leading-tight">
               {message}
             </p>
-            <div className="absolute -bottom-2 right-6 w-4 h-4 bg-white border-r-2 border-b-2 border-[#1A1A2E] rotate-45" />
+            <div className="absolute -bottom-2 right-6 w-4 h-4 bg-white border-r-2 border-b-2 border-[#E2E8F0] rotate-45" />
             <button
               onClick={handleSpeak}
-              className="mt-2 flex items-center gap-1 text-xs font-bold text-[#118AB2] hover:underline"
+              className="mt-2 flex items-center gap-1 text-xs font-bold text-[#4F46E5] hover:underline"
             >
               {isSpeaking ? <VolumeX className="w-3 h-3" /> : <Volume2 className="w-3 h-3" />}
               {isSpeaking ? "Stop" : "Listen to Neura"}

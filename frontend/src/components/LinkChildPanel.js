@@ -26,9 +26,9 @@ export default function LinkChildPanel({ onLinked }) {
   };
 
   return (
-    <div className="neura-card p-5 mb-6 bg-[#118AB2]/5 border-[#118AB2]">
+    <div className="neura-card p-5 mb-6 bg-[#4F46E5]/5 border-[#4F46E5]">
       <div className="flex items-center gap-3 mb-4">
-        <div className="w-10 h-10 rounded-xl bg-[#118AB2] border-2 border-[#1A1A2E] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl bg-[#4F46E5] border-2 border-[#E2E8F0] flex items-center justify-center">
           <Link2 className="w-5 h-5 text-white" />
         </div>
         <div>
@@ -46,13 +46,13 @@ export default function LinkChildPanel({ onLinked }) {
           onChange={e => setCode(e.target.value.toUpperCase().slice(0, 6))}
           placeholder="ABC123"
           maxLength={6}
-          className="flex-1 h-11 px-4 border-2 border-[#0F172A] rounded-xl font-black text-center text-lg tracking-widest uppercase bg-white focus:outline-none focus:border-[#118AB2]"
+          className="flex-1 h-11 px-4 border-2 border-[#E2E8F0] rounded-xl font-black text-center text-lg tracking-widest uppercase bg-white focus:outline-none focus:border-[#4F46E5]"
           aria-label="Child's link code"
         />
         <button
           type="submit"
           disabled={loading || code.trim().length < 4}
-          className="h-11 px-5 rounded-xl bg-[#118AB2] text-white font-bold border-2 border-[#1A1A2E] hover:shadow-[3px_3px_0px_#1A1A2E] transition-all disabled:opacity-50 flex items-center gap-2"
+          className="h-11 px-5 rounded-xl bg-[#4F46E5] text-white font-bold border-2 border-[#E2E8F0] hover:shadow-[3px_3px_0px_#0F172A] transition-all disabled:opacity-50 flex items-center gap-2"
         >
           {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Link2 className="w-4 h-4" />}
           {loading ? "Linking..." : "Link"}
@@ -60,13 +60,13 @@ export default function LinkChildPanel({ onLinked }) {
       </form>
 
       {linked && (
-        <div className="mt-3 flex items-center gap-2 text-sm text-[#065f46] font-bold">
-          <CheckCircle className="w-4 h-4 text-[#06D6A0]" />
+        <div className="mt-3 flex items-center gap-2 text-sm text-[#0F766E] font-bold">
+          <CheckCircle className="w-4 h-4 text-[#0D9488]" />
           Successfully linked to {linked.name}!
         </div>
       )}
 
-      <p className="text-xs text-[#94a3b8] mt-3">
+      <p className="text-xs text-[#94A3B8] mt-3">
         💡 Your child can find their code in{" "}
         <strong>Settings → Learning Profile → Your Parent Link Code</strong>
       </p>

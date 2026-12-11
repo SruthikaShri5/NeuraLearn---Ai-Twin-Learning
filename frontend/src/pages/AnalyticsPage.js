@@ -6,7 +6,7 @@ import { BarChart, Bar, LineChart, Line, PieChart, Pie, Cell, XAxis, YAxis, Cart
 import { useAuth } from "@/lib/auth-context";
 import ReportCard from "@/components/ReportCard";
 
-const COLORS_CHART = ["#118AB2", "#FFD166", "#EF476F", "#06D6A0", "#C8B6FF", "#FFD6BA"];
+const COLORS_CHART = ["#4F46E5", "#FCD34D", "#E11D48", "#0D9488", "#DDD6FE", "#FFD6BA"];
 
 export default function AnalyticsPage() {
   const { user } = useAuth();
@@ -72,8 +72,8 @@ export default function AnalyticsPage() {
     : 0;
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]" data-testid="analytics-page">
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]">
+    <div className="min-h-screen bg-[#F8F9FB]" data-testid="analytics-page">
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between">
           <Link to="/dashboard" className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A]" data-testid="analytics-back-link">
             <ArrowLeft className="w-5 h-5" /> Dashboard
@@ -88,7 +88,7 @@ export default function AnalyticsPage() {
       <main id="main-content" className="max-w-7xl mx-auto px-6 py-8">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="w-12 h-12 border-4 border-[#118AB2] border-t-transparent rounded-full animate-spin" />
+            <div className="w-12 h-12 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
           <>
@@ -96,7 +96,7 @@ export default function AnalyticsPage() {
             <div className="flex justify-end gap-2 mb-4">
               <button
                 onClick={() => setShowReportCard(true)}
-                className="inline-flex items-center gap-2 px-4 h-9 text-sm font-bold rounded-xl border-2 border-[#0F172A] bg-[#FFD166] hover:bg-[#f5c800] text-[#0F172A]"
+                className="inline-flex items-center gap-2 px-4 h-9 text-sm font-bold rounded-xl border-2 border-[#E2E8F0] bg-[#FCD34D] hover:bg-[#f5c800] text-[#0F172A]"
                 data-testid="report-card-btn"
               >
                 <FileText className="w-4 h-4" /> Report Card
@@ -107,7 +107,7 @@ export default function AnalyticsPage() {
                   window.print();
                   setTimeout(() => { document.title = 'NeuraLearn - Adaptive Learning'; }, 1000);
                 }}
-                className="inline-flex items-center gap-2 px-4 h-9 text-sm font-bold rounded-xl border-2 border-[#0F172A] bg-white hover:bg-[#f1f5f9] text-[#0F172A]"
+                className="inline-flex items-center gap-2 px-4 h-9 text-sm font-bold rounded-xl border-2 border-[#E2E8F0] bg-white hover:bg-[#f1f5f9] text-[#0F172A]"
                 data-testid="analytics-export-btn"
               >
                 <Download className="w-4 h-4" /> Export PDF
@@ -116,23 +116,23 @@ export default function AnalyticsPage() {
 
             {/* Summary Cards */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8" data-testid="analytics-summary">
-              <div className="neura-card p-5 bg-[#118AB2]/10">
-                <Brain className="w-6 h-6 text-[#118AB2] mb-2" />
+              <div className="neura-card p-5 bg-[#4F46E5]/10">
+                <Brain className="w-6 h-6 text-[#4F46E5] mb-2" />
                 <p className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="concepts-mastered">{analytics?.concepts_mastered || 0}</p>
                 <p className="text-sm font-bold text-[#64748B]">Concepts Mastered</p>
               </div>
-              <div className="neura-card p-5 bg-[#FFD166]/10">
-                <Clock className="w-6 h-6 text-[#FFD166] mb-2" />
+              <div className="neura-card p-5 bg-[#FCD34D]/10">
+                <Clock className="w-6 h-6 text-[#FCD34D] mb-2" />
                 <p className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="total-time">{totalMinutes} min</p>
                 <p className="text-sm font-bold text-[#64748B]">Total Learning</p>
               </div>
-              <div className="neura-card p-5 bg-[#06D6A0]/10">
-                <Target className="w-6 h-6 text-[#06D6A0] mb-2" />
+              <div className="neura-card p-5 bg-[#0D9488]/10">
+                <Target className="w-6 h-6 text-[#0D9488] mb-2" />
                 <p className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="total-sessions">{analytics?.total_sessions || 0}</p>
                 <p className="text-sm font-bold text-[#64748B]">Total Sessions</p>
               </div>
-              <div className="neura-card p-5 bg-[#C8B6FF]/10">
-                <TrendingUp className="w-6 h-6 text-[#C8B6FF] mb-2" />
+              <div className="neura-card p-5 bg-[#DDD6FE]/10">
+                <TrendingUp className="w-6 h-6 text-[#DDD6FE] mb-2" />
                 <p className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>{avgSessionScore}%</p>
                 <p className="text-sm font-bold text-[#64748B]">Avg Score</p>
               </div>
@@ -141,9 +141,9 @@ export default function AnalyticsPage() {
             {/* Charts */}
             <div className="grid lg:grid-cols-2 gap-6">
               {/* Learning DNA Radar */}
-              <div className="neura-card p-6 bg-gradient-to-br from-[#118AB2]/5 to-white" data-testid="chart-dna">
+              <div className="neura-card p-6 bg-gradient-to-br from-[#4F46E5]/5 to-white" data-testid="chart-dna">
                 <div className="flex items-center gap-2 mb-4">
-                  <Activity className="w-5 h-5 text-[#118AB2]" />
+                  <Activity className="w-5 h-5 text-[#4F46E5]" />
                   <h3 className="font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Learning DNA (Adaptive Profile)</h3>
                 </div>
                 <ResponsiveContainer width="100%" height={300}>
@@ -151,10 +151,10 @@ export default function AnalyticsPage() {
                     <PolarGrid stroke="#e2e8f0" />
                     <PolarAngleAxis dataKey="subject" tick={{ fontSize: 10, fontWeight: 700, fill: '#334155' }} />
                     <PolarRadiusAxis angle={30} domain={[0, 100]} tick={false} axisLine={false} />
-                    <Radar name="Student" dataKey="A" stroke="#118AB2" fill="#118AB2" fillOpacity={0.6} />
+                    <Radar name="Student" dataKey="A" stroke="#4F46E5" fill="#4F46E5" fillOpacity={0.6} />
                   </RadarChart>
                 </ResponsiveContainer>
-                <div className="mt-4 p-4 bg-white rounded-xl border-2 border-dashed border-[#118AB2]/30">
+                <div className="mt-4 p-4 bg-white rounded-xl border-2 border-dashed border-[#4F46E5]/30">
                   <p className="text-xs text-[#64748B] italic">
                     {`"This chart shows how NeuraLearn is adapting to your unique strengths. Your ${dnaData.sort((a,b)=>b.A-a.A)[0]?.subject || 'Accuracy'} is your superpower today!"`}
                   </p>
@@ -171,7 +171,7 @@ export default function AnalyticsPage() {
                       <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748B' }} />
                       <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
                       <Tooltip contentStyle={{ borderRadius: '12px', border: '2px solid #0F172A' }} />
-                      <Line type="monotone" dataKey="duration" stroke="#118AB2" strokeWidth={3} dot={{ r: 5, fill: '#118AB2' }} />
+                      <Line type="monotone" dataKey="duration" stroke="#4F46E5" strokeWidth={3} dot={{ r: 5, fill: '#4F46E5' }} />
                     </LineChart>
                   </ResponsiveContainer>
                 ) : (
@@ -191,7 +191,7 @@ export default function AnalyticsPage() {
                       <Tooltip contentStyle={{ borderRadius: '12px', border: '2px solid #0F172A' }} />
                       <Bar dataKey="score" radius={[8, 8, 0, 0]}>
                         {masteryChartData.map((entry, i) => (
-                          <Cell key={i} fill={entry.score >= 70 ? '#06D6A0' : entry.score >= 40 ? '#FFD166' : '#EF476F'} />
+                          <Cell key={i} fill={entry.score >= 70 ? '#0D9488' : entry.score >= 40 ? '#FCD34D' : '#E11D48'} />
                         ))}
                       </Bar>
                     </BarChart>
@@ -230,7 +230,7 @@ export default function AnalyticsPage() {
                       <XAxis dataKey="date" tick={{ fontSize: 11, fill: '#64748B' }} />
                       <YAxis tick={{ fontSize: 11, fill: '#64748B' }} />
                       <Tooltip contentStyle={{ borderRadius: '12px', border: '2px solid #0F172A' }} />
-                      <Bar dataKey="count" fill="#C8B6FF" radius={[8, 8, 0, 0]} stroke="#0F172A" strokeWidth={2} />
+                      <Bar dataKey="count" fill="#DDD6FE" radius={[8, 8, 0, 0]} stroke="#0F172A" strokeWidth={2} />
                     </BarChart>
                   </ResponsiveContainer>
                 ) : (
@@ -241,7 +241,7 @@ export default function AnalyticsPage() {
               {/* DNA Timeline sparkline */}
               <div className="neura-card p-6 lg:col-span-2" data-testid="chart-dna-timeline">
                 <div className="flex items-center gap-2 mb-4">
-                  <Sparkles className="w-5 h-5 text-[#C8B6FF]" />
+                  <Sparkles className="w-5 h-5 text-[#DDD6FE]" />
                   <h3 className="font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Learning Twin Evolution — Score over Last 10 Sessions</h3>
                 </div>
                 {dnaTimeline.length > 1 ? (
@@ -252,8 +252,8 @@ export default function AnalyticsPage() {
                       <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: '#64748B' }} />
                       <Tooltip contentStyle={{ borderRadius: '12px', border: '2px solid #0F172A' }}
                         formatter={(v) => [`${v}%`, 'Quiz Score']} />
-                      <Line type="monotone" dataKey="accuracy" stroke="#C8B6FF" strokeWidth={3}
-                        dot={{ r: 5, fill: '#C8B6FF', stroke: '#0F172A', strokeWidth: 2 }}
+                      <Line type="monotone" dataKey="accuracy" stroke="#DDD6FE" strokeWidth={3}
+                        dot={{ r: 5, fill: '#DDD6FE', stroke: '#0F172A', strokeWidth: 2 }}
                         activeDot={{ r: 7 }} />
                     </LineChart>
                   </ResponsiveContainer>
@@ -265,7 +265,7 @@ export default function AnalyticsPage() {
                   const last = dnaTimeline[dnaTimeline.length - 1].accuracy;
                   const diff = last - first;
                   return (
-                    <p className="text-xs text-center mt-2 font-semibold" style={{ color: diff >= 0 ? '#06D6A0' : '#EF476F' }}>
+                    <p className="text-xs text-center mt-2 font-semibold" style={{ color: diff >= 0 ? '#0D9488' : '#E11D48' }}>
                       {diff >= 0 ? `↗️ +${diff}% improvement` : `↘️ ${diff}% — keep practising!`} over last {dnaTimeline.length} sessions
                     </p>
                   );

@@ -10,8 +10,8 @@ export default function VideoPlayer({ topic, videoUrl, disability, lessonContent
     return (
       <div className="rounded-2xl border-2 border-[#e2e8f0] bg-gradient-to-br from-[#f0f9ff] to-[#f5f0ff] p-6 space-y-4">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-full bg-[#118AB2]/20 flex items-center justify-center border-2 border-[#118AB2]">
-            <BookOpen className="w-5 h-5 text-[#118AB2]" />
+          <div className="w-10 h-10 rounded-full bg-[#4F46E5]/20 flex items-center justify-center border-2 border-[#4F46E5]">
+            <BookOpen className="w-5 h-5 text-[#4F46E5]" />
           </div>
           <div>
             <p className="font-bold text-[#0F172A] text-base">{topic}</p>
@@ -35,7 +35,7 @@ export default function VideoPlayer({ topic, videoUrl, disability, lessonContent
   if (hasError) {
     return (
       <div className="rounded-2xl border-2 border-[#e2e8f0] bg-slate-900 flex flex-col items-center justify-center text-white p-8 min-h-[200px]">
-        <AlertCircle className="w-10 h-10 text-[#EF476F] mb-3" />
+        <AlertCircle className="w-10 h-10 text-[#E11D48] mb-3" />
         <p className="font-bold">Video Unavailable</p>
         <p className="text-sm opacity-70 text-center mt-1">Use the lesson content below instead.</p>
       </div>
@@ -43,7 +43,7 @@ export default function VideoPlayer({ topic, videoUrl, disability, lessonContent
   }
 
   return (
-    <div className="rounded-2xl overflow-hidden border-2 border-[#0F172A] aspect-video">
+    <div className="rounded-2xl overflow-hidden border-2 border-[#E2E8F0] aspect-video">
       <iframe
         src={videoUrl}
         title={topic}

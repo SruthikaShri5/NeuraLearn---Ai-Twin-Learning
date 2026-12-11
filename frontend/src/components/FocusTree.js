@@ -83,7 +83,7 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
 
     // Branch system — more dramatic branching as progress grows
     const branchDepth = p < 0.3 ? 2 : p < 0.6 ? 3 : 4;
-    const leafColors = ["#06D6A0", "#10B981", "#059669", "#34d399"];
+    const leafColors = ["#0D9488", "#10B981", "#059669", "#34d399"];
     const branchStartY = baseY - trunkH;
     const branchLen = 10 + p * 22;
 
@@ -116,11 +116,11 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
         const r = 10 + p * 20;
         const fx = cx + Math.cos(angle) * r;
         const fy = baseY - trunkH - 8 + Math.sin(angle) * r * 0.6;
-        ctx.fillStyle = i % 3 === 0 ? "#FFD166" : i % 3 === 1 ? "#EF476F" : "#C8B6FF";
+        ctx.fillStyle = i % 3 === 0 ? "#FCD34D" : i % 3 === 1 ? "#E11D48" : "#DDD6FE";
         ctx.beginPath();
         ctx.arc(fx, fy, 4 + p * 2, 0, Math.PI * 2);
         ctx.fill();
-        ctx.strokeStyle = "#1A1A2E";
+        ctx.strokeStyle = "#0F172A";
         ctx.lineWidth = 1;
         ctx.stroke();
       }
@@ -128,14 +128,14 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
 
     // Crown star + sparkles at 100%
     if (p >= 1) {
-      ctx.fillStyle = "#FFD166";
+      ctx.fillStyle = "#FCD34D";
       ctx.font = `bold ${s * 0.18}px serif`;
       ctx.textAlign = "center";
       ctx.fillText("⭐", cx, 16);
       // Sparkle dots
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
-        ctx.fillStyle = "#FFD166";
+        ctx.fillStyle = "#FCD34D";
         ctx.beginPath();
         ctx.arc(cx + Math.cos(a) * 20, 18 + Math.sin(a) * 12, 2.5, 0, Math.PI * 2);
         ctx.fill();

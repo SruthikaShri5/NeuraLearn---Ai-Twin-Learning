@@ -43,15 +43,15 @@ export default function CreateAssignmentModal({ onClose, onCreated, classId }) {
     }
   };
 
-  const inputClass = `w-full px-3 py-2.5 rounded-xl text-sm border-2 border-[#e2e8f0] focus:outline-none focus:border-[#06D6A0]`;
+  const inputClass = `w-full px-3 py-2.5 rounded-xl text-sm border-2 border-[#e2e8f0] focus:outline-none focus:border-[#0D9488]`;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40" onClick={onClose}>
-      <div className="w-full max-w-lg bg-white border-[3px] border-[#1A1A2E] rounded-2xl shadow-[8px_8px_0px_#1A1A2E] p-6 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+      <div className="w-full max-w-lg bg-white border-[3px] border-[#E2E8F0] rounded-2xl shadow-[8px_8px_0px_#0F172A] p-6 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#EF476F] border-2 border-[#1A1A2E] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-[#E11D48] border-2 border-[#E2E8F0] flex items-center justify-center">
               <FileText className="w-5 h-5 text-white" />
             </div>
             <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
@@ -135,7 +135,7 @@ export default function CreateAssignmentModal({ onClose, onCreated, classId }) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-12 flex items-center justify-center gap-2 font-bold rounded-xl bg-[#EF476F] text-white border-2 border-[#1A1A2E] hover:shadow-[3px_3px_0px_#1A1A2E] transition-all disabled:opacity-50"
+            className="w-full h-12 flex items-center justify-center gap-2 font-bold rounded-xl bg-[#E11D48] text-white border-2 border-[#E2E8F0] hover:shadow-[3px_3px_0px_#0F172A] transition-all disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Plus className="w-5 h-5" />}
             {isJunior ? (loading ? "Creating..." : "Create Assignment! 🚀") : (loading ? "Creating..." : "Create Assignment")}

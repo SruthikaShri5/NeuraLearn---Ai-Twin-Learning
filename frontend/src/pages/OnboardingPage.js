@@ -119,7 +119,7 @@ export default function OnboardingPage() {
       sessionStorage.setItem("neuralearn_launch_tour", "1");
       navigate("/dashboard");
     } catch (err) {
-      console.error("Onboarding failed:", err);
+      // silently fail — onboarding navigates to dashboard anyway
       localStorage.removeItem("neuralearn_tour_done");
       sessionStorage.setItem("neuralearn_launch_tour", "1");
       navigate("/dashboard");
@@ -131,18 +131,18 @@ export default function OnboardingPage() {
       <div className="flex justify-center mb-4">
         <img src={MASCOT_URL} alt="Neura" className="w-32 h-32 float-animation" />
       </div>
-      <h1 className="text-4xl font-bold text-[#1A1A2E]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
+      <h1 className="text-4xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
         Hi {user?.name?.split(" ")[0]}! I'm Neura.
       </h1>
       <p className="text-xl text-[#334155] leading-relaxed">
-        I'm not just a learning app. I'm your companion that <span className="font-bold text-[#118AB2]">learns how you learn.</span>
+        I'm not just a learning app. I'm your companion that <span className="font-bold text-[#4F46E5]">learns how you learn.</span>
       </p>
-      <div className="bg-[#118AB2]/10 p-6 rounded-2xl border-2 border-[#118AB2]/20">
+      <div className="bg-[#EEF2FF] p-6 rounded-2xl border-2 border-[#4F46E5]/25">
         <p className="text-[#0F172A] font-medium">
           Let's spend a few minutes setting up your personalized workspace so you can learn independently.
         </p>
       </div>
-      <button onClick={handleNext} className="neura-btn bg-[#118AB2] text-white text-xl px-12 h-16 w-full shadow-lg">
+      <button onClick={handleNext} className="neura-btn bg-[#4F46E5] text-white text-xl px-12 h-16 w-full shadow-lg">
         Start My Journey <ArrowRight className="ml-2" />
       </button>
     </motion.div>
@@ -251,10 +251,10 @@ export default function OnboardingPage() {
     return (
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-6">
         <div className="text-center mb-8">
-          <div className="w-20 h-20 bg-[#118AB2]/10 rounded-3xl flex items-center justify-center mx-auto mb-4 border-4 border-[#118AB2]">
-            <current.icon className="w-10 h-10 text-[#118AB2]" />
+          <div className="w-20 h-20 bg-[#EEF2FF] rounded-3xl flex items-center justify-center mx-auto mb-4 border-4 border-[#4F46E5]">
+            <current.icon className="w-10 h-10 text-[#4F46E5]" />
           </div>
-          <h2 className="text-3xl font-black text-[#1A1A2E]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
+          <h2 className="text-3xl font-black text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
             {current.title} Enabled
           </h2>
           <p className="text-[#64748B] mt-2 font-medium px-4">{current.message}</p>
@@ -267,15 +267,15 @@ export default function OnboardingPage() {
               initial={{ x: -20, opacity: 0 }} 
               animate={{ x: 0, opacity: 1 }} 
               transition={{ delay: i * 0.1 }}
-              className="flex items-center justify-between p-4 bg-white border-4 border-[#1A1A2E] rounded-2xl shadow-[4px_4px_0px_#1A1A2E]"
+              className="flex items-center justify-between p-4 bg-white border-4 border-[#1E293B] rounded-2xl shadow-[4px_4px_0px_#1E293B]"
             >
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-[#06D6A0]/10 rounded-lg">
-                  <f.icon className="w-5 h-5 text-[#06D6A0]" />
+                <div className="p-2 bg-[#CCFBF1] rounded-lg">
+                  <f.icon className="w-5 h-5 text-[#0D9488]" />
                 </div>
                 <span className="font-bold text-[#334155]">{f.label}</span>
               </div>
-              <Check className="w-6 h-6 text-[#06D6A0]" strokeWidth={4} />
+              <Check className="w-6 h-6 text-[#0D9488]" strokeWidth={4} />
             </motion.div>
           ))}
         </div>
@@ -283,13 +283,13 @@ export default function OnboardingPage() {
         <div className="py-4">
            <button 
              onClick={current.demo.action}
-             className="w-full p-4 rounded-2xl border-4 border-dashed border-[#118AB2] text-[#118AB2] font-black uppercase tracking-widest hover:bg-[#118AB2]/5 transition-colors"
+             className="w-full p-4 rounded-2xl border-4 border-dashed border-[#4F46E5] text-[#4F46E5] font-black uppercase tracking-widest hover:bg-[#EEF2FF] transition-colors"
            >
              <Sparkles className="w-5 h-5 inline-block mr-2" /> {current.demo.label}
            </button>
         </div>
 
-        <button onClick={handleNext} className="neura-btn bg-[#118AB2] text-white w-full h-16 text-xl shadow-lg">
+        <button onClick={handleNext} className="neura-btn bg-[#4F46E5] text-white w-full h-16 text-xl shadow-lg">
           I'm Ready to Learn Independently <ArrowRight className="ml-2" />
         </button>
       </motion.div>
@@ -309,11 +309,11 @@ export default function OnboardingPage() {
         title: "Visual Sample",
         desc: "Watch this short animation about how a seed grows into a tree.",
         content: (
-          <div className="aspect-video bg-gradient-to-br from-[#FFD166]/20 to-[#06D6A0]/20 rounded-2xl border-4 border-dashed border-[#118AB2] flex flex-col items-center justify-center p-8 text-center">
+          <div className="aspect-video bg-gradient-to-br from-[#FCD34D]/20 to-[#0D9488]/20 rounded-2xl border-4 border-dashed border-[#4F46E5] flex flex-col items-center justify-center p-8 text-center">
             <motion.div animate={{ scale: [1, 1.2, 1], rotate: [0, 10, -10, 0] }} transition={{ duration: 4, repeat: Infinity }}>
               <span className="text-6xl mb-4 block">🌱 → 🌳</span>
             </motion.div>
-            <p className="font-bold text-[#118AB2]">I prefer seeing pictures and diagrams to understand things.</p>
+            <p className="font-bold text-[#4F46E5]">I prefer seeing pictures and diagrams to understand things.</p>
           </div>
         ),
         btn: "I saw that",
@@ -324,14 +324,14 @@ export default function OnboardingPage() {
         title: "Audio Sample",
         desc: "Listen to this short explanation.",
         content: (
-          <div className="p-8 bg-[#118AB2]/10 rounded-2xl border-2 border-[#118AB2] text-center">
-            <Volume2 className="w-16 h-16 text-[#118AB2] mx-auto mb-4 animate-pulse" />
+          <div className="p-8 bg-[#4F46E5]/10 rounded-2xl border-2 border-[#4F46E5] text-center">
+            <Volume2 className="w-16 h-16 text-[#4F46E5] mx-auto mb-4 animate-pulse" />
             <button 
               onClick={() => {
                 speak("Photosynthesis is how plants use sunlight to make food. They turn light into energy just like a solar panel!");
                 recordMetric("audio", 1);
               }}
-              className="neura-btn bg-white border-2 border-[#118AB2] text-[#118AB2] px-6 h-12"
+              className="neura-btn bg-white border-2 border-[#4F46E5] text-[#4F46E5] px-6 h-12"
             >
               Play Audio
             </button>
@@ -345,18 +345,22 @@ export default function OnboardingPage() {
         title: "Interactive Sample",
         desc: "Try to click the moving stars as fast as you can!",
         content: (
-          <div className="h-48 bg-slate-900 rounded-2xl relative overflow-hidden">
-            {[...Array(5)].map((_, i) => (
+          <div className="h-48 bg-[#0F172A] rounded-2xl relative overflow-hidden">
+            {[
+              { x: [20, 140], y: [20, 80] },
+              { x: [180, 60], y: [30, 110] },
+              { x: [90, 210], y: [90, 25] },
+              { x: [40, 170], y: [110, 45] },
+              { x: [150, 30], y: [50, 95] },
+            ].map((coords, i) => (
               <motion.button
                 key={i}
-                animate={{ 
-                  x: [Math.random() * 200, Math.random() * 200], 
-                  y: [Math.random() * 100, Math.random() * 100] 
-                }}
-                transition={{ duration: 2, repeat: Infinity, repeatType: "reverse" }}
+                animate={{ x: coords.x, y: coords.y }}
+                transition={{ duration: 2 + i * 0.3, repeat: Infinity, repeatType: "reverse" }}
                 onClick={() => recordMetric("interactive", 1)}
-                className="absolute text-2xl"
-                style={{ left: `${20 + i * 15}%`, top: `${20 + (i % 3) * 20}%` }}
+                className="absolute text-2xl p-2"
+                aria-label={`Catch star ${i + 1}`}
+                style={{ left: `${10 + i * 14}%`, top: `${15 + (i % 3) * 18}%` }}
               >
                 ⭐
               </motion.button>
@@ -373,7 +377,7 @@ export default function OnboardingPage() {
         content: (
           <div className="p-6 bg-white border-2 border-[#e2e8f0] rounded-2xl">
             <p className="text-lg leading-relaxed text-[#334155]">
-              The <span className="bg-[#FFD166] px-1 rounded cursor-pointer font-bold" onClick={() => recordMetric("reading", 1)}>Oceans</span> cover more than 70% of the Earth's surface and contain 97% of the Earth's water.
+              The <span className="bg-[#FCD34D] px-1 rounded cursor-pointer font-bold" onClick={() => recordMetric("reading", 1)}>Oceans</span> cover more than 70% of the Earth's surface and contain 97% of the Earth's water.
             </p>
             <p className="text-xs text-[#64748B] mt-4 italic">Tip: Click the yellow word to interact.</p>
           </div>
@@ -392,11 +396,10 @@ export default function OnboardingPage() {
                 key={opt}
                 onClick={() => {
                   recordMetric("quiz", 1);
-                  // Move to next main step instead of incrementing discoverySubStep past array bounds
-                  setDiscoverySubStep(0);
-                  setStep(s => s + 1);
+                  // Advance through handleNext so metrics and state stay consistent
+                  handleNext();
                 }}
-                className="w-full p-4 rounded-xl border-2 border-[#e2e8f0] hover:border-[#118AB2] text-left font-bold text-[#334155]"
+                className="w-full p-4 rounded-xl border-2 border-[#e2e8f0] hover:border-[#4F46E5] text-left font-bold text-[#334155]"
               >
                 {opt}
               </button>
@@ -418,8 +421,8 @@ export default function OnboardingPage() {
         className="space-y-6"
       >
         <div className="text-center">
-          <div className={`w-12 h-12 rounded-xl bg-[#118AB2]/10 flex items-center justify-center mx-auto mb-4`}>
-            <current.icon className="w-6 h-6 text-[#118AB2]" />
+          <div className={`w-12 h-12 rounded-xl bg-[#4F46E5]/10 flex items-center justify-center mx-auto mb-4`}>
+            <current.icon className="w-6 h-6 text-[#4F46E5]" />
           </div>
           <h2 className="text-2xl font-bold mb-2">{current.title}</h2>
           <p className="text-[#64748B]">{current.desc}</p>
@@ -430,7 +433,7 @@ export default function OnboardingPage() {
         </div>
 
         {current.btn && (
-          <button onClick={handleNext} className="neura-btn bg-[#118AB2] text-white w-full h-14">
+          <button onClick={handleNext} className="neura-btn bg-[#4F46E5] text-white w-full h-14">
             {current.btn} <ArrowRight className="ml-2" />
           </button>
         )}
@@ -441,8 +444,8 @@ export default function OnboardingPage() {
   const renderPromise = () => (
     <div className="text-center space-y-8 py-4">
       <div className="relative inline-block">
-        <div className="absolute inset-0 bg-[#118AB2]/20 blur-3xl rounded-full" />
-        <Trophy className="w-20 h-20 text-[#FFD166] relative mx-auto" />
+        <div className="absolute inset-0 bg-[#4F46E5]/20 blur-3xl rounded-full" />
+        <Trophy className="w-20 h-20 text-[#FCD34D] relative mx-auto" />
       </div>
       
       <div className="space-y-4">
@@ -451,15 +454,15 @@ export default function OnboardingPage() {
         </h2>
         <div className="space-y-4 text-lg text-[#334155] max-w-md mx-auto">
           <p>
-            NeuraLearn adapts to <span className="font-bold text-[#EF476F]">YOU</span>. You do not need to learn like everyone else.
+            NeuraLearn adapts to <span className="font-bold text-[#E11D48]">YOU</span>. You do not need to learn like everyone else.
           </p>
-          <p className="bg-white p-4 rounded-xl border-2 border-dashed border-[#118AB2]">
+          <p className="bg-white p-4 rounded-xl border-2 border-dashed border-[#4F46E5]">
             "As you study, I will continuously adapt lessons, quizzes, pacing, and tools to help you become an <span className="font-bold">independent learner</span>."
           </p>
         </div>
       </div>
 
-      <button onClick={handleNext} className="neura-btn bg-[#06D6A0] text-[#0F172A] w-full h-16 text-xl">
+      <button onClick={handleNext} className="neura-btn bg-[#0D9488] text-white w-full h-16 text-xl">
         I'm Ready to Excel <Check className="ml-2" />
       </button>
     </div>
@@ -470,42 +473,42 @@ export default function OnboardingPage() {
     return (
       <div className="space-y-6">
         <div className="text-center">
-          <h2 className="text-2xl font-bold">Your Learning DNA</h2>
+          <h2 className="text-2xl font-bold text-[#0F172A]">Your Learning DNA</h2>
           <p className="text-[#64748B]">I've analyzed your discovery session and created your initial twin.</p>
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="p-4 bg-[#118AB2]/10 rounded-xl border-2 border-[#118AB2]/20">
-            <p className="text-[10px] font-black uppercase text-[#118AB2] mb-1">Learning Style</p>
-            <p className="font-bold text-[#1A1A2E] capitalize">{dna.learningStyle}</p>
+          <div className="p-4 bg-[#EEF2FF] rounded-xl border-2 border-[#4F46E5]/25">
+            <p className="text-[10px] font-black uppercase text-[#4F46E5] mb-1">Learning Style</p>
+            <p className="font-bold text-[#0F172A] capitalize">{dna.learningStyle}</p>
           </div>
-          <div className="p-4 bg-[#EF476F]/10 rounded-xl border-2 border-[#EF476F]/20">
-            <p className="text-[10px] font-black uppercase text-[#EF476F] mb-1">Explanation Style</p>
-            <p className="font-bold text-[#1A1A2E] capitalize">{dna.explanationStyle}</p>
+          <div className="p-4 bg-[#FFE4E6] rounded-xl border-2 border-[#E11D48]/25">
+            <p className="text-[10px] font-black uppercase text-[#E11D48] mb-1">Explanation Style</p>
+            <p className="font-bold text-[#0F172A] capitalize">{dna.explanationStyle}</p>
           </div>
-          <div className="p-4 bg-[#06D6A0]/10 rounded-xl border-2 border-[#06D6A0]/20">
-            <p className="text-[10px] font-black uppercase text-[#06D6A0] mb-1">Attention Span</p>
-            <p className="font-bold text-[#1A1A2E]">{Math.round(dna.attentionSpanScore * 100)}% (Adaptive)</p>
+          <div className="p-4 bg-[#CCFBF1] rounded-xl border-2 border-[#0D9488]/25">
+            <p className="text-[10px] font-black uppercase text-[#0D9488] mb-1">Attention Span</p>
+            <p className="font-bold text-[#0F172A]">{Math.round(dna.attentionSpanScore * 100)}% (Adaptive)</p>
           </div>
-          <div className="p-4 bg-[#FFD166]/10 rounded-xl border-2 border-[#FFD166]/20">
-            <p className="text-[10px] font-black uppercase text-[#b8860b] mb-1">Confidence Level</p>
-            <p className="font-bold text-[#1A1A2E] capitalize">{dna.confidenceLevel}</p>
+          <div className="p-4 bg-[#FEF3C7] rounded-xl border-2 border-[#D97706]/25">
+            <p className="text-[10px] font-black uppercase text-[#92400E] mb-1">Confidence Level</p>
+            <p className="font-bold text-[#0F172A] capitalize">{dna.confidenceLevel}</p>
           </div>
         </div>
 
-        <div className="p-5 bg-slate-900 rounded-2xl text-white">
+        <div className="p-5 bg-[#0F172A] rounded-2xl text-white">
           <div className="flex items-center gap-3 mb-3">
             <div className="p-2 bg-white/10 rounded-lg">
-              <Brain className="w-5 h-5 text-[#C8B6FF]" />
+              <Brain className="w-5 h-5 text-[#C4B5FD]" />
             </div>
             <p className="font-bold">Neural Twin Recommendation</p>
           </div>
-          <p className="text-sm text-slate-300 leading-relaxed italic">
+          <p className="text-sm text-slate-200 leading-relaxed italic">
             {`"Based on your ${dna.learningStyle} strengths, I will prioritize ${dna.explanationStyle} lessons with ${dna.attentionSpanScore > 0.5 ? 'standard' : 'compact'} pacing to maximize your retention."`}
           </p>
         </div>
 
-        <button onClick={finishOnboarding} className="neura-btn bg-[#118AB2] text-white w-full h-16 text-xl shadow-lg">
+        <button onClick={finishOnboarding} className="neura-btn bg-[#4F46E5] text-white w-full h-16 text-xl shadow-lg">
           Activate My Learning Twin <ArrowRight className="ml-2" />
         </button>
       </div>
@@ -513,23 +516,23 @@ export default function OnboardingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFFBF0] py-12 px-6 flex items-center justify-center">
-      <div className="w-full max-w-2xl">
+    <div className="min-h-screen bg-[#FDFAF5] py-12 px-6 flex items-center justify-center">
+      <main id="main-content" className="w-full max-w-2xl">
         {/* Progress Tracker */}
         <div className="flex justify-between mb-12 relative">
-          <div className="absolute top-1/2 left-0 right-0 h-1 bg-[#e2e8f0] -translate-y-1/2 z-0" />
+          <div className="absolute top-1/2 left-0 right-0 h-1 bg-[#E2E8F0] -translate-y-1/2 z-0" />
           <div 
-            className="absolute top-1/2 left-0 h-1 bg-[#118AB2] -translate-y-1/2 z-0 transition-all duration-500" 
+            className="absolute top-1/2 left-0 h-1 bg-[#4F46E5] -translate-y-1/2 z-0 transition-all duration-500" 
             style={{ width: `${(step / (ONBOARDING_STEPS.length - 1)) * 100}%` }}
           />
           {ONBOARDING_STEPS.map((s, i) => (
             <div key={i} className="relative z-10 flex flex-col items-center">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center border-4 transition-colors ${
-                i <= step ? 'bg-[#118AB2] border-[#118AB2] text-white' : 'bg-white border-[#e2e8f0] text-[#64748B]'
+                i <= step ? 'bg-[#4F46E5] border-[#4F46E5] text-white' : 'bg-white border-[#E2E8F0] text-[#64748B]'
               }`}>
                 {i < step ? <Check className="w-4 h-4" /> : <span className="text-xs font-bold">{i + 1}</span>}
               </div>
-              <span className={`text-[10px] font-bold mt-2 uppercase tracking-tighter ${i <= step ? 'text-[#118AB2]' : 'text-[#64748B]'}`}>
+              <span className={`text-[10px] font-bold mt-2 uppercase tracking-tighter ${i <= step ? 'text-[#4F46E5]' : 'text-[#64748B]'}`}>
                 {s}
               </span>
             </div>
@@ -543,7 +546,7 @@ export default function OnboardingPage() {
           className="neura-card p-10 bg-white shadow-2xl relative overflow-hidden"
         >
           {/* Subtle background pattern */}
-          <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none">
+          <div className="absolute top-0 right-0 p-8 opacity-5 pointer-events-none" aria-hidden="true">
             <Brain className="w-64 h-64" />
           </div>
 
@@ -556,10 +559,10 @@ export default function OnboardingPage() {
           </AnimatePresence>
         </motion.div>
         
-        <p className="text-center mt-8 text-[#118AB2] text-xl font-black uppercase tracking-[0.2em]">
+        <p className="text-center mt-8 text-[#4F46E5] text-xl font-black uppercase tracking-[0.2em]">
           "An app that learns how you learn."
         </p>
-      </div>
+      </main>
     </div>
   );
 }

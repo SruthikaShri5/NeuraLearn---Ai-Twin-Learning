@@ -149,10 +149,10 @@ export default function SettingsPage() {
   if (!localSettings) return null;
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]" data-testid="settings-page">
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]">
+    <div className="min-h-screen bg-[#F8F9FB]" data-testid="settings-page">
+      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0]" style={{ backdropFilter: "blur(16px)" }}>
         <div className="max-w-3xl mx-auto px-6 h-14 flex items-center justify-between">
-          <Link to={user?.role === "teacher" ? "/teacher-dashboard" : user?.role === "parent" ? "/parent-dashboard" : "/dashboard"} className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A]" data-testid="settings-back-link">
+          <Link to={user?.role === "teacher" ? "/teacher-dashboard" : user?.role === "parent" ? "/parent-dashboard" : "/dashboard"} className="flex items-center gap-2 text-[#64748B] hover:text-[#0F172A] transition-colors" data-testid="settings-back-link">
             <ArrowLeft className="w-5 h-5" /> Back
           </Link>
           <h1 className="text-lg font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
@@ -169,14 +169,14 @@ export default function SettingsPage() {
           <div className="space-y-4">
             <div>
               <label htmlFor="settings-disability" className="font-bold text-[#0F172A] mb-2 block">Disability / Learning Needs</label>
-              <select id="settings-disability" value={disabilityType} onChange={(e) => setDisabilityType(e.target.value)} data-testid="settings-disability-select" className="w-full h-12 pl-4 border-2 border-[#0F172A] rounded-xl bg-white font-semibold">
+              <select id="settings-disability" value={disabilityType} onChange={(e) => setDisabilityType(e.target.value)} data-testid="settings-disability-select" className="w-full h-12 pl-4 border-2 border-[#E2E8F0] rounded-xl bg-white font-semibold">
                 {Object.entries(DISABILITY_LABELS).map(([id, label]) => (
                   <option key={id} value={id}>{label}</option>
                 ))}
               </select>
               <p className="text-xs text-[#64748B] mt-2">{getDisabilityProfile(disabilityType).tip}</p>
               {disabilityType === "multiple" && (
-                <div className="mt-3 p-3 rounded-xl bg-[#C8B6FF]/10 border border-[#C8B6FF] text-xs text-[#5b21b6]">
+                <div className="mt-3 p-3 rounded-xl bg-[#DDD6FE]/10 border border-[#DDD6FE] text-xs text-[#7C3AED]">
                   <p className="font-bold mb-1">♿ Multiple Needs Mode combines:</p>
                   <ul className="space-y-0.5 list-disc list-inside">
                     <li>Dyslexia-friendly font + spacing</li>
@@ -192,18 +192,18 @@ export default function SettingsPage() {
             </div>
             <div>
               <label htmlFor="settings-grade" className="font-bold text-[#0F172A] mb-2 block">Class / Grade</label>
-              <select id="settings-grade" value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} data-testid="settings-grade-select" className="w-full h-12 pl-4 border-2 border-[#0F172A] rounded-xl bg-white font-semibold">
+              <select id="settings-grade" value={gradeLevel} onChange={(e) => setGradeLevel(e.target.value)} data-testid="settings-grade-select" className="w-full h-12 pl-4 border-2 border-[#E2E8F0] rounded-xl bg-white font-semibold">
                 {Array.from({ length: 12 }, (_, i) => (
                   <option key={i + 1} value={`class_${i + 1}`}>Class {i + 1}</option>
                 ))}
               </select>
             </div>
             {user?.role === "student" && (
-              <div className="p-4 rounded-xl bg-[#06D6A0]/10 border-2 border-[#06D6A0]">
-                <p className="font-bold text-[#065f46] mb-1">🔗 Your Parent Link Code</p>
+              <div className="p-4 rounded-xl bg-[#0D9488]/10 border-2 border-[#0D9488]">
+                <p className="font-bold text-[#0F766E] mb-1">🔗 Your Parent Link Code</p>
                 <p className="text-xs text-[#374151] mb-3">Share this code with your parent so they can link to your account and track your progress.</p>
                 <div className="flex items-center gap-3">
-                  <span className="flex-1 text-center font-black text-2xl tracking-[0.3em] text-[#0F172A] bg-white border-2 border-[#06D6A0] rounded-xl py-2 px-4">
+                  <span className="flex-1 text-center font-black text-2xl tracking-[0.3em] text-[#0F172A] bg-white border-2 border-[#0D9488] rounded-xl py-2 px-4">
                     {childCode || "------"}
                   </span>
                   <button
@@ -215,7 +215,7 @@ export default function SettingsPage() {
                       }
                     }}
                     disabled={!childCode}
-                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#06D6A0] text-white font-bold text-sm border-2 border-[#065f46] disabled:opacity-40"
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#0D9488] text-white font-bold text-sm border-2 border-[#0F766E] disabled:opacity-40"
                   >
                     {codeCopied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                     {codeCopied ? "Copied!" : "Copy"}
@@ -229,7 +229,7 @@ export default function SettingsPage() {
         {/* Language & Voice */}
         <section className="neura-card p-6" data-testid="settings-language">
           <div className="flex items-center gap-2 mb-4">
-            <Globe className="w-5 h-5 text-[#118AB2]" />
+            <Globe className="w-5 h-5 text-[#4F46E5]" />
             <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Language & Voice</h2>
           </div>
           <div>
@@ -240,7 +240,7 @@ export default function SettingsPage() {
                 value={localSettings.ttsLanguage}
                 onChange={(e) => update("ttsLanguage", e.target.value)}
                 data-testid="settings-tts-language"
-                className="w-full h-12 pl-4 pr-10 border-2 border-[#0F172A] rounded-xl bg-white text-[#0F172A] font-semibold text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[#118AB2]/30 cursor-pointer"
+                className="w-full h-12 pl-4 pr-10 border-2 border-[#E2E8F0] rounded-xl bg-white text-[#0F172A] font-semibold text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 cursor-pointer"
               >
                 {Object.entries(TTS_LANGUAGES).map(([code, label]) => (
                   <option key={code} value={code}>{label}</option>
@@ -256,12 +256,12 @@ export default function SettingsPage() {
         {user?.role === "student" && (
           <section className="neura-card p-6" data-testid="settings-streak-freeze">
             <div className="flex items-center gap-2 mb-3">
-              <Shield className="w-5 h-5 text-[#EF476F]" />
+              <Shield className="w-5 h-5 text-[#E11D48]" />
               <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Streak Freeze</h2>
             </div>
             <p className="text-sm text-[#64748B] mb-4">
               Spend 50 XP to protect your streak for one day. You have{" "}
-              <span className="font-bold text-[#EF476F]">{streakFreezeCount}</span>{" "}
+              <span className="font-bold text-[#E11D48]">{streakFreezeCount}</span>{" "}
               freeze{streakFreezeCount !== 1 ? "s" : ""} stored.
             </p>
             <button
@@ -274,7 +274,7 @@ export default function SettingsPage() {
                 } catch { toast.error("Could not purchase streak freeze"); }
               }}
               disabled={(user?.xp || 0) < 50}
-              className="neura-btn bg-[#EF476F] text-white h-11 px-6 disabled:opacity-40"
+              className="neura-btn bg-[#E11D48] text-white h-11 px-6 disabled:opacity-40"
               data-testid="settings-buy-freeze-btn"
             >
               🛡️ Buy Freeze (-50 XP)
@@ -285,7 +285,7 @@ export default function SettingsPage() {
         {/* Accessibility */}
         <section className="neura-card p-6" data-testid="settings-accessibility">
           <div className="flex items-center gap-2 mb-4">
-            <Accessibility className="w-5 h-5 text-[#118AB2]" />
+            <Accessibility className="w-5 h-5 text-[#4F46E5]" />
             <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Accessibility</h2>
           </div>
           <div className="space-y-4">
@@ -311,7 +311,7 @@ export default function SettingsPage() {
                   value={localSettings.fontSize}
                   onChange={(e) => update("fontSize", e.target.value)}
                   data-testid="settings-font-size"
-                  className="w-full h-12 pl-4 pr-10 border-2 border-[#0F172A] rounded-xl bg-white text-[#0F172A] font-semibold text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[#118AB2]/30 cursor-pointer"
+                  className="w-full h-12 pl-4 pr-10 border-2 border-[#E2E8F0] rounded-xl bg-white text-[#0F172A] font-semibold text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 cursor-pointer"
                 >
                   <option value="small">Small</option>
                   <option value="medium">Medium</option>
@@ -327,7 +327,7 @@ export default function SettingsPage() {
         {/* Haptic & Sound */}
         <section className="neura-card p-6" data-testid="settings-haptic-sound">
           <div className="flex items-center gap-2 mb-4">
-            <Volume2 className="w-5 h-5 text-[#FFD166]" />
+            <Volume2 className="w-5 h-5 text-[#FCD34D]" />
             <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Haptic & Sound</h2>
           </div>
           <div className="space-y-4">
@@ -338,7 +338,7 @@ export default function SettingsPage() {
                   <button key={v} onClick={() => update("hapticIntensity", v)}
                     aria-pressed={localSettings.hapticIntensity === v}
                     className={`flex-1 py-3 px-4 rounded-xl border-2 font-bold capitalize ${
-                    localSettings.hapticIntensity === v ? 'border-[#118AB2] bg-[#118AB2]/10 text-[#118AB2]' : 'border-[#e2e8f0] text-[#334155]'
+                    localSettings.hapticIntensity === v ? 'border-[#4F46E5] bg-[#4F46E5]/10 text-[#4F46E5]' : 'border-[#e2e8f0] text-[#334155]'
                   }`} data-testid={`settings-haptic-${v}`}>
                     {v}
                   </button>
@@ -348,7 +348,7 @@ export default function SettingsPage() {
             <div>
               <div className="flex items-center justify-between mb-2">
                 <p className="font-bold text-[#0F172A]">Soundscape Volume</p>
-                <span className="text-sm font-bold text-[#118AB2]">{localSettings.soundscapeVolume}%</span>
+                <span className="text-sm font-bold text-[#4F46E5]">{localSettings.soundscapeVolume}%</span>
               </div>
               <Slider
                 value={[localSettings.soundscapeVolume]}
@@ -365,7 +365,7 @@ export default function SettingsPage() {
         {/* Input Channels */}
         <section className="neura-card p-6" data-testid="settings-input-channels">
           <div className="flex items-center gap-2 mb-4">
-            <Hand className="w-5 h-5 text-[#06D6A0]" />
+            <Hand className="w-5 h-5 text-[#0D9488]" />
             <h2 className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Input Channels</h2>
           </div>
           <div className="space-y-3">
@@ -402,7 +402,7 @@ export default function SettingsPage() {
             aria-label={confirmReset ? "Click again to confirm reset" : "Reset settings to defaults"}>
             <RotateCcw className="w-5 h-5" aria-hidden="true" /> {confirmReset ? "Confirm Reset?" : "Reset to Defaults"}
           </button>
-          <button onClick={handleSave} disabled={saving} className="neura-btn bg-[#118AB2] text-white flex-1 h-14 disabled:opacity-50" data-testid="settings-save-btn">
+          <button onClick={handleSave} disabled={saving} className="neura-btn bg-[#4F46E5] text-white flex-1 h-14 disabled:opacity-50" data-testid="settings-save-btn">
             <Save className="w-5 h-5" /> {saving ? "Saving..." : "Save Settings"}
           </button>
         </div>
@@ -420,7 +420,7 @@ export default function SettingsPage() {
             </div>
             <button
               onClick={handleStartTour}
-              className={`neura-btn h-10 px-4 text-sm ${isJunior ? "bg-[#FFD166] text-[#1A1A2E]" : "bg-indigo-600 text-white border-indigo-500"}`}
+              className={`neura-btn h-10 px-4 text-sm ${isJunior ? "bg-[#FCD34D] text-[#0F172A] border-[#1E293B]" : "bg-[#4F46E5] text-white border-[#1E293B]"}`}
               data-testid="settings-start-tour-btn"
             >
               <Map className="w-4 h-4" /> Start Tour

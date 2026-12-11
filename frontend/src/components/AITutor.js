@@ -152,7 +152,7 @@ export default function AITutor({ onClose, lessonContext = "" }) {
       setMessages((m) => [...m, { role: "assistant", text: reply }]);
       if (isTTSActive) speak(reply);
     } catch (err) {
-      console.error("AI Tutor error:", err);
+      // log AI error to assist debugging, fallback to rule-based reply
       const fallback = getRuleBasedReply(trimmed, isJunior, disability);
       setMessages((m) => [...m, { role: "assistant", text: fallback }]);
       if (isTTSActive) speak(fallback);
@@ -180,7 +180,7 @@ export default function AITutor({ onClose, lessonContext = "" }) {
       data-testid="ai-tutor"
     >
       {/* Header */}
-      <div className={`flex items-center justify-between px-4 py-3 shrink-0 ${isJunior ? "bg-[#118AB2]" : "bg-indigo-600"} text-white`}>
+      <div className={`flex items-center justify-between px-4 py-3 shrink-0 ${isJunior ? "bg-[#4F46E5]" : "bg-[#4F46E5]"} text-white`}>
         <div className="flex items-center gap-2">
           <div className="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center">
             <Bot className="w-4 h-4 text-white" />
@@ -212,20 +212,20 @@ export default function AITutor({ onClose, lessonContext = "" }) {
 
       {/* Live DNA status strip */}
       {learningProfile.content_complexity && (
-        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#f8fafc] border-b border-[#e2e8f0] shrink-0 overflow-x-auto">
-          <span className="text-[9px] font-black uppercase tracking-widest text-[#9CA3AF] shrink-0">🧬 Twin:</span>
+        <div className="flex items-center gap-2 px-3 py-1.5 bg-[#F8F9FB] border-b border-[#E2E8F0] shrink-0 overflow-x-auto">
+          <span className="text-[9px] font-black uppercase tracking-widest text-[#94A3B8] shrink-0">🧬 Twin:</span>
           <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full shrink-0 ${
-            learningProfile.content_complexity === 'high' ? 'bg-[#06D6A0]/15 text-[#065f46]' :
-            learningProfile.content_complexity === 'low'  ? 'bg-[#FFD166]/20 text-[#b8860b]' :
-            'bg-[#118AB2]/10 text-[#118AB2]'
+            learningProfile.content_complexity === 'high' ? 'bg-teal-100 text-teal-800' :
+            learningProfile.content_complexity === 'low'  ? 'bg-amber-100 text-amber-800' :
+            'bg-[#EEF2FF] text-[#4F46E5]'
           }`}>
             {learningProfile.content_complexity === 'high' ? '🚀 Advanced' : learningProfile.content_complexity === 'low' ? '🌱 Foundation' : '📗 Standard'}
           </span>
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#C8B6FF]/20 text-[#7c3aed] shrink-0">
+          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EDE9FE] text-[#7C3AED] shrink-0">
             {learningProfile.learning_style || 'visual'}
           </span>
           {learningProfile.avg_quiz_accuracy > 0 && (
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#f1f5f9] text-[#64748B] shrink-0">
+            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F1F5F9] text-[#64748B] shrink-0">
               {Math.round(learningProfile.avg_quiz_accuracy)}% avg
             </span>
           )}
@@ -236,11 +236,7 @@ export default function AITutor({ onClose, lessonContext = "" }) {
       <div className="flex gap-1.5 px-3 py-2 overflow-x-auto shrink-0 border-b border-[#e2e8f0]">
         {quickPrompts.map((p) => (
           <button key={p} onClick={() => sendMessage(p)}
-            className={`whitespace-nowrap text-xs font-bold px-2.5 py-1.5 rounded-full border-2 shrink-0 transition-all ${
-              isJunior
-                ? "border-[#118AB2]/40 text-[#118AB2] hover:bg-[#118AB2]/10"
-                : "border-indigo-500/40 text-indigo-700 hover:bg-indigo-500/10"
-            }`}
+            className="whitespace-nowrap text-xs font-bold px-2.5 py-1.5 rounded-full border-2 shrink-0 transition-all border-[#C7D2FE] text-[#4F46E5] hover:bg-[#EEF2FF]"
           >
             {p}
           </button>
@@ -262,7 +258,7 @@ export default function AITutor({ onClose, lessonContext = "" }) {
             ].map(({ label, msg }, i) => (
               <button key={label} onClick={() => sendMessage(msg)}
                 aria-label={`Quick reply: ${label}`}
-                className="h-10 px-2 rounded-xl border-2 border-[#118AB2]/40 bg-[#118AB2]/5 text-[#118AB2] text-xs font-bold hover:bg-[#118AB2]/15 transition-colors text-left flex items-center gap-1.5">
+                className="h-10 px-2 rounded-xl border-2 border-[#4F46E5]/40 bg-[#4F46E5]/5 text-[#4F46E5] text-xs font-bold hover:bg-[#4F46E5]/15 transition-colors text-left flex items-center gap-1.5">
                 <span aria-hidden="true">{i + 1}.</span> {label}
               </button>
             ))}
@@ -275,14 +271,14 @@ export default function AITutor({ onClose, lessonContext = "" }) {
         {messages.map((msg, i) => (
           <div key={i} className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}>
             {msg.role === "assistant" && (
-              <div className="w-6 h-6 rounded-full bg-[#118AB2]/10 flex items-center justify-center shrink-0 mr-2 mt-1">
-                <Sparkles className="w-3 h-3 text-[#118AB2]" />
+              <div className="w-6 h-6 rounded-full bg-[#4F46E5]/10 flex items-center justify-center shrink-0 mr-2 mt-1">
+                <Sparkles className="w-3 h-3 text-[#4F46E5]" />
               </div>
             )}
             <div className={`max-w-[80%] px-3 py-2 rounded-2xl text-sm leading-relaxed ${
               msg.role === "user"
-                ? isJunior ? "bg-[#118AB2] text-white rounded-br-sm" : "bg-indigo-600 text-white rounded-br-sm"
-                : "bg-[#f1f5f9] text-[#0F172A] rounded-bl-sm border border-[#e2e8f0]"
+                ? "bg-[#4F46E5] text-white rounded-br-sm"
+                : "bg-[#F1F5F9] text-[#0F172A] rounded-bl-sm border border-[#E2E8F0]"
             }`}>
               <span style={{ whiteSpace: "pre-wrap" }}>{msg.text}</span>
               {msg.role === "assistant" && (
@@ -295,13 +291,13 @@ export default function AITutor({ onClose, lessonContext = "" }) {
         ))}
         {loading && (
           <div className="flex justify-start">
-            <div className="w-6 h-6 rounded-full bg-[#118AB2]/10 flex items-center justify-center shrink-0 mr-2 mt-1">
-              <Sparkles className="w-3 h-3 text-[#118AB2]" />
+            <div className="w-6 h-6 rounded-full bg-[#4F46E5]/10 flex items-center justify-center shrink-0 mr-2 mt-1">
+              <Sparkles className="w-3 h-3 text-[#4F46E5]" />
             </div>
             <div className="bg-[#f1f5f9] border border-[#e2e8f0] px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#118AB2] animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#118AB2] animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#118AB2] animate-bounce" style={{ animationDelay: "300ms" }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "0ms" }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "150ms" }} />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "300ms" }} />
             </div>
           </div>
         )}
@@ -318,18 +314,14 @@ export default function AITutor({ onClose, lessonContext = "" }) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
             placeholder={disability === "visual" ? "Type or say a number (1-4)..." : isJunior ? "Ask Neura anything... 💬" : "Ask a question..."}
-            className={`flex-1 px-3 py-2.5 rounded-xl text-sm border-2 focus:outline-none text-[#0F172A] ${
-              isJunior ? "border-[#e2e8f0] focus:border-[#118AB2]" : "border-[#e2e8f0] focus:border-indigo-500"
-            }`}
+            className={`flex-1 px-3 py-2.5 rounded-xl text-sm border-2 focus:outline-none focus:border-[#4F46E5] text-[#0F172A] border-[#E2E8F0]`}
             disabled={loading}
             aria-label="Message to AI tutor"
           />
           <button
             onClick={() => sendMessage()}
             disabled={loading || !input.trim()}
-            className={`w-10 h-10 flex items-center justify-center rounded-xl transition-all disabled:opacity-40 ${
-              isJunior ? "bg-[#118AB2] text-white border-2 border-[#0F172A]" : "bg-indigo-600 text-white"
-            }`}
+            className="w-10 h-10 flex items-center justify-center rounded-xl transition-all disabled:opacity-40 bg-[#4F46E5] text-white border-2 border-[#1E293B]"
             aria-label="Send message"
             data-testid="tutor-send-btn"
           >

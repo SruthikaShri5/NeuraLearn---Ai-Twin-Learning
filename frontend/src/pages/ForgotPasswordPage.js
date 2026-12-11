@@ -26,37 +26,37 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center p-6">
-      <div className="neura-card p-8 w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "linear-gradient(135deg, #FDFAF5 0%, #F8F9FB 55%, #CCFBF1 100%)" }}>
+      <main id="main-content" className="neura-card p-8 w-full max-w-md">
         <div className="flex items-center gap-2 mb-6">
-          <Brain className="w-8 h-8 text-[#118AB2]" />
+          <Brain className="w-8 h-8 text-[#4F46E5]" aria-hidden="true" />
           <h1 className="text-2xl font-bold text-[#0F172A]">Forgot Password</h1>
         </div>
         {sent ? (
           <div className="text-center space-y-4">
             <p className="text-[#334155]">Check your email for a reset link. It may take a few minutes.</p>
-            <Link to="/login" className="neura-btn bg-[#118AB2] text-white w-full h-12 inline-flex items-center justify-center">
+            <Link to="/login" className="neura-btn bg-[#4F46E5] text-white w-full h-12 inline-flex items-center justify-center">
               Back to Login
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <Label className="font-bold">Email</Label>
+              <Label htmlFor="forgot-email" className="font-bold text-[#0F172A]">Email</Label>
               <div className="relative mt-1">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
-                <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="pl-10 h-12" required />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" aria-hidden="true" />
+                <Input id="forgot-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="pl-10 h-12 border-2 border-[#1E293B]" required />
               </div>
             </div>
-            <button type="submit" disabled={loading} className="neura-btn bg-[#118AB2] text-white w-full h-12 disabled:opacity-50">
+            <button type="submit" disabled={loading} className="neura-btn bg-[#4F46E5] text-white w-full h-12 disabled:opacity-50">
               {loading ? "Sending..." : "Send Reset Link"}
             </button>
             <Link to="/login" className="flex items-center justify-center gap-2 text-sm text-[#64748B] hover:text-[#0F172A]">
-              <ArrowLeft className="w-4 h-4" /> Back to Login
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back to Login
             </Link>
           </form>
         )}
-      </div>
+      </main>
     </div>
   );
 }

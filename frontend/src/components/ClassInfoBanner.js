@@ -30,8 +30,8 @@ export default function ClassInfoBanner({
       <div
         className={`mb-6 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
           isJunior
-            ? "bg-[#FFD166]/10 border-[3px] border-dashed border-[#FFD166]"
-            : "bg-indigo-500/5 border border-dashed border-indigo-500/30"
+            ? "bg-[#FCD34D]/10 border-[3px] border-dashed border-[#FCD34D]"
+            : "bg-[#4F46E5]/5 border border-dashed border-[#4338CA]/30"
         }`}
         data-testid="class-info-banner-empty"
       >
@@ -39,12 +39,12 @@ export default function ClassInfoBanner({
           <div
             className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
               isJunior
-                ? "bg-[#FFD166] border-2 border-[#1A1A2E]"
-                : "bg-indigo-500/10 border border-indigo-500/30"
+                ? "bg-[#FCD34D] border-2 border-[#E2E8F0]"
+                : "bg-[#4F46E5]/10 border border-[#4338CA]/30"
             }`}
           >
             <GraduationCap
-              className={`w-5 h-5 ${isJunior ? "text-[#1A1A2E]" : "text-indigo-500"}`}
+              className={`w-5 h-5 ${isJunior ? "text-[#0F172A]" : "text-indigo-500"}`}
             />
           </div>
           <div>
@@ -65,8 +65,8 @@ export default function ClassInfoBanner({
           onClick={onJoinClick}
           className={`flex items-center gap-2 px-4 py-2 rounded-xl font-bold text-sm shrink-0 ${
             isJunior
-              ? "bg-[#FFD166] text-[#1A1A2E] border-2 border-[#1A1A2E] hover:shadow-[2px_2px_0px_#1A1A2E]"
-              : "bg-indigo-600 text-white border border-indigo-500 hover:bg-indigo-700"
+              ? "bg-[#FCD34D] text-[#0F172A] border-2 border-[#E2E8F0] hover:shadow-[2px_2px_0px_#0F172A]"
+              : "bg-[#4F46E5] text-white border border-[#4338CA] hover:bg-indigo-700"
           }`}
           data-testid="join-class-btn"
         >
@@ -82,8 +82,8 @@ export default function ClassInfoBanner({
     <div
       className={`mb-6 rounded-2xl overflow-hidden ${
         isJunior
-          ? "border-[3px] border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]"
-          : "border border-indigo-500/20"
+          ? "border-[3px] border-[#E2E8F0] shadow-[4px_4px_0px_#0F172A]"
+          : "border border-[#4338CA]/20"
       }`}
       data-testid="class-info-banner"
     >
@@ -91,8 +91,8 @@ export default function ClassInfoBanner({
       <div
         className={`px-4 py-2.5 flex items-center justify-between ${
           isJunior
-            ? "bg-[#06D6A0] border-b-2 border-[#1A1A2E]"
-            : "bg-indigo-600/10 border-b border-indigo-500/20"
+            ? "bg-[#0D9488] border-b-2 border-[#E2E8F0]"
+            : "bg-[#4F46E5]/10 border-b border-[#4338CA]/20"
         }`}
       >
         <div className="flex items-center gap-2">
@@ -108,7 +108,7 @@ export default function ClassInfoBanner({
         <button
           onClick={onLeave}
           className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg opacity-60 hover:opacity-100 transition-opacity ${
-            isJunior ? "text-[#0F172A] hover:bg-black/10" : "text-indigo-300 hover:bg-indigo-500/10"
+            isJunior ? "text-[#0F172A] hover:bg-black/10" : "text-indigo-300 hover:bg-[#4F46E5]/10"
           }`}
           title="Leave class"
           data-testid="leave-class-btn"
@@ -120,7 +120,7 @@ export default function ClassInfoBanner({
       {/* Body */}
       <div
         className={`px-4 py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 ${
-          isJunior ? "bg-white" : "bg-[#FAFAFA]"
+          isJunior ? "bg-white" : "bg-[#F8F9FB]"
         }`}
       >
         {/* Class details */}
@@ -128,8 +128,8 @@ export default function ClassInfoBanner({
           <div
             className={`w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shrink-0 ${
               isJunior
-                ? "bg-[#06D6A0]/20 border-2 border-[#06D6A0] text-[#065f46]"
-                : "bg-indigo-500/10 border border-indigo-500/30 text-indigo-600"
+                ? "bg-[#0D9488]/20 border-2 border-[#0D9488] text-[#0F766E]"
+                : "bg-[#4F46E5]/10 border border-[#4338CA]/30 text-indigo-600"
             }`}
           >
             {enrolledClass.grade || "?"}
@@ -166,8 +166,8 @@ export default function ClassInfoBanner({
               <div
                 className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
                   isJunior
-                    ? "bg-[#06D6A0] text-white"
-                    : "bg-indigo-600 text-white"
+                    ? "bg-[#0D9488] text-white"
+                    : "bg-[#4F46E5] text-white"
                 }`}
               >
                 {teacher.name?.[0]?.toUpperCase() || "T"}
@@ -184,8 +184,8 @@ export default function ClassInfoBanner({
               onClick={() => onMessageTeacher(teacher.id, teacher.name)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 isJunior
-                  ? "bg-[#118AB2]/10 text-[#118AB2] border-2 border-[#118AB2]/30 hover:bg-[#118AB2]/20"
-                  : "bg-indigo-500/10 text-indigo-600 border border-indigo-500/30 hover:bg-indigo-500/20"
+                  ? "bg-[#4F46E5]/10 text-[#4F46E5] border-2 border-[#4F46E5]/30 hover:bg-[#4F46E5]/20"
+                  : "bg-[#4F46E5]/10 text-indigo-600 border border-[#4338CA]/30 hover:bg-[#4F46E5]/20"
               }`}
               data-testid="message-teacher-btn"
             >
@@ -200,7 +200,7 @@ export default function ClassInfoBanner({
               onClick={onViewClassmates}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
                 isJunior
-                  ? "bg-[#C8B6FF]/20 text-[#5b21b6] border-2 border-[#C8B6FF]/40 hover:bg-[#C8B6FF]/30"
+                  ? "bg-[#DDD6FE]/20 text-[#7C3AED] border-2 border-[#DDD6FE]/40 hover:bg-[#DDD6FE]/30"
                   : "bg-violet-500/10 text-violet-600 border border-violet-500/30 hover:bg-violet-500/20"
               }`}
               data-testid="view-classmates-btn"

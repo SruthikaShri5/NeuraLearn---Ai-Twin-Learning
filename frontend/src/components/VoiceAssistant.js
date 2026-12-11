@@ -134,15 +134,15 @@ export default function VoiceAssistant({ onCommand }) {
             initial={{ opacity: 0, y: 10, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.95 }}
-            className="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-4 border-[#1A1A2E] shadow-[8px_8px_0px_#1A1A2E] w-64"
+            className="bg-white/95 backdrop-blur-md p-4 rounded-2xl border-4 border-[#E2E8F0] shadow-[8px_8px_0px_#0F172A] w-64"
             role="region"
             aria-label="Voice commands list"
           >
-            <p className="text-xs font-black uppercase text-[#118AB2] mb-2">Voice Commands</p>
+            <p className="text-xs font-black uppercase text-[#4F46E5] mb-2">Voice Commands</p>
             <ul className="space-y-1.5">
               {COMMANDS_LIST.map((c, i) => (
-                <li key={i} className="text-xs text-[#1A1A2E]">
-                  <span className="font-bold text-[#118AB2]">{c.say}</span>
+                <li key={i} className="text-xs text-[#0F172A]">
+                  <span className="font-bold text-[#4F46E5]">{c.say}</span>
                   <span className="text-[#64748B]"> — {c.does}</span>
                 </li>
               ))}
@@ -158,16 +158,16 @@ export default function VoiceAssistant({ onCommand }) {
             initial={{ opacity: 0, y: 10, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, scale: 0.9 }}
-            className="bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl border-4 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] max-w-[200px]"
+            className="bg-white/95 backdrop-blur-md px-4 py-3 rounded-2xl border-4 border-[#E2E8F0] shadow-[6px_6px_0px_#0F172A] max-w-[200px]"
             aria-live="polite"
           >
             <div className="flex items-center gap-2 mb-1">
-              <MessageSquare className="w-3 h-3 text-[#118AB2]" />
-              <span className="text-xs font-black uppercase text-[#118AB2]">
+              <MessageSquare className="w-3 h-3 text-[#4F46E5]" />
+              <span className="text-xs font-black uppercase text-[#4F46E5]">
                 {feedback ? "Command" : "Heard"}
               </span>
             </div>
-            <p className="text-[#1A1A2E] font-bold text-sm">{feedback || transcript}</p>
+            <p className="text-[#0F172A] font-bold text-sm">{feedback || transcript}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -180,7 +180,7 @@ export default function VoiceAssistant({ onCommand }) {
             setShowCommands(v => !v);
             speak(showCommands ? "Commands panel closed" : "Voice commands panel opened");
           }}
-          className="w-10 h-10 rounded-full flex items-center justify-center border-3 border-[#1A1A2E] bg-white text-[#118AB2] shadow-[3px_3px_0px_#1A1A2E] hover:bg-[#f0f9ff]"
+          className="w-10 h-10 rounded-full flex items-center justify-center border-3 border-[#E2E8F0] bg-white text-[#4F46E5] shadow-[3px_3px_0px_#0F172A] hover:bg-[#f0f9ff]"
           aria-label={showCommands ? "Hide voice commands" : "Show voice commands"}
           title={showCommands ? "Hide commands" : "Show commands"}
         >
@@ -192,8 +192,8 @@ export default function VoiceAssistant({ onCommand }) {
           whileHover={{ scale: 1.1 }}
           whileTap={{ scale: 0.9 }}
           onClick={isListening ? stopListening : startListening}
-          className={`w-16 h-16 rounded-full flex items-center justify-center border-4 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] transition-all ${
-            isListening ? 'bg-[#EF476F] text-white animate-pulse' : 'bg-[#FFD166] text-[#1A1A2E]'
+          className={`w-16 h-16 rounded-full flex items-center justify-center border-4 border-[#E2E8F0] shadow-[6px_6px_0px_#0F172A] transition-all ${
+            isListening ? 'bg-[#E11D48] text-white animate-pulse' : 'bg-[#FCD34D] text-[#0F172A]'
           }`}
           aria-label={isListening ? "Stop voice assistant" : "Start voice assistant"}
           aria-pressed={isListening}

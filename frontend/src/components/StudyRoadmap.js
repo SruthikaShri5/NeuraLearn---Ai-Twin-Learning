@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import * as d3 from "d3";
 import { useAuth } from "@/lib/auth-context";
 import { useGradeTheme } from "@/lib/useGradeTheme";
@@ -61,9 +62,9 @@ function buildRoadmapFromLessons(lessons, masteryMap) {
 }
 
 const SUBJECT_COLORS = {
-  mathematics:      "#F59E0B",
+  mathematics:      "#D97706",
   science:          "#10B981",
-  evs:              "#06D6A0",
+  evs:              "#0D9488",
   english:          "#8B5CF6",
   social_studies:   "#F97316",
   physics:          "#3B82F6",
@@ -122,7 +123,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
       setSubjects(subjList);
       setActiveSubject((prev) => (prev && data[prev] ? prev : subjList[0] || null));
     } catch (e) {
-      console.error("StudyRoadmap fetch error:", e);
+      // silently fail — roadmap shows empty state
     } finally {
       setLoading(false);
     }
@@ -173,7 +174,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
 
     const wrapper = svg.append("g").attr("class", "zoom-root");
 
-    wrapper.append("rect").attr("width", W).attr("height", H).attr("fill", "#FAFAFA");
+    wrapper.append("rect").attr("width", W).attr("height", H).attr("fill", "#F8F9FB");
 
     // Grade labels on left edge
     const gradesSeen = new Set();
@@ -220,7 +221,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
       .attr("fill", (d) => {
         if (d.score === undefined) return "#E5E7EB";
         if (d.score >= 70) return "#10B981";
-        if (d.score >= 40) return "#F59E0B";
+        if (d.score >= 40) return "#D97706";
         return "#EF4444";
       })
       .attr("stroke", subjectColor)
@@ -246,7 +247,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
       g.append("text")
         .attr("text-anchor", "middle").attr("y", NODE_R + 14)
         .attr("font-size", "9px").attr("font-weight", "700")
-        .attr("fill", "#1A1A2E").attr("font-family", "Inter, Nunito, sans-serif")
+        .attr("fill", "#0F172A").attr("font-family", "Inter, Nunito, sans-serif")
         .text(labelText);
     });
 
@@ -277,11 +278,11 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
             style={{ background: subjectColor + "20", border: `1.5px solid ${subjectColor}50` }}>
             <div className="w-3 h-3 rounded-full" style={{ background: subjectColor }} />
           </div>
-          <h2 id="roadmap-title" className="font-bold text-sm text-[#1A1A2E]"
+          <h2 id="roadmap-title" className="font-bold text-sm text-[#0F172A]"
             style={{ fontFamily: isJunior ? "Fredoka, sans-serif" : "Space Grotesk, sans-serif" }}>
             {isJunior ? "🗺️ Your Learning Path" : "Study Roadmap"}
             {userGrade && (
-              <span className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#118AB2]/10 text-[#118AB2] border border-[#118AB2]/30">
+              <span className="ml-2 text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#4F46E5]/10 text-[#4F46E5] border border-[#4F46E5]/30">
                 {userGrade.replace("class_", "Class ")}
               </span>
             )}
@@ -307,8 +308,8 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
             <button key={s} onClick={() => { setActiveSubject(s); setSelectedNode(null); }}
               className={`shrink-0 text-[10px] font-bold px-2.5 py-1 rounded-full border-2 transition-all ${
                 activeSubject === s
-                  ? "text-white border-[#1A1A2E]"
-                  : "bg-white text-[#374151] border-[#e5e7eb] hover:border-[#1A1A2E]"
+                  ? "text-white border-[#E2E8F0]"
+                  : "bg-white text-[#374151] border-[#e5e7eb] hover:border-[#E2E8F0]"
               }`}
               style={activeSubject === s ? { backgroundColor: SUBJECT_COLORS[s] || "#6366F1", borderColor: SUBJECT_COLORS[s] || "#6366F1" } : {}}
             >
@@ -322,7 +323,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
       <div className="flex items-center gap-3 px-3 py-1.5 border-b border-[#E5E7EB] shrink-0">
         {[
           { color: "#10B981", label: "Mastered" },
-          { color: "#F59E0B", label: "Partial" },
+          { color: "#D97706", label: "Partial" },
           { color: "#EF4444", label: "Gap" },
           { color: "#F3F4F6", label: "Not started", border: "#D1D5DB" },
         ].map((l) => (
@@ -337,14 +338,14 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
       <div ref={containerRef} className="flex-1 overflow-auto min-h-0">
         {loading ? (
           <div className="flex items-center justify-center h-full py-16">
-            <div className="w-8 h-8 border-4 border-[#118AB2] border-t-transparent rounded-full animate-spin" />
+            <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin" />
           </div>
         ) : !activeSubject || !path?.nodes?.length ? (
           <div className="flex items-center justify-center h-full py-16 text-center px-6">
             <div>
               <p className="text-2xl mb-2">📚</p>
               <p className="text-sm text-[#64748B] font-semibold">No lessons found for {userGrade?.replace("class_", "Class ")}.</p>
-              <p className="text-xs text-[#94a3b8] mt-1">Complete some lessons to see your roadmap.</p>
+              <p className="text-xs text-[#94A3B8] mt-1">Complete some lessons to see your roadmap.</p>
             </div>
           </div>
         ) : (
@@ -374,7 +375,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
       {selectedNode && (
         <div className="p-3 border-t border-[#e5e7eb] bg-[#f8fafc] flex items-center justify-between gap-3 shrink-0">
           <div className="min-w-0">
-            <p className="font-bold text-sm text-[#1A1A2E] truncate">{selectedNode.label}</p>
+            <p className="font-bold text-sm text-[#0F172A] truncate">{selectedNode.label}</p>
             <p className="text-xs text-[#6B7280]">
               {selectedNode.gradeLabel?.replace("class_", "Class ")} ·{" "}
               {selectedNode.score !== undefined ? `${selectedNode.score}% mastery` : "Not attempted"}
@@ -386,9 +387,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
               Close
             </button>
             <a href={`/lesson/${selectedNode.lessonId}`}
-              className={`text-xs font-bold px-3 py-1.5 rounded-lg text-white border-2 border-[#0F172A] ${
-                isJunior ? "bg-[#118AB2]" : "bg-indigo-600"
-              }`}>
+              className={`text-xs font-bold px-3 py-1.5 rounded-lg text-white border-2 border-[#1E293B] bg-[#4F46E5]`}>
               {isJunior ? "Go! 🚀" : "Start Lesson"}
             </a>
           </div>

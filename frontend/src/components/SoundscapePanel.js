@@ -39,11 +39,11 @@ export default function SoundscapePanel({ onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Music className="w-4 h-4 text-[#FFD166]" />
+          <Music className="w-4 h-4 text-[#FCD34D]" />
           <span className="text-sm font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>Soundscape</span>
-          {playing && <div className="w-2 h-2 rounded-full bg-[#06D6A0] animate-pulse" />}
+          {playing && <div className="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse" />}
         </div>
-        <button onClick={onClose} className="p-1 rounded hover:bg-[#EF476F]/10 text-[#64748B] hover:text-[#EF476F]" aria-label="Close soundscape panel" data-testid="soundscape-close-btn">
+        <button onClick={onClose} className="p-1 rounded hover:bg-[#E11D48]/10 text-[#64748B] hover:text-[#E11D48]" aria-label="Close soundscape panel" data-testid="soundscape-close-btn">
           <X className="w-4 h-4" />
         </button>
       </div>
@@ -56,8 +56,8 @@ export default function SoundscapePanel({ onClose }) {
             onClick={() => handlePlay(preset.id)}
             className={`w-full p-3 rounded-xl border-2 text-left transition-all ${
               activePreset === preset.id && playing
-                ? 'border-[#118AB2] bg-[#118AB2]/10'
-                : 'border-[#e2e8f0] hover:border-[#0F172A]'
+                ? 'border-[#4F46E5] bg-[#4F46E5]/10'
+                : 'border-[#e2e8f0] hover:border-[#E2E8F0]'
             }`}
             data-testid={`soundscape-preset-${preset.id}`}
             aria-pressed={activePreset === preset.id && playing}
@@ -72,10 +72,10 @@ export default function SoundscapePanel({ onClose }) {
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
-            {volume === 0 ? <VolumeX className="w-4 h-4 text-[#64748B]" /> : <Volume2 className="w-4 h-4 text-[#118AB2]" />}
+            {volume === 0 ? <VolumeX className="w-4 h-4 text-[#64748B]" /> : <Volume2 className="w-4 h-4 text-[#4F46E5]" />}
             <span className="text-sm font-bold text-[#0F172A]">Volume</span>
           </div>
-          <span className="text-sm font-bold text-[#118AB2]">{volume}%</span>
+          <span className="text-sm font-bold text-[#4F46E5]">{volume}%</span>
         </div>
         <Slider
           value={[volume]}
@@ -92,7 +92,7 @@ export default function SoundscapePanel({ onClose }) {
       {playing && (
         <button
           onClick={handleStop}
-          className="neura-btn bg-[#EF476F] text-white w-full h-10 text-sm"
+          className="neura-btn bg-[#E11D48] text-white w-full h-10 text-sm"
           data-testid="soundscape-stop-btn"
         >
           <VolumeX className="w-4 h-4" /> Stop Soundscape

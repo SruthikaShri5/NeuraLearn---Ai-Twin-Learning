@@ -8,13 +8,13 @@ import { speak } from "@/lib/tts";
 const MASCOT_URL = "/mascot.svg";
 
 const EMOTION_CONFIG = {
-  neutral:   { color: "#118AB2", glow: "rgba(17,138,178,0.4)",  label: "Calm",      msg: "I'm here with you! 😊" },
-  happy:     { color: "#06D6A0", glow: "rgba(6,214,160,0.5)",   label: "Happy",     msg: "You're doing amazing! 🌟" },
-  focused:   { color: "#C8B6FF", glow: "rgba(200,182,255,0.5)", label: "Focused",   msg: "Deep focus mode! 🎯" },
-  tired:     { color: "#FFD166", glow: "rgba(255,209,102,0.4)", label: "Tired",     msg: "Take a breath, you've got this 💛" },
-  confused:  { color: "#EF476F", glow: "rgba(239,71,111,0.4)",  label: "Confused",  msg: "Let's slow down and try again 🤔" },
+  neutral:   { color: "#4F46E5", glow: "rgba(17,138,178,0.4)",  label: "Calm",      msg: "I'm here with you! 😊" },
+  happy:     { color: "#0D9488", glow: "rgba(6,214,160,0.5)",   label: "Happy",     msg: "You're doing amazing! 🌟" },
+  focused:   { color: "#DDD6FE", glow: "rgba(200,182,255,0.5)", label: "Focused",   msg: "Deep focus mode! 🎯" },
+  tired:     { color: "#FCD34D", glow: "rgba(255,209,102,0.4)", label: "Tired",     msg: "Take a breath, you've got this 💛" },
+  confused:  { color: "#E11D48", glow: "rgba(239,71,111,0.4)",  label: "Confused",  msg: "Let's slow down and try again 🤔" },
   excited:   { color: "#FF6B35", glow: "rgba(255,107,53,0.5)",  label: "Excited",   msg: "Love the energy! Keep going 🚀" },
-  frustrated:{ color: "#EF476F", glow: "rgba(239,71,111,0.4)",  label: "Frustrated",msg: "It's okay — every mistake is learning 💪" },
+  frustrated:{ color: "#E11D48", glow: "rgba(239,71,111,0.4)",  label: "Frustrated",msg: "It's okay — every mistake is learning 💪" },
   bored:     { color: "#94a3b8", glow: "rgba(148,163,184,0.3)", label: "Bored",     msg: "Let's try something different! ✨" },
 };
 
@@ -143,7 +143,7 @@ export default function AICompanion({ onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="w-4 h-4 text-[#118AB2]" />
+          <Sparkles className="w-4 h-4 text-[#4F46E5]" />
           <span className="text-sm font-bold text-[#0F172A]" style={{ fontFamily: "Fredoka, sans-serif" }}>
             Neura
           </span>
@@ -156,7 +156,7 @@ export default function AICompanion({ onClose }) {
         </div>
         <button
           onClick={onClose}
-          className="p-1 rounded hover:bg-[#EF476F]/10 text-[#64748B] hover:text-[#EF476F]"
+          className="p-1 rounded hover:bg-[#E11D48]/10 text-[#64748B] hover:text-[#E11D48]"
           aria-label="Close companion"
           data-testid="companion-close-btn"
         >
@@ -199,15 +199,15 @@ export default function AICompanion({ onClose }) {
 
       {/* Cognitive metrics */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="p-2 rounded-lg bg-[#118AB2]/10 text-center">
+        <div className="p-2 rounded-lg bg-[#4F46E5]/10 text-center">
           <p className="text-xs font-bold text-[#64748B]">Cog. Load</p>
-          <p className="text-lg font-bold text-[#118AB2]" style={{ fontFamily: "Fredoka, sans-serif" }}>
+          <p className="text-lg font-bold text-[#4F46E5]" style={{ fontFamily: "Fredoka, sans-serif" }}>
             {cognitiveLoad}%
           </p>
         </div>
-        <div className="p-2 rounded-lg bg-[#06D6A0]/10 text-center">
+        <div className="p-2 rounded-lg bg-[#0D9488]/10 text-center">
           <p className="text-xs font-bold text-[#64748B]">Attention</p>
-          <p className="text-lg font-bold text-[#06D6A0]" style={{ fontFamily: "Fredoka, sans-serif" }}>
+          <p className="text-lg font-bold text-[#0D9488]" style={{ fontFamily: "Fredoka, sans-serif" }}>
             {attentionScore}%
           </p>
         </div>

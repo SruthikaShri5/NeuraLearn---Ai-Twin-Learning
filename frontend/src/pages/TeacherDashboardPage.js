@@ -51,7 +51,7 @@ function GradeSubmissionModal({ submission, onClose, onGraded }) {
         <div className="mb-3">
           <label className="text-sm font-bold text-[#0F172A] block mb-1">Score (0–100)</label>
           <input type="number" min={0} max={100} value={score} onChange={e => setScore(e.target.value)}
-            className="w-full h-11 px-4 border-2 border-[#0F172A] rounded-xl text-lg font-bold text-center"
+            className="w-full h-11 px-4 border-2 border-[#E2E8F0] rounded-xl text-lg font-bold text-center"
             placeholder="85" />
         </div>
         <div className="mb-4">
@@ -62,7 +62,7 @@ function GradeSubmissionModal({ submission, onClose, onGraded }) {
         </div>
         <div className="flex gap-3">
           <button onClick={onClose} className="neura-btn bg-white text-[#0F172A] flex-1 h-11">Cancel</button>
-          <button onClick={handleGrade} disabled={saving || !score} className="neura-btn bg-[#06D6A0] text-[#0F172A] flex-1 h-11 disabled:opacity-50">
+          <button onClick={handleGrade} disabled={saving || !score} className="neura-btn bg-[#0D9488] text-[#0F172A] flex-1 h-11 disabled:opacity-50">
             {saving ? "Saving..." : <><CheckCircle className="w-4 h-4" /> Save Grade</>}
           </button>
         </div>
@@ -107,13 +107,13 @@ function AssignmentsTabContent({ classId, onNew }) {
     } catch {} finally { setLoadingSubmissions(false); }
   };
 
-  if (loading) return <div className="neura-card p-8 text-center"><div className="w-8 h-8 border-4 border-[#06D6A0] border-t-transparent rounded-full animate-spin mx-auto" /></div>;
+  if (loading) return <div className="neura-card p-8 text-center"><div className="w-8 h-8 border-4 border-[#0D9488] border-t-transparent rounded-full animate-spin mx-auto" /></div>;
 
   if (assignments.length === 0) return (
     <div className="neura-card p-12 text-center">
-      <FileText className="w-12 h-12 text-[#94a3b8] mx-auto mb-4" />
+      <FileText className="w-12 h-12 text-[#94A3B8] mx-auto mb-4" />
       <p className="text-[#64748B] font-semibold">No assignments yet.</p>
-      <button onClick={onNew} className="neura-btn bg-[#EF476F] text-white h-10 px-4 mt-4"><Plus className="w-4 h-4" /> Create First Assignment</button>
+      <button onClick={onNew} className="neura-btn bg-[#E11D48] text-white h-10 px-4 mt-4"><Plus className="w-4 h-4" /> Create First Assignment</button>
     </div>
   );
 
@@ -123,16 +123,16 @@ function AssignmentsTabContent({ classId, onNew }) {
         <div key={a.id} className="neura-card overflow-hidden">
           <button className="w-full p-4 flex items-center gap-4 hover:bg-[#f8fafc] transition-colors text-left"
             onClick={() => toggleExpand(a.id)}>
-            <div className="w-10 h-10 rounded-xl bg-[#EF476F]/10 border-2 border-[#EF476F] flex items-center justify-center shrink-0">
-              <FileText className="w-5 h-5 text-[#EF476F]" />
+            <div className="w-10 h-10 rounded-xl bg-[#E11D48]/10 border-2 border-[#E11D48] flex items-center justify-center shrink-0">
+              <FileText className="w-5 h-5 text-[#E11D48]" />
             </div>
             <div className="flex-1 min-w-0">
               <p className="font-bold text-[#0F172A] truncate">{a.title}</p>
               <p className="text-xs text-[#64748B]">{a.description}</p>
-              <p className="text-xs text-[#94a3b8] mt-0.5">Due: {a.dueDate ? new Date(a.dueDate).toLocaleDateString() : 'No due date'}</p>
+              <p className="text-xs text-[#94A3B8] mt-0.5">Due: {a.dueDate ? new Date(a.dueDate).toLocaleDateString() : 'No due date'}</p>
             </div>
             <div className="text-center shrink-0 mr-2">
-              <p className="font-bold text-[#118AB2]">{a.submissionCount || 0}</p>
+              <p className="font-bold text-[#4F46E5]">{a.submissionCount || 0}</p>
               <p className="text-xs text-[#64748B]">submissions</p>
             </div>
             <ChevronDown className={`w-4 h-4 text-[#9CA3AF] transition-transform ${expandedId === a.id ? 'rotate-180' : ''}`} />
@@ -142,9 +142,9 @@ function AssignmentsTabContent({ classId, onNew }) {
             <div className="border-t border-[#e2e8f0] px-4 pb-4 pt-3">
               <p className="text-xs font-bold text-[#64748B] mb-3 uppercase tracking-wider">Submissions</p>
               {loadingSubmissions && !submissions[a.id] ? (
-                <div className="flex justify-center py-4"><div className="w-6 h-6 border-2 border-[#06D6A0] border-t-transparent rounded-full animate-spin" /></div>
+                <div className="flex justify-center py-4"><div className="w-6 h-6 border-2 border-[#0D9488] border-t-transparent rounded-full animate-spin" /></div>
               ) : (submissions[a.id] || []).length === 0 ? (
-                <p className="text-sm text-[#94a3b8] text-center py-3">No submissions yet.</p>
+                <p className="text-sm text-[#94A3B8] text-center py-3">No submissions yet.</p>
               ) : (
                 <div className="space-y-2">
                   {(submissions[a.id] || []).map(sub => (
@@ -155,13 +155,13 @@ function AssignmentsTabContent({ classId, onNew }) {
                       </div>
                       {sub.score !== null && sub.score !== undefined ? (
                         <div className="text-center shrink-0">
-                          <p className={`font-bold text-sm ${ sub.score >= 70 ? 'text-[#06D6A0]' : sub.score >= 50 ? 'text-[#b8860b]' : 'text-[#EF476F]'}`}>
+                          <p className={`font-bold text-sm ${ sub.score >= 70 ? 'text-[#0D9488]' : sub.score >= 50 ? 'text-[#b8860b]' : 'text-[#E11D48]'}`}>
                             {sub.score}/100
                           </p>
                           <div className="w-16 h-1.5 rounded-full bg-[#e2e8f0] mt-1 overflow-hidden">
                             <div className="h-full rounded-full transition-all" style={{
                               width: `${sub.score}%`,
-                              background: sub.score >= 70 ? '#06D6A0' : sub.score >= 50 ? '#FFD166' : '#EF476F'
+                              background: sub.score >= 70 ? '#0D9488' : sub.score >= 50 ? '#FCD34D' : '#E11D48'
                             }} />
                           </div>
                           {sub.feedback && (
@@ -173,7 +173,7 @@ function AssignmentsTabContent({ classId, onNew }) {
                       ) : (
                         <button
                           onClick={() => setGradingSubmission(normalizeSubmission(sub))}
-                          className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#06D6A0] text-[#0F172A] border border-[#059669] hover:bg-[#059669] hover:text-white transition-colors">
+                          className="text-xs font-bold px-3 py-1.5 rounded-lg bg-[#0D9488] text-[#0F172A] border border-[#059669] hover:bg-[#059669] hover:text-white transition-colors">
                           Grade
                         </button>
                       )}
@@ -211,9 +211,9 @@ const AVATARS = {
 };
 
 const GRADE_COLORS = {
-  class_1: "#FFD166", class_2: "#FFD6BA", class_3: "#06D6A0", class_4: "#C8B6FF",
-  class_5: "#118AB2", class_6: "#EF476F", class_7: "#FFD166", class_8: "#06D6A0",
-  class_9: "#C8B6FF", class_10: "#118AB2", class_11: "#EF476F", class_12: "#FFD6BA",
+  class_1: "#FCD34D", class_2: "#FFD6BA", class_3: "#0D9488", class_4: "#DDD6FE",
+  class_5: "#4F46E5", class_6: "#E11D48", class_7: "#FCD34D", class_8: "#0D9488",
+  class_9: "#DDD6FE", class_10: "#4F46E5", class_11: "#E11D48", class_12: "#FFD6BA",
 };
 
 export default function TeacherDashboardPage() {
@@ -293,33 +293,33 @@ export default function TeacherDashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#06D6A0] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F8F9FB] flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-[#0D9488] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]" data-testid="teacher-dashboard">
+    <div className="min-h-screen bg-[#F8F9FB]" data-testid="teacher-dashboard">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]">
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#06D6A0] flex items-center justify-center border-2 border-[#0F172A]">
+            <div className="w-10 h-10 rounded-xl bg-[#0D9488] flex items-center justify-center border-2 border-[#E2E8F0]">
               <GraduationCap className="w-5 h-5 text-white" />
             </div>
             <div>
               <span className="text-lg font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>NeuraLearn</span>
-              <span className="ml-2 text-xs font-bold text-[#06D6A0] bg-[#06D6A0]/10 px-2 py-0.5 rounded-full border border-[#06D6A0]">Teacher</span>
+              <span className="ml-2 text-xs font-bold text-[#0D9488] bg-[#0D9488]/10 px-2 py-0.5 rounded-full border border-[#0D9488]">Teacher</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border-2 border-[#0F172A] bg-white">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border-2 border-[#E2E8F0] bg-white">
               <span className="text-lg">{AVATARS[user?.avatar] || "🦉"}</span>
               <span className="font-bold text-sm text-[#0F172A]">{user?.name?.split(" ")[0]}</span>
             </div>
             <NotificationsDropdown />
-            <button onClick={handleLogout} className="p-2 rounded-xl hover:bg-[#EF476F]/10 text-[#64748B] hover:text-[#EF476F]" aria-label="Logout">
+            <button onClick={handleLogout} className="p-2 rounded-xl hover:bg-[#E11D48]/10 text-[#64748B] hover:text-[#E11D48]" aria-label="Logout">
               <LogOut className="w-5 h-5" />
             </button>
           </div>
@@ -328,7 +328,7 @@ export default function TeacherDashboardPage() {
 
       <main id="main-content" className="max-w-7xl mx-auto px-6 py-8">
         {/* Welcome */}
-        <div className="neura-card p-6 mb-8 bg-gradient-to-r from-[#06D6A0]/10 to-[#118AB2]/5">
+        <div className="neura-card p-6 mb-8 bg-gradient-to-r from-[#0D9488]/10 to-[#4F46E5]/5">
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
               <h1 className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
@@ -341,14 +341,14 @@ export default function TeacherDashboardPage() {
             </div>
             <div className="flex gap-2 flex-wrap">
               {assignedClasses.slice(0, 4).map((cls) => (
-                <span key={cls} className="px-3 py-1 rounded-full text-xs font-bold border-2 border-[#0F172A]"
+                <span key={cls} className="px-3 py-1 rounded-full text-xs font-bold border-2 border-[#E2E8F0]"
                   style={{ backgroundColor: GRADE_COLORS[cls] || '#e2e8f0' }}>
                   {cls.replace("_", " ")}
                 </span>
               ))}
               <button
                 onClick={() => setShowCreateModal(true)}
-                className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border-2 border-[#06D6A0] bg-[#06D6A0]/10 text-[#065f46] hover:bg-[#06D6A0]/20 transition-colors"
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border-2 border-[#0D9488] bg-[#0D9488]/10 text-[#0F766E] hover:bg-[#0D9488]/20 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" /> Create Class
               </button>
@@ -359,10 +359,10 @@ export default function TeacherDashboardPage() {
         {/* Summary Stats */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {[
-            { icon: Users, label: "Total Students", value: totalStudents, color: "bg-[#118AB2]/10", iconColor: "text-[#118AB2]" },
-            { icon: TrendingUp, label: "Avg Score", value: `${avgScore}%`, color: "bg-[#06D6A0]/10", iconColor: "text-[#06D6A0]" },
-            { icon: Award, label: "Active Learners", value: activeStudents, color: "bg-[#FFD166]/10", iconColor: "text-[#b8860b]" },
-            { icon: BookOpen, label: "Lessons Available", value: lessons.length, color: "bg-[#C8B6FF]/10", iconColor: "text-[#7c3aed]" },
+            { icon: Users, label: "Total Students", value: totalStudents, color: "bg-[#4F46E5]/10", iconColor: "text-[#4F46E5]" },
+            { icon: TrendingUp, label: "Avg Score", value: `${avgScore}%`, color: "bg-[#0D9488]/10", iconColor: "text-[#0D9488]" },
+            { icon: Award, label: "Active Learners", value: activeStudents, color: "bg-[#FCD34D]/10", iconColor: "text-[#b8860b]" },
+            { icon: BookOpen, label: "Lessons Available", value: lessons.length, color: "bg-[#DDD6FE]/10", iconColor: "text-[#7c3aed]" },
           ].map((stat) => (
             <div key={stat.label} className={`neura-card p-5 ${stat.color}`}>
               <stat.icon className={`w-6 h-6 ${stat.iconColor} mb-2`} />
@@ -385,7 +385,7 @@ export default function TeacherDashboardPage() {
             <button key={tab.id} onClick={() => setActiveTab(tab.id)}
               className={`flex items-center gap-2 px-4 py-3 font-bold text-sm border-b-2 transition-all -mb-0.5 whitespace-nowrap ${
                 activeTab === tab.id
-                  ? 'border-[#06D6A0] text-[#06D6A0]'
+                  ? 'border-[#0D9488] text-[#0D9488]'
                   : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
               }`}
               data-testid={`teacher-tab-${tab.id}`}>
@@ -403,9 +403,9 @@ export default function TeacherDashboardPage() {
                 <h2 className="font-bold text-[#0F172A] mb-4" style={{ fontFamily: 'Fredoka, sans-serif' }}>My Classes</h2>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {myClasses.map((cls) => (
-                    <div key={cls.id} className="rounded-xl border-2 border-[#0F172A] p-4 bg-[#f8fafc]">
+                    <div key={cls.id} className="rounded-xl border-2 border-[#E2E8F0] p-4 bg-[#f8fafc]">
                       <div className="flex items-center gap-2 mb-2">
-                        <div className="w-8 h-8 rounded-lg border-2 border-[#0F172A] flex items-center justify-center font-bold text-sm"
+                        <div className="w-8 h-8 rounded-lg border-2 border-[#E2E8F0] flex items-center justify-center font-bold text-sm"
                           style={{ backgroundColor: GRADE_COLORS[`class_${cls.grade}`] || '#e2e8f0' }}>
                           {cls.grade || "?"}
                         </div>
@@ -413,16 +413,16 @@ export default function TeacherDashboardPage() {
                       </div>
                       <p className="text-xs text-[#64748B] mb-3">{cls.studentCount || 0} students enrolled</p>
                       {cls.classCode ? (
-                        <div className="flex items-center gap-2 p-2 rounded-lg bg-[#06D6A0]/10 border border-[#06D6A0]">
-                          <span className="text-xs font-semibold text-[#065f46]">Join Code:</span>
-                          <span className="font-black text-[#065f46] tracking-widest text-sm flex-1">{cls.classCode}</span>
+                        <div className="flex items-center gap-2 p-2 rounded-lg bg-[#0D9488]/10 border border-[#0D9488]">
+                          <span className="text-xs font-semibold text-[#0F766E]">Join Code:</span>
+                          <span className="font-black text-[#0F766E] tracking-widest text-sm flex-1">{cls.classCode}</span>
                           <button
                             onClick={() => { navigator.clipboard.writeText(cls.classCode); toast.success("Join code copied!"); }}
-                            className="text-xs font-bold px-2 py-1 rounded bg-[#06D6A0] text-white hover:bg-[#059669] transition-colors shrink-0"
+                            className="text-xs font-bold px-2 py-1 rounded bg-[#0D9488] text-white hover:bg-[#059669] transition-colors shrink-0"
                           >Copy</button>
                         </div>
                       ) : (
-                        <p className="text-xs text-[#94a3b8] italic">No code available — try regenerating</p>
+                        <p className="text-xs text-[#94A3B8] italic">No code available — try regenerating</p>
                       )}
                     </div>
                   ))}
@@ -444,7 +444,7 @@ export default function TeacherDashboardPage() {
                       formatter={(val, name) => [val, name === 'student_count' ? 'Students' : name === 'avg_xp' ? 'Avg XP' : 'Avg Streak']} />
                     <Bar dataKey="student_count" name="Students" radius={[8, 8, 0, 0]}>
                       {classStats.map((entry, i) => (
-                        <Cell key={i} fill={GRADE_COLORS[entry.grade] || '#118AB2'} stroke="#0F172A" strokeWidth={2} />
+                        <Cell key={i} fill={GRADE_COLORS[entry.grade] || '#4F46E5'} stroke="#0F172A" strokeWidth={2} />
                       ))}
                     </Bar>
                   </BarChart>
@@ -452,9 +452,9 @@ export default function TeacherDashboardPage() {
               </div>
             ) : (
               <div className="neura-card p-12 text-center">
-                <Users className="w-12 h-12 text-[#94a3b8] mx-auto mb-4" />
+                <Users className="w-12 h-12 text-[#94A3B8] mx-auto mb-4" />
                 <p className="text-[#64748B] font-semibold">No students enrolled in your classes yet.</p>
-                <p className="text-sm text-[#94a3b8] mt-1">Students will appear here once they sign up with matching class levels.</p>
+                <p className="text-sm text-[#94A3B8] mt-1">Students will appear here once they sign up with matching class levels.</p>
               </div>
             )}
 
@@ -464,7 +464,7 @@ export default function TeacherDashboardPage() {
                 {classStats.map((cls) => (
                   <div key={cls.grade} className="neura-card p-5">
                     <div className="flex items-center gap-3 mb-3">
-                      <div className="w-10 h-10 rounded-xl border-2 border-[#0F172A] flex items-center justify-center font-bold text-sm"
+                      <div className="w-10 h-10 rounded-xl border-2 border-[#E2E8F0] flex items-center justify-center font-bold text-sm"
                         style={{ backgroundColor: GRADE_COLORS[cls.grade] || '#e2e8f0' }}>
                         {cls.grade.replace("class_", "")}
                       </div>
@@ -475,11 +475,11 @@ export default function TeacherDashboardPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-2 text-center">
                       <div className="bg-[#f8fafc] rounded-lg p-2">
-                        <p className="text-lg font-bold text-[#118AB2]">{cls.avg_xp || 0}</p>
+                        <p className="text-lg font-bold text-[#4F46E5]">{cls.avg_xp || 0}</p>
                         <p className="text-xs text-[#64748B]">Avg XP</p>
                       </div>
                       <div className="bg-[#f8fafc] rounded-lg p-2">
-                        <p className="text-lg font-bold text-[#EF476F]">{cls.avg_streak || 0}</p>
+                        <p className="text-lg font-bold text-[#E11D48]">{cls.avg_streak || 0}</p>
                         <p className="text-xs text-[#64748B]">Avg Streak</p>
                       </div>
                     </div>
@@ -512,7 +512,7 @@ export default function TeacherDashboardPage() {
           <div className="space-y-4">
             <div className="flex flex-col sm:flex-row gap-3 mb-2">
               <select value={filterGrade} onChange={(e) => setFilterGrade(e.target.value)}
-                className="h-11 px-4 border-2 border-[#0F172A] rounded-xl font-semibold text-sm bg-white">
+                className="h-11 px-4 border-2 border-[#E2E8F0] rounded-xl font-semibold text-sm bg-white">
                 <option value="all">All Classes</option>
                 {assignedClasses.map((c) => (
                   <option key={c} value={c}>{c.replace("_", " ").replace(/\b\w/g, (ch) => ch.toUpperCase())}</option>
@@ -546,14 +546,14 @@ export default function TeacherDashboardPage() {
               </h3>
               <button
                 onClick={() => setShowCreateAssignment(true)}
-                className="neura-btn bg-[#EF476F] text-white h-10 px-4"
+                className="neura-btn bg-[#E11D48] text-white h-10 px-4"
                 data-testid="create-assignment-btn"
               >
                 <Plus className="w-4 h-4" /> Create Assignment
               </button>
               <button
                 onClick={() => setShowCreateLesson(true)}
-                className="neura-btn bg-[#118AB2] text-white h-10 px-4"
+                className="neura-btn bg-[#4F46E5] text-white h-10 px-4"
                 data-testid="create-lesson-btn"
               >
                 <Plus className="w-4 h-4" /> Create Lesson
@@ -562,14 +562,14 @@ export default function TeacherDashboardPage() {
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {lessons.length === 0 ? (
                 <div className="col-span-3 neura-card p-12 text-center">
-                  <BookOpen className="w-12 h-12 text-[#94a3b8] mx-auto mb-4" />
+                  <BookOpen className="w-12 h-12 text-[#94A3B8] mx-auto mb-4" />
                   <p className="text-[#64748B] font-semibold">No lessons for your assigned classes yet.</p>
                 </div>
               ) : lessons.map((lesson) => (
               <div key={lesson.id} className="neura-card p-5">
                 <div className="flex items-start justify-between mb-3">
-                  <Badge className={`border-2 border-[#0F172A] text-xs ${
-                    lesson.subject === 'mathematics' ? 'bg-[#FFD166] text-[#0F172A]' : 'bg-[#06D6A0]/30 text-[#0F172A]'
+                  <Badge className={`border-2 border-[#E2E8F0] text-xs ${
+                    lesson.subject === 'mathematics' ? 'bg-[#FCD34D] text-[#0F172A]' : 'bg-[#0D9488]/30 text-[#0F172A]'
                   }`}>
                     {lesson.subject === 'mathematics' ? 'Math' : 'Science'}
                   </Badge>
@@ -580,7 +580,7 @@ export default function TeacherDashboardPage() {
                 <div className="mt-3 flex items-center gap-2 text-xs text-[#64748B]">
                   <Clock className="w-3 h-3" />
                   <span>{lesson.quiz?.length || 0} quiz questions</span>
-                  <span className="ml-auto font-bold text-[#118AB2]">Difficulty: {lesson.difficulty}/10</span>
+                  <span className="ml-auto font-bold text-[#4F46E5]">Difficulty: {lesson.difficulty}/10</span>
                 </div>
               </div>
             ))}
@@ -593,8 +593,8 @@ export default function TeacherDashboardPage() {
           <div className="space-y-4">
             {atRisk.length === 0 ? (
               <div className="neura-card p-12 text-center">
-                <TrendingUp className="w-12 h-12 text-[#06D6A0] mx-auto mb-4" />
-                <p className="text-[#06D6A0] font-bold text-lg">All students are on track!</p>
+                <TrendingUp className="w-12 h-12 text-[#0D9488] mx-auto mb-4" />
+                <p className="text-[#0D9488] font-bold text-lg">All students are on track!</p>
                 <p className="text-sm text-[#64748B] mt-1">No students flagged as at-risk right now.</p>
               </div>
             ) : (
@@ -602,9 +602,9 @@ export default function TeacherDashboardPage() {
                 <p className="text-sm text-[#64748B] font-semibold">{atRisk.length} student(s) need attention</p>
                 {atRisk.map((s) => (
                   <div key={s.id} className={`neura-card p-4 flex items-center gap-4 border-l-4 ${
-                    s.risk_level === 'high' ? 'border-l-[#EF476F]' : 'border-l-[#FFD166]'
+                    s.risk_level === 'high' ? 'border-l-[#E11D48]' : 'border-l-[#FCD34D]'
                   }`} data-testid={`risk-row-${s.id}`}>
-                    <div className="w-12 h-12 rounded-full bg-[#f1f5f9] border-2 border-[#0F172A] flex items-center justify-center text-2xl shrink-0">
+                    <div className="w-12 h-12 rounded-full bg-[#f1f5f9] border-2 border-[#E2E8F0] flex items-center justify-center text-2xl shrink-0">
                       {AVATARS[s.avatar] || "🦉"}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -612,8 +612,8 @@ export default function TeacherDashboardPage() {
                         <p className="font-bold text-[#0F172A] truncate">{s.name}</p>
                         <span className={`text-xs font-bold px-2 py-0.5 rounded-full border ${
                           s.risk_level === 'high'
-                            ? 'bg-[#EF476F]/10 text-[#EF476F] border-[#EF476F]'
-                            : 'bg-[#FFD166]/20 text-[#b8860b] border-[#FFD166]'
+                            ? 'bg-[#E11D48]/10 text-[#E11D48] border-[#E11D48]'
+                            : 'bg-[#FCD34D]/20 text-[#b8860b] border-[#FCD34D]'
                         }`}>
                           {s.risk_level === 'high' ? '⚠️ High Risk' : '⚡ Medium Risk'}
                         </span>
@@ -627,7 +627,7 @@ export default function TeacherDashboardPage() {
                     </div>
                     <div className="hidden sm:flex items-center gap-4 text-center shrink-0">
                       <div>
-                        <p className="font-bold text-[#EF476F]">{s.avg_score}%</p>
+                        <p className="font-bold text-[#E11D48]">{s.avg_score}%</p>
                         <p className="text-xs text-[#64748B]">Avg Score</p>
                       </div>
                       <div>
@@ -651,7 +651,7 @@ export default function TeacherDashboardPage() {
               </h3>
               <button
                 onClick={() => setShowCreateAssignment(true)}
-                className="neura-btn bg-[#EF476F] text-white h-10 px-4"
+                className="neura-btn bg-[#E11D48] text-white h-10 px-4"
                 data-testid="create-assignment-btn-2"
               >
                 <Plus className="w-4 h-4" /> New Assignment
@@ -659,7 +659,7 @@ export default function TeacherDashboardPage() {
             </div>
             {myClasses.length === 0 ? (
               <div className="neura-card p-12 text-center">
-                <BookOpen className="w-12 h-12 text-[#94a3b8] mx-auto mb-4" />
+                <BookOpen className="w-12 h-12 text-[#94A3B8] mx-auto mb-4" />
                 <p className="text-[#64748B] font-semibold">Create a class first to add assignments.</p>
               </div>
             ) : (
@@ -675,21 +675,21 @@ export default function TeacherDashboardPage() {
               <p className="text-sm text-[#64748B] font-semibold">
                 {misconceptions.length === 0 ? "No misconceptions found." : `Top ${misconceptions.length} problem areas`}
               </p>
-              <button onClick={() => setShowHeatmap(true)} className="neura-btn bg-[#EF476F] text-white text-xs h-9 px-4">
+              <button onClick={() => setShowHeatmap(true)} className="neura-btn bg-[#E11D48] text-white text-xs h-9 px-4">
                 📊 Live Heatmap
               </button>
             </div>
             {misconceptions.length === 0 ? (
               <div className="neura-card p-12 text-center">
-                <Award className="w-12 h-12 text-[#06D6A0] mx-auto mb-4" />
-                <p className="text-[#06D6A0] font-bold text-lg">No common misconceptions found!</p>
+                <Award className="w-12 h-12 text-[#0D9488] mx-auto mb-4" />
+                <p className="text-[#0D9488] font-bold text-lg">No common misconceptions found!</p>
                 <p className="text-sm text-[#64748B] mt-1">Students are performing well across all lessons.</p>
               </div>
             ) : (
               <div className="space-y-3">
                 {misconceptions.map((item, i) => (
                   <div key={item.lesson_id} className="neura-card p-4 flex items-center gap-4" data-testid={`misconception-row-${item.lesson_id}`}>
-                    <div className="w-10 h-10 rounded-xl bg-[#EF476F]/10 border-2 border-[#EF476F] flex items-center justify-center font-bold text-[#EF476F] shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#E11D48]/10 border-2 border-[#E11D48] flex items-center justify-center font-bold text-[#E11D48] shrink-0">
                       #{i + 1}
                     </div>
                     <div className="flex-1 min-w-0">
@@ -697,7 +697,7 @@ export default function TeacherDashboardPage() {
                       <p className="text-xs text-[#64748B]">{item.subject}</p>
                     </div>
                     <div className="text-center shrink-0">
-                      <p className="text-xl font-bold text-[#EF476F]" style={{ fontFamily: "Fredoka, sans-serif" }}>{item.error_count}</p>
+                      <p className="text-xl font-bold text-[#E11D48]" style={{ fontFamily: "Fredoka, sans-serif" }}>{item.error_count}</p>
                       <p className="text-xs text-[#64748B]">errors</p>
                     </div>
                   </div>
@@ -725,7 +725,7 @@ export default function TeacherDashboardPage() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40" onClick={() => setShowCreateAssignment(false)}>
             <div className="neura-card p-8 bg-white max-w-sm mx-4 text-center" onClick={e => e.stopPropagation()}>
               <p className="font-bold text-[#0F172A] mb-4">Please create a class first before adding assignments.</p>
-              <button onClick={() => { setShowCreateAssignment(false); setShowCreateModal(true); }} className="neura-btn bg-[#06D6A0] text-white h-11 px-6">Create Class</button>
+              <button onClick={() => { setShowCreateAssignment(false); setShowCreateModal(true); }} className="neura-btn bg-[#0D9488] text-white h-11 px-6">Create Class</button>
             </div>
           </div>
         )

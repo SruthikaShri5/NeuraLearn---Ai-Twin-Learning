@@ -55,10 +55,10 @@ export default function CreateClassModal({ onClose, onCreated }) {
 
   const overlayBg = isJunior ? "bg-black/40" : "bg-black/60 backdrop-blur-sm";
   const modalBg = isJunior
-    ? "bg-white border-[3px] border-[#1A1A2E] rounded-2xl shadow-[8px_8px_0px_#1A1A2E]"
-    : "bg-[#0D1117] border border-indigo-500/30 rounded-2xl shadow-2xl";
+    ? "bg-white border-[3px] border-[#E2E8F0] rounded-2xl shadow-[8px_8px_0px_#0F172A]"
+    : "bg-[#0D1117] border border-[#4338CA]/30 rounded-2xl shadow-2xl";
   const labelClass = `block text-sm font-semibold mb-1.5 ${textPrimary}`;
-  const inputClass = `w-full px-3 py-2.5 rounded-xl text-sm ${input} focus:outline-none focus:ring-2 ${isJunior ? "focus:ring-[#06D6A0]" : "focus:ring-indigo-500"}`;
+  const inputClass = `w-full px-3 py-2.5 rounded-xl text-sm ${input} focus:outline-none focus:ring-2 ${isJunior ? "focus:ring-[#0D9488]" : "focus:ring-indigo-500"}`;
 
   return (
     <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${overlayBg}`} onClick={onClose}>
@@ -67,7 +67,7 @@ export default function CreateClassModal({ onClose, onCreated }) {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-              isJunior ? "bg-[#06D6A0] border-2 border-[#1A1A2E]" : "bg-emerald-600/20 border border-emerald-500/40"
+              isJunior ? "bg-[#0D9488] border-2 border-[#E2E8F0]" : "bg-emerald-600/20 border border-emerald-500/40"
             }`}>
               <GraduationCap className={`w-5 h-5 ${isJunior ? "text-white" : "text-emerald-400"}`} />
             </div>
@@ -160,7 +160,7 @@ export default function CreateClassModal({ onClose, onCreated }) {
         ) : (
           <div className="space-y-4">
             <div className={`p-5 rounded-xl text-center ${
-              isJunior ? "bg-[#06D6A0]/10 border-2 border-[#06D6A0]" : "bg-emerald-500/10 border border-emerald-500/30"
+              isJunior ? "bg-[#0D9488]/10 border-2 border-[#0D9488]" : "bg-emerald-500/10 border border-emerald-500/30"
             }`}>
               <p className={`text-sm font-semibold mb-1 ${textSecondary}`}>
                 {isJunior ? "Your class is ready! 🎉" : "Class created successfully!"}
@@ -171,7 +171,7 @@ export default function CreateClassModal({ onClose, onCreated }) {
               </p>
             </div>
 
-            <div className={`p-4 rounded-xl ${isJunior ? "bg-[#FFD166]/10 border-2 border-[#FFD166]" : "bg-amber-500/10 border border-amber-500/30"}`}>
+            <div className={`p-4 rounded-xl ${isJunior ? "bg-[#FCD34D]/10 border-2 border-[#FCD34D]" : "bg-amber-500/10 border border-amber-500/30"}`}>
               <p className={`text-xs font-bold mb-2 ${isJunior ? "text-[#b8860b]" : "text-amber-400"}`}>
                 {isJunior ? "🔑 Share this code with your students:" : "Class Code - share with students:"}
               </p>
@@ -182,7 +182,7 @@ export default function CreateClassModal({ onClose, onCreated }) {
                 <button
                   onClick={handleCopyCode}
                   className={`p-2.5 rounded-xl ${
-                    isJunior ? "bg-[#FFD166] border-2 border-[#1A1A2E]" : "bg-amber-500/20 border border-amber-500/30"
+                    isJunior ? "bg-[#FCD34D] border-2 border-[#E2E8F0]" : "bg-amber-500/20 border border-amber-500/30"
                   }`}
                 >
                   {copied ? <Check className="w-5 h-5" /> : <Copy className="w-5 h-5" />}

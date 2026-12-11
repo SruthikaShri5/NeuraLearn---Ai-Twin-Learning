@@ -65,14 +65,14 @@ export default function OfflineIndicator() {
       className={`fixed bottom-4 left-4 z-50 flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-bold shadow-lg transition-all ${
         !isOnline
           ? isJunior
-            ? "bg-[#EF476F] text-white border-2 border-[#1A1A2E]"
+            ? "bg-[#E11D48] text-white border-2 border-[#E2E8F0]"
             : "bg-red-900/80 text-red-200 border border-red-500/40 backdrop-blur-md"
           : syncedCount > 0
             ? isJunior
-              ? "bg-[#06D6A0] text-[#1A1A2E] border-2 border-[#1A1A2E]"
+              ? "bg-[#0D9488] text-[#0F172A] border-2 border-[#E2E8F0]"
               : "bg-emerald-900/80 text-emerald-200 border border-emerald-500/40 backdrop-blur-md"
             : isJunior
-              ? "bg-[#FFD166] text-[#1A1A2E] border-2 border-[#1A1A2E]"
+              ? "bg-[#FCD34D] text-[#0F172A] border-2 border-[#E2E8F0]"
               : "bg-amber-900/80 text-amber-200 border border-amber-500/40 backdrop-blur-md"
       }`}
       role="status"
@@ -85,7 +85,7 @@ export default function OfflineIndicator() {
           <span>{isJunior ? "No internet 😢" : "Offline"}</span>
           {offlineQueueCount > 0 && (
             <span className={`px-2 py-0.5 rounded-full text-xs font-black ${
-              isJunior ? "bg-white text-[#EF476F]" : "bg-red-500 text-white"
+              isJunior ? "bg-white text-[#E11D48]" : "bg-red-500 text-white"
             }`}>
               {offlineQueueCount} pending
             </span>

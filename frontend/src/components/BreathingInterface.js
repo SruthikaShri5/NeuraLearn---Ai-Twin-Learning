@@ -45,7 +45,7 @@ export default function BreathingInterface() {
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center" style={{ background: "linear-gradient(135deg, #EEF2FF 0%, #F0FDF4 100%)" }} data-testid="breathing-interface" role="dialog" aria-label="Breathing exercise">
-      <button onClick={close} className="absolute top-6 right-6 text-[#6B7280] hover:text-[#1A1A2E] p-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F3F4F6]" data-testid="breathing-close-btn" aria-label="Close breathing exercise">
+      <button onClick={close} className="absolute top-6 right-6 text-[#6B7280] hover:text-[#0F172A] p-2 rounded-xl border border-[#E5E7EB] hover:bg-[#F3F4F6]" data-testid="breathing-close-btn" aria-label="Close breathing exercise">
         <X className="w-8 h-8" />
       </button>
 
@@ -72,10 +72,10 @@ export default function BreathingInterface() {
 
         {/* Phase text */}
         <div aria-live="assertive">
-          <h2 className="text-4xl font-bold text-[#1A1A2E] mb-2" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="breathing-phase">
+          <h2 className="text-4xl font-bold text-[#0F172A] mb-2" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="breathing-phase">
             {phase.name}
           </h2>
-          <p className="text-6xl font-bold text-[#118AB2]" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="breathing-timer">
+          <p className="text-6xl font-bold text-[#4F46E5]" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="breathing-timer">
             {timer}
           </p>
         </div>
@@ -84,7 +84,7 @@ export default function BreathingInterface() {
         <div className="flex justify-center gap-3 mt-8">
           {PHASES.map((p, i) => (
             <div key={p.name} className={`px-4 py-2 rounded-full text-sm font-bold transition-all ${
-              i === phaseIndex ? 'bg-[#C8B6FF] text-[#0F172A]' : 'bg-white/10 text-white/50'
+              i === phaseIndex ? 'bg-[#DDD6FE] text-[#0F172A]' : 'bg-white/10 text-white/50'
             }`}>
               {p.name}
             </div>

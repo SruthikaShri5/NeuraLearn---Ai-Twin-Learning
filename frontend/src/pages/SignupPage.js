@@ -15,14 +15,14 @@ function NativeSelect({ id, value, onChange, options, testId, placeholder }) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         data-testid={testId}
-        className="w-full h-12 pl-4 pr-10 border-2 border-[#0F172A] rounded-xl bg-white text-[#0F172A] font-semibold text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[#118AB2]/30 cursor-pointer"
+        className="w-full h-12 pl-4 pr-10 border-2 border-[#1E293B] rounded-xl bg-white text-[#0F172A] font-semibold text-sm appearance-none focus:outline-none focus:ring-2 focus:ring-[#4F46E5]/30 cursor-pointer"
       >
         {placeholder && <option value="" disabled>{placeholder}</option>}
         {options.map((o) => (
           <option key={o.value} value={o.value}>{o.label}</option>
         ))}
       </select>
-      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none" />
+      <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] pointer-events-none" aria-hidden="true" />
     </div>
   );
 }
@@ -44,6 +44,12 @@ const DISABILITY_TYPES = [
   { value: "prefer_not_to_say", label: "Prefer not to say" },
 ];
 
+const SUBJECTS = [
+  { value: "mathematics", label: "Mathematics" }, { value: "science", label: "Science" },
+  { value: "english", label: "English" }, { value: "social_studies", label: "Social Studies" },
+  { value: "general", label: "General / All Subjects" },
+];
+
 const GRADES = [
   { value: "class_1", label: "Class 1" }, { value: "class_2", label: "Class 2" },
   { value: "class_3", label: "Class 3" }, { value: "class_4", label: "Class 4" },
@@ -53,30 +59,19 @@ const GRADES = [
   { value: "class_11", label: "Class 11" }, { value: "class_12", label: "Class 12" },
 ];
 
-const LEARNING_STYLES = [
-  { value: "visual", label: "Visual (seeing)" }, { value: "audio", label: "Auditory (hearing)" },
-  { value: "reading", label: "Reading/Writing" }, { value: "interactive", label: "Interactive (doing)" },
-];
-
-const SUBJECTS = [
-  { value: "mathematics", label: "Mathematics" }, { value: "science", label: "Science" },
-  { value: "english", label: "English" }, { value: "social_studies", label: "Social Studies" },
-  { value: "general", label: "General / All Subjects" },
-];
-
 const ROLE_CONFIG = {
   student: {
-    icon: BookOpen, color: "bg-[#118AB2]", label: "Student",
+    icon: BookOpen, color: "bg-[#4F46E5]", label: "Student",
     desc: "I want to learn and grow",
     steps: ["Account", "Profile", "Avatar"],
   },
   teacher: {
-    icon: GraduationCap, color: "bg-[#06D6A0]", label: "Teacher",
+    icon: GraduationCap, color: "bg-[#0D9488]", label: "Teacher",
     desc: "I teach and guide students",
     steps: ["Account", "School Info", "Classes"],
   },
   parent: {
-    icon: Users, color: "bg-[#FFD166]", label: "Parent",
+    icon: Users, color: "bg-[#D97706]", label: "Parent",
     desc: "I monitor my child's learning",
     steps: ["Account", "Children Info"],
   },
@@ -145,7 +140,7 @@ export default function SignupPage() {
         assigned_classes: role === "teacher" ? selectedClasses : undefined,
         children_grades: role === "parent" ? selectedChildGrades : undefined,
       };
-      const u = await register(payload);
+      await register(payload);
       if (role === "teacher") navigate("/teacher-dashboard");
       else if (role === "parent") navigate("/parent-dashboard");
       else navigate("/onboarding");
@@ -161,14 +156,14 @@ export default function SignupPage() {
 
   if (step === 0) {
     return (
-      <div className="h-screen overflow-y-auto flex items-center justify-center px-6 py-6" style={{ background: "#FAFAFA", color: "#1A1A2E" }} data-testid="signup-page">
+      <div className="min-h-screen overflow-y-auto flex items-center justify-center px-6 py-6" style={{ background: "linear-gradient(135deg, #FDFAF5 0%, #F8F9FB 55%, #CCFBF1 100%)", color: "#0F172A" }} data-testid="signup-page">
         <main id="main-content" className="w-full max-w-lg">
           <Link to="/" className="flex flex-col items-center gap-0.5 mb-4 justify-center">
             <div className="flex items-center gap-2">
-              <Brain className="w-7 h-7 text-[#118AB2]" strokeWidth={2.5} />
+              <Brain className="w-7 h-7 text-[#4F46E5]" strokeWidth={2.5} aria-hidden="true" />
               <span className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>NeuraLearn</span>
             </div>
-            <p className="text-[10px] font-black text-[#118AB2] uppercase tracking-[0.2em]">An app that learns how you learn</p>
+            <p className="text-[10px] font-black text-[#4F46E5] uppercase tracking-[0.2em]">An app that learns how you learn</p>
           </Link>
           <div className="neura-card p-5">
             <h1 className="text-xl font-bold text-[#0F172A] text-center mb-1" style={{ fontFamily: 'Fredoka, sans-serif' }}>Who are you?</h1>
@@ -176,23 +171,23 @@ export default function SignupPage() {
             <div className="space-y-3">
               {Object.entries(ROLE_CONFIG).map(([id, cfg]) => (
                 <button key={id} onClick={() => { setRole(id); setStep(1); }}
-                  className={`w-full p-3 rounded-2xl border-2 flex items-center gap-3 transition-all hover:shadow-[4px_4px_0px_#0F172A] ${
-                    role === id ? 'border-[#0F172A] shadow-[4px_4px_0px_#0F172A]' : 'border-[#e2e8f0]'
+                  className={`w-full p-3 rounded-2xl border-2 flex items-center gap-3 transition-all hover:shadow-[4px_4px_0px_#1E293B] ${
+                    role === id ? 'border-[#1E293B] shadow-[4px_4px_0px_#1E293B]' : 'border-[#E2E8F0]'
                   }`} data-testid={`role-select-${id}`}>
-                  <div className={`w-10 h-10 rounded-xl ${cfg.color} flex items-center justify-center border-2 border-[#0F172A] shrink-0`}>
-                    <cfg.icon className="w-5 h-5 text-white" />
+                  <div className={`w-10 h-10 rounded-xl ${cfg.color} flex items-center justify-center border-2 border-[#1E293B] shrink-0`}>
+                    <cfg.icon className="w-5 h-5 text-white" aria-hidden="true" />
                   </div>
                   <div className="text-left">
                     <p className="font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>{cfg.label}</p>
                     <p className="text-xs text-[#64748B]">{cfg.desc}</p>
                   </div>
-                  <ArrowRight className="w-4 h-4 text-[#64748B] ml-auto" />
+                  <ArrowRight className="w-4 h-4 text-[#64748B] ml-auto" aria-hidden="true" />
                 </button>
               ))}
             </div>
             <p className="text-center text-sm text-[#334155] mt-4">
               Already have an account?{" "}
-              <Link to="/login" className="text-[#118AB2] font-bold hover:underline">Sign In</Link>
+              <Link to="/login" className="text-[#4F46E5] font-bold hover:underline">Sign In</Link>
             </p>
           </div>
         </main>
@@ -201,18 +196,18 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen overflow-y-auto flex items-start justify-center px-6 py-8" style={{ background: "#FAFAFA", color: "#1A1A2E" }} data-testid="signup-page">
+    <div className="min-h-screen overflow-y-auto flex items-start justify-center px-6 py-8" style={{ background: "linear-gradient(135deg, #FDFAF5 0%, #F8F9FB 55%, #CCFBF1 100%)", color: "#0F172A" }} data-testid="signup-page">
       <main id="main-content" className="w-full max-w-lg">
         <Link to="/" className="flex items-center gap-2 mb-4 justify-center">
-          <Brain className="w-7 h-7 text-[#118AB2]" strokeWidth={2.5} />
+          <Brain className="w-7 h-7 text-[#4F46E5]" strokeWidth={2.5} aria-hidden="true" />
           <span className="text-xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>NeuraLearn</span>
         </Link>
 
         <div className="neura-card p-6" data-testid="signup-card">
           {/* Role badge */}
           <div className="flex items-center justify-center gap-2 mb-4">
-            <div className={`px-4 py-1.5 rounded-full ${cfg.color} text-white text-sm font-bold flex items-center gap-1.5 border-2 border-[#0F172A]`}>
-              <cfg.icon className="w-4 h-4" /> {cfg.label}
+            <div className={`px-4 py-1.5 rounded-full ${cfg.color} text-white text-sm font-bold flex items-center gap-1.5 border-2 border-[#1E293B]`}>
+              <cfg.icon className="w-4 h-4" aria-hidden="true" /> {cfg.label}
             </div>
           </div>
 
@@ -221,13 +216,13 @@ export default function SignupPage() {
             {cfg.steps.map((s, i) => (
               <div key={s} className="flex items-center gap-2">
                 <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold border-2 transition-all ${
-                  i + 1 < step ? 'bg-[#06D6A0] border-[#06D6A0] text-white' :
-                  i + 1 === step ? 'bg-[#118AB2] border-[#118AB2] text-white' :
-                  'bg-white border-[#e2e8f0] text-[#64748B]'
+                  i + 1 < step ? 'bg-[#0D9488] border-[#0D9488] text-white' :
+                  i + 1 === step ? 'bg-[#4F46E5] border-[#4F46E5] text-white' :
+                  'bg-white border-[#E2E8F0] text-[#64748B]'
                 }`}>
                   {i + 1 < step ? <Check className="w-3 h-3" /> : i + 1}
                 </div>
-                {i < cfg.steps.length - 1 && <div className={`w-8 h-0.5 ${i + 1 < step ? 'bg-[#06D6A0]' : 'bg-[#e2e8f0]'}`} />}
+                {i < cfg.steps.length - 1 && <div className={`w-8 h-0.5 ${i + 1 < step ? 'bg-[#0D9488]' : 'bg-[#E2E8F0]'}`} />}
               </div>
             ))}
           </div>
@@ -238,7 +233,7 @@ export default function SignupPage() {
 
           {error && (
             <div
-              className="bg-[#EF476F]/10 border-2 border-[#EF476F] rounded-xl p-3 my-4 text-[#EF476F] text-sm font-semibold"
+              className="bg-[#FFE4E6] border-2 border-[#E11D48] rounded-xl p-3 my-4 text-[#E11D48] text-sm font-semibold"
               role="alert"
               aria-live="assertive"
               id="signup-error-msg"
@@ -267,7 +262,7 @@ export default function SignupPage() {
                     placeholder="Your full name" autoComplete="name"
                     aria-required="true"
                     aria-describedby={error ? "signup-error-msg" : undefined}
-                    className="pl-10 h-12 border-2 border-[#0F172A] rounded-xl" data-testid="signup-name-input" />
+                    className="pl-10 h-12 border-2 border-[#1E293B] rounded-xl" data-testid="signup-name-input" />
                 </div>
               </div>
               <div>
@@ -277,7 +272,7 @@ export default function SignupPage() {
                   <Input id="email" type="email" value={form.email} onChange={(e) => updateForm("email", e.target.value)}
                     placeholder="your@email.com" autoComplete="email"
                     aria-required="true"
-                    className="pl-10 h-12 border-2 border-[#0F172A] rounded-xl" data-testid="signup-email-input" />
+                    className="pl-10 h-12 border-2 border-[#1E293B] rounded-xl" data-testid="signup-email-input" />
                 </div>
               </div>
               <div>
@@ -290,7 +285,7 @@ export default function SignupPage() {
                     autoComplete="new-password"
                     aria-required="true"
                     aria-describedby="password-hint"
-                    className="pl-10 pr-10 h-12 border-2 border-[#0F172A] rounded-xl" data-testid="signup-password-input" />
+                    className="pl-10 pr-10 h-12 border-2 border-[#1E293B] rounded-xl" data-testid="signup-password-input" />
                   <button type="button" onClick={() => setShowPassword(!showPassword)}
                     className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B]"
                     aria-label={showPassword ? "Hide password" : "Show password"}>
@@ -303,7 +298,7 @@ export default function SignupPage() {
                 <button type="button" onClick={() => setStep(0)} className="neura-btn bg-white text-[#0F172A] flex-1 h-12" data-testid="signup-back-role">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
-                <button type="submit" className="neura-btn bg-[#118AB2] text-white flex-1 h-12" data-testid="signup-next-step-1">
+                <button type="submit" className="neura-btn bg-[#4F46E5] text-white flex-1 h-12" data-testid="signup-next-step-1">
                   Next <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -338,7 +333,7 @@ export default function SignupPage() {
                 <button onClick={() => setStep(1)} className="neura-btn bg-white text-[#0F172A] flex-1 h-12">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
-                <button onClick={() => { setError(""); setStep(3); }} className="neura-btn bg-[#118AB2] text-white flex-1 h-12" data-testid="signup-next-step-2">
+                <button onClick={() => { setError(""); setStep(3); }} className="neura-btn bg-[#4F46E5] text-white flex-1 h-12" data-testid="signup-next-step-2">
                   Next <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -352,13 +347,13 @@ export default function SignupPage() {
                 {AVATARS.map((a) => (
                   <button key={a.id} onClick={() => updateForm("avatar", a.id)}
                     className={`relative p-3 rounded-2xl border-2 transition-all text-center ${
-                      form.avatar === a.id ? 'border-[#118AB2] bg-[#118AB2]/10 shadow-[3px_3px_0px_#118AB2]' : 'border-[#e2e8f0] hover:border-[#0F172A]'
+                      form.avatar === a.id ? 'border-[#4F46E5] bg-[#EEF2FF] shadow-[3px_3px_0px_#4F46E5]' : 'border-[#E2E8F0] hover:border-[#1E293B]'
                     }`}
                     aria-label={`Select ${a.name} avatar`} data-testid={`avatar-${a.id}`}>
                     <span className="text-2xl block">{a.emoji}</span>
                     <span className="text-xs font-bold text-[#334155] mt-0.5 block leading-tight">{a.name}</span>
                     {form.avatar === a.id && (
-                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#118AB2] rounded-full flex items-center justify-center">
+                      <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#4F46E5] rounded-full flex items-center justify-center">
                         <Check className="w-3 h-3 text-white" />
                       </div>
                     )}
@@ -369,7 +364,7 @@ export default function SignupPage() {
                 <button onClick={() => setStep(2)} className="neura-btn bg-white text-[#0F172A] flex-1 h-12">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
-                <button onClick={handleSubmit} disabled={loading} className="neura-btn bg-[#06D6A0] text-[#0F172A] flex-1 h-12 disabled:opacity-50" data-testid="signup-submit-btn">
+                <button onClick={handleSubmit} disabled={loading} className="neura-btn bg-[#0D9488] text-white flex-1 h-12 disabled:opacity-50" data-testid="signup-submit-btn">
                   {loading ? "Creating your twin..." : <><Check className="w-4 h-4" /> Create Account</>}
                 </button>
               </div>
@@ -380,16 +375,17 @@ export default function SignupPage() {
           {step === 2 && role === "teacher" && (
             <div className="space-y-4 mt-4">
               <div>
-                <Label className="text-[#0F172A] font-bold mb-1.5 block">School Name</Label>
+                <Label htmlFor="teacher-school" className="text-[#0F172A] font-bold mb-1.5 block">School Name</Label>
                 <div className="relative">
-                  <School className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" />
-                  <Input value={form.school_name} onChange={(e) => updateForm("school_name", e.target.value)}
-                    placeholder="Your school name" className="pl-10 h-12 border-2 border-[#0F172A] rounded-xl" data-testid="signup-school-input" />
+                  <School className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#64748B]" aria-hidden="true" />
+                  <Input id="teacher-school" value={form.school_name} onChange={(e) => updateForm("school_name", e.target.value)}
+                    placeholder="Your school name" className="pl-10 h-12 border-2 border-[#1E293B] rounded-xl" data-testid="signup-school-input" />
                 </div>
               </div>
               <div>
-                <Label className="text-[#0F172A] font-bold mb-1.5 block">Subject Specialization</Label>
+                <Label htmlFor="teacher-subject" className="text-[#0F172A] font-bold mb-1.5 block">Subject Specialization</Label>
                 <NativeSelect
+                  id="teacher-subject"
                   value={form.subject_specialization}
                   onChange={(v) => updateForm("subject_specialization", v)}
                   options={SUBJECTS}
@@ -400,7 +396,7 @@ export default function SignupPage() {
                 <button onClick={() => setStep(1)} className="neura-btn bg-white text-[#0F172A] flex-1 h-12">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
-                <button onClick={() => { setError(""); setStep(3); }} className="neura-btn bg-[#06D6A0] text-white flex-1 h-12" data-testid="signup-teacher-next">
+                <button onClick={() => { setError(""); setStep(3); }} className="neura-btn bg-[#0D9488] text-white flex-1 h-12" data-testid="signup-teacher-next">
                   Next <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -419,8 +415,8 @@ export default function SignupPage() {
                     <button key={g.value} onClick={() => toggleClass(g.value)}
                       className={`py-2 px-3 rounded-xl border-2 text-sm font-bold transition-all ${
                         selectedClasses.includes(g.value)
-                          ? 'border-[#06D6A0] bg-[#06D6A0]/10 text-[#06D6A0]'
-                          : 'border-[#e2e8f0] text-[#334155] hover:border-[#0F172A]'
+                          ? 'border-[#0D9488] bg-[#CCFBF1] text-[#0F766E]'
+                          : 'border-[#E2E8F0] text-[#334155] hover:border-[#1E293B]'
                       }`}
                       data-testid={`teacher-class-${g.value}`}>
                       {g.label}
@@ -428,14 +424,14 @@ export default function SignupPage() {
                   ))}
                 </div>
                 {selectedClasses.length > 0 && (
-                  <p className="text-xs text-[#06D6A0] font-bold mt-2">{selectedClasses.length} class(es) selected</p>
+                  <p className="text-xs text-[#0D9488] font-bold mt-2">{selectedClasses.length} class(es) selected</p>
                 )}
               </div>
               <div className="flex gap-3 pt-2">
                 <button onClick={() => setStep(2)} className="neura-btn bg-white text-[#0F172A] flex-1 h-12">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
-                <button onClick={handleSubmit} disabled={loading} className="neura-btn bg-[#06D6A0] text-[#0F172A] flex-1 h-12 disabled:opacity-50" data-testid="signup-submit-btn">
+                <button onClick={handleSubmit} disabled={loading} className="neura-btn bg-[#0D9488] text-white flex-1 h-12 disabled:opacity-50" data-testid="signup-submit-btn">
                   {loading ? "Creating..." : <><Check className="w-4 h-4" /> Register</>}
                 </button>
               </div>
@@ -453,8 +449,8 @@ export default function SignupPage() {
                     <button key={g.value} onClick={() => toggleChildGrade(g.value)}
                       className={`py-2 px-3 rounded-xl border-2 text-sm font-bold transition-all ${
                         selectedChildGrades.includes(g.value)
-                          ? 'border-[#FFD166] bg-[#FFD166]/20 text-[#b8860b]'
-                          : 'border-[#e2e8f0] text-[#334155] hover:border-[#0F172A]'
+                          ? 'border-[#D97706] bg-[#FEF3C7] text-[#92400E]'
+                          : 'border-[#E2E8F0] text-[#334155] hover:border-[#1E293B]'
                       }`}
                       data-testid={`parent-grade-${g.value}`}>
                       {g.label}
@@ -462,14 +458,14 @@ export default function SignupPage() {
                   ))}
                 </div>
                 {selectedChildGrades.length > 0 && (
-                  <p className="text-xs font-bold mt-2" style={{ color: '#b8860b' }}>{selectedChildGrades.length} grade(s) selected</p>
+                  <p className="text-xs font-bold mt-2 text-[#D97706]">{selectedChildGrades.length} grade(s) selected</p>
                 )}
               </div>
               <div className="flex gap-3 pt-2">
                 <button onClick={() => setStep(1)} className="neura-btn bg-white text-[#0F172A] flex-1 h-12">
                   <ArrowLeft className="w-4 h-4" /> Back
                 </button>
-                <button onClick={handleSubmit} disabled={loading} className="neura-btn bg-[#FFD166] text-[#0F172A] flex-1 h-12 disabled:opacity-50" data-testid="signup-submit-btn">
+                <button onClick={handleSubmit} disabled={loading} className="neura-btn bg-[#D97706] text-white flex-1 h-12 disabled:opacity-50" data-testid="signup-submit-btn">
                   {loading ? "Creating..." : <><Check className="w-4 h-4" /> Register</>}
                 </button>
               </div>
@@ -478,7 +474,7 @@ export default function SignupPage() {
 
           <p className="text-center text-sm text-[#334155] mt-4">
             Already have an account?{" "}
-            <Link to="/login" className="text-[#118AB2] font-bold hover:underline" data-testid="signup-login-link">Sign In</Link>
+            <Link to="/login" className="text-[#4F46E5] font-bold hover:underline" data-testid="signup-login-link">Sign In</Link>
           </p>
         </div>
       </main>

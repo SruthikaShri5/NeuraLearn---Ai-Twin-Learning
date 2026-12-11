@@ -199,7 +199,7 @@ export default function VoiceNav({ onCommand }) {
       <div className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-bold border ${
         isSenior
           ? "bg-amber-50 border-amber-300 text-amber-700"
-          : "bg-[#FFD166]/20 border-[#1A1A2E] text-[#92400e] shadow-[2px_2px_0px_#1A1A2E]"
+          : "bg-[#FCD34D]/20 border-[#E2E8F0] text-[#92400e] shadow-[2px_2px_0px_#0F172A]"
       }`} aria-hidden="true">
         <MicOff className="w-3.5 h-3.5 shrink-0" />
         <span>Voice commands need Chrome or Edge<br />
@@ -231,18 +231,14 @@ export default function VoiceNav({ onCommand }) {
 
       {/* Transcript bubble */}
       {transcript && (
-        <div className={`px-3 py-1.5 rounded-xl text-xs font-bold max-w-[180px] text-center ${
-          isSenior ? "bg-white border border-indigo-500/40 text-[#6366F1]" : "bg-white border-2 border-[#1A1A2E] text-[#1A1A2E]"
-        }`}>
+        <div className="px-3 py-1.5 rounded-xl text-xs font-bold max-w-[180px] text-center bg-white border-2 border-[#1E293B] text-[#0F172A]">
           "{transcript}"
         </div>
       )}
 
       {/* Last command feedback */}
       {lastCommand && (
-        <div className={`px-3 py-1.5 rounded-xl text-xs font-bold ${
-          isSenior ? "bg-emerald-50 border border-emerald-500/30 text-emerald-600" : "bg-[#06D6A0]/10 border-2 border-[#06D6A0] text-[#065f46]"
-        }`}>
+        <div className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#CCFBF1] border-2 border-[#0D9488] text-[#0F766E]">
           ✓ {lastCommand.action.replace(/_/g, " ")}
         </div>
       )}
@@ -253,12 +249,10 @@ export default function VoiceNav({ onCommand }) {
         onClick={listening ? stopListening : startListening}
         className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all ${
           listening
-            ? isSenior
-              ? "bg-red-600 border-red-500 text-white animate-pulse shadow-[0_0_20px_rgba(239,68,68,0.5)]"
-              : "bg-[#EF476F] border-[#1A1A2E] text-white animate-pulse shadow-[3px_3px_0px_#1A1A2E]"
+            ? "bg-[#E11D48] border-[#1E293B] text-white animate-pulse shadow-[0_0_20px_rgba(225,29,72,0.4)]"
             : isSenior
-              ? "bg-[#F3F4F6] border-indigo-500/40 text-[#4F46E5] hover:bg-indigo-600/20"
-              : "bg-white border-[#1A1A2E] text-[#374151] hover:bg-[#f1f5f9] shadow-[3px_3px_0px_#1A1A2E]"
+              ? "bg-[#F8F9FB] border-[#C7D2FE] text-[#4F46E5] hover:bg-[#EEF2FF]"
+              : "bg-white border-[#1E293B] text-[#4F46E5] hover:bg-[#EEF2FF] shadow-[3px_3px_0px_#1E293B]"
         }`}
         aria-label={listening ? "Stop voice navigation" : "Start voice navigation"}
         title={listening ? "Stop voice commands" : "Start voice commands"}

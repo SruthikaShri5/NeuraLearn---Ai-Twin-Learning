@@ -80,13 +80,13 @@ export default function MisconceptionHeatmap({ onClose }) {
       aria-label="Misconception Heatmap"
     >
       {/* Header */}
-      <div className={`flex items-center justify-between p-4 border-b ${isSenior ? "border-indigo-500/20" : "border-[#e5e7eb]"}`}>
+      <div className={`flex items-center justify-between p-4 border-b ${isSenior ? "border-[#4338CA]/20" : "border-[#e5e7eb]"}`}>
         <div className="flex items-center gap-3">
-          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSenior ? "bg-red-500/20 border border-red-500/30" : "bg-[#EF476F]/10 border-2 border-[#EF476F]/30"}`}>
-            <AlertTriangle className={`w-5 h-5 ${isSenior ? "text-red-500" : "text-[#EF476F]"}`} />
+          <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${isSenior ? "bg-red-500/20 border border-red-500/30" : "bg-[#E11D48]/10 border-2 border-[#E11D48]/30"}`}>
+            <AlertTriangle className={`w-5 h-5 ${isSenior ? "text-red-500" : "text-[#E11D48]"}`} />
           </div>
           <div>
-            <h2 className="font-bold text-base text-[#1A1A2E]" style={headingFont}>
+            <h2 className="font-bold text-base text-[#0F172A]" style={headingFont}>
               Misconception Heatmap
             </h2>
             {lastUpdated && (
@@ -101,7 +101,7 @@ export default function MisconceptionHeatmap({ onClose }) {
             onClick={() => setAutoRefresh((v) => !v)}
             className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition-all ${
               autoRefresh
-                ? "bg-[#06D6A0]/10 text-[#065f46] border-[#06D6A0]/30"
+                ? "bg-[#0D9488]/10 text-[#0F766E] border-[#0D9488]/30"
                 : "bg-white text-[#6B7280] border-gray-200"
             }`}
           >
@@ -137,14 +137,14 @@ export default function MisconceptionHeatmap({ onClose }) {
           <div className="w-4 h-4 rounded bg-gray-100" />
           <span className="text-xs font-medium text-[#6B7280]">No data</span>
         </div>
-        <span className="ml-auto text-xs text-[#94a3b8]">Real session data</span>
+        <span className="ml-auto text-xs text-[#94A3B8]">Real session data</span>
       </div>
 
       {/* Heatmap grid */}
       <div className="flex-1 overflow-auto p-4">
         {loading ? (
           <div className="flex items-center justify-center h-40">
-            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${isSenior ? "border-indigo-500" : "border-[#118AB2]"}`} />
+            <div className={`w-8 h-8 border-4 border-t-transparent rounded-full animate-spin ${isSenior ? "border-[#4338CA]" : "border-[#4F46E5]"}`} />
           </div>
         ) : students.length === 0 ? (
           <div className="text-center py-12">
@@ -174,7 +174,7 @@ export default function MisconceptionHeatmap({ onClose }) {
                       >
                         {(lesson.title || lesson.lesson_id).slice(0, 12)}
                       </div>
-                      <div className="text-[10px] font-normal text-[#EF476F]">
+                      <div className="text-[10px] font-normal text-[#E11D48]">
                         {lesson.error_count} errors
                       </div>
                     </th>
@@ -188,7 +188,7 @@ export default function MisconceptionHeatmap({ onClose }) {
                       <div className="flex items-center gap-2">
                         <span className="text-base">{AVATARS[student.avatar] || "🦉"}</span>
                         <div>
-                          <p className="text-xs font-bold truncate max-w-[90px] text-[#1A1A2E]">
+                          <p className="text-xs font-bold truncate max-w-[90px] text-[#0F172A]">
                             {student.name}
                           </p>
                           <p className="text-[10px] text-[#6B7280]">
@@ -232,11 +232,11 @@ export default function MisconceptionHeatmap({ onClose }) {
           {students.length} students · {topLessons.length} problem areas
         </span>
         {topLessons[0] && (
-          <span className="text-xs font-bold text-[#EF476F]">
+          <span className="text-xs font-bold text-[#E11D48]">
             Most errors: {topLessons[0].title || topLessons[0].lesson_id} ({topLessons[0].error_count})
           </span>
         )}
-        <span className="ml-auto text-xs text-[#94a3b8]">
+        <span className="ml-auto text-xs text-[#94A3B8]">
           Scores from actual quiz submissions
         </span>
       </div>

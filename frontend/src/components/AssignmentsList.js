@@ -8,7 +8,7 @@ const STATUS_CONFIG = {
   pending: {
     label: "Due",
     labelJr: "To Do 📋",
-    bgJr: "bg-[#FFD166]/20 border-[#FFD166]",
+    bgJr: "bg-[#FCD34D]/20 border-[#FCD34D]",
     bgSr: "bg-amber-500/10 border-amber-500/30",
     textJr: "text-[#b8860b]",
     textSr: "text-amber-500",
@@ -17,18 +17,18 @@ const STATUS_CONFIG = {
   submitted: {
     label: "Submitted",
     labelJr: "Done! ✅",
-    bgJr: "bg-[#118AB2]/10 border-[#118AB2]/30",
-    bgSr: "bg-indigo-500/10 border-indigo-500/30",
-    textJr: "text-[#118AB2]",
+    bgJr: "bg-[#4F46E5]/10 border-[#4F46E5]/30",
+    bgSr: "bg-[#4F46E5]/10 border-[#4338CA]/30",
+    textJr: "text-[#4F46E5]",
     textSr: "text-indigo-500",
     icon: CheckCircle,
   },
   graded: {
     label: "Graded",
     labelJr: "Graded ⭐",
-    bgJr: "bg-[#06D6A0]/10 border-[#06D6A0]/30",
+    bgJr: "bg-[#0D9488]/10 border-[#0D9488]/30",
     bgSr: "bg-emerald-500/10 border-emerald-500/30",
-    textJr: "text-[#065f46]",
+    textJr: "text-[#0F766E]",
     textSr: "text-emerald-500",
     icon: Star,
   },
@@ -64,7 +64,7 @@ function AssignmentCard({ assignment, isJunior }) {
     <div
       className={`rounded-xl p-4 border-2 flex items-start gap-3 transition-all ${
         isJunior
-          ? `${cfg.bgJr} hover:shadow-[2px_2px_0px_#1A1A2E]`
+          ? `${cfg.bgJr} hover:shadow-[2px_2px_0px_#0F172A]`
           : `${cfg.bgSr} hover:shadow-sm`
       }`}
       data-testid={`assignment-card-${assignment.id}`}
@@ -85,7 +85,7 @@ function AssignmentCard({ assignment, isJunior }) {
         <div className="flex items-start justify-between gap-2">
           <p
             className={`font-bold text-sm truncate ${
-              isJunior ? "text-[#0F172A]" : "text-[#1A1A2E]"
+              isJunior ? "text-[#0F172A]" : "text-[#0F172A]"
             }`}
             style={isJunior ? { fontFamily: "Fredoka, sans-serif" } : {}}
           >
@@ -115,7 +115,7 @@ function AssignmentCard({ assignment, isJunior }) {
             <span
               className={`flex items-center gap-1 text-xs font-semibold ${
                 due.urgent
-                  ? "text-[#EF476F]"
+                  ? "text-[#E11D48]"
                   : isJunior
                   ? "text-[#6B7280]"
                   : "text-[#6B7280]"
@@ -153,7 +153,7 @@ function AssignmentCard({ assignment, isJunior }) {
               to={`/lesson/${assignment.lessonId}`}
               className={`flex items-center gap-1 text-xs font-bold ${
                 isJunior
-                  ? "text-[#118AB2] hover:underline"
+                  ? "text-[#4F46E5] hover:underline"
                   : "text-indigo-600 hover:underline"
               }`}
             >
@@ -166,7 +166,7 @@ function AssignmentCard({ assignment, isJunior }) {
 
       <ChevronRight
         className={`w-4 h-4 shrink-0 mt-1 ${
-          isJunior ? "text-[#94a3b8]" : "text-[#94a3b8]"
+          isJunior ? "text-[#94A3B8]" : "text-[#94A3B8]"
         }`}
       />
     </div>
@@ -201,10 +201,10 @@ export default function AssignmentsList() {
       {/* Section heading */}
       <div className="flex items-center gap-2 mb-3">
         <ClipboardList
-          className={`w-5 h-5 ${isJunior ? "text-[#118AB2]" : "text-indigo-600"}`}
+          className={`w-5 h-5 ${isJunior ? "text-[#4F46E5]" : "text-indigo-600"}`}
         />
         <h2
-          className={`font-bold ${isJunior ? "text-lg text-[#1A1A2E]" : "text-base text-[#1A1A2E]"}`}
+          className={`font-bold ${isJunior ? "text-lg text-[#0F172A]" : "text-base text-[#0F172A]"}`}
           style={headingFont}
         >
           {isJunior ? "My Assignments 📚" : "Assignments"}
@@ -224,11 +224,11 @@ export default function AssignmentsList() {
             className={`flex-1 flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg text-xs font-bold transition-all ${
               tab === t.id
                 ? isJunior
-                  ? "bg-[#118AB2] text-white shadow-[2px_2px_0px_#0F172A]"
-                  : "bg-indigo-600 text-white shadow-sm"
+                  ? "bg-[#4F46E5] text-white shadow-[2px_2px_0px_#0F172A]"
+                  : "bg-[#4F46E5] text-white shadow-sm"
                 : isJunior
                 ? "text-[#64748B] hover:text-[#0F172A]"
-                : "text-[#6B7280] hover:text-[#1A1A2E]"
+                : "text-[#6B7280] hover:text-[#0F172A]"
             }`}
             data-testid={`assignment-tab-${t.id}`}
           >
@@ -260,7 +260,7 @@ export default function AssignmentsList() {
           }`}
         >
           <ClipboardList
-            className={`w-8 h-8 mx-auto mb-2 ${isJunior ? "text-[#94a3b8]" : "text-[#94a3b8]"}`}
+            className={`w-8 h-8 mx-auto mb-2 ${isJunior ? "text-[#94A3B8]" : "text-[#94A3B8]"}`}
           />
           <p className={`text-sm font-semibold ${textMuted}`}>
             {tab === "pending"

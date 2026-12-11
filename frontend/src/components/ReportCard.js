@@ -52,20 +52,20 @@ export default function ReportCard({ analytics, onClose }) {
           <div className="no-print flex items-center justify-between px-6 pt-5 pb-3 border-b border-[#e2e8f0]">
             <p className="font-bold text-[#0F172A]" style={{ fontFamily: "Fredoka, sans-serif" }}>Learning Twin Report Card</p>
             <div className="flex gap-2">
-              <button onClick={handlePrint} className="px-4 h-9 text-sm font-bold rounded-xl bg-[#118AB2] text-white border-2 border-[#0F172A]">
+              <button onClick={handlePrint} className="px-4 h-9 text-sm font-bold rounded-xl bg-[#4F46E5] text-white border-2 border-[#E2E8F0]">
                 🖨️ Print / Save PDF
               </button>
-              <button onClick={onClose} className="px-3 h-9 text-sm font-bold rounded-xl border-2 border-[#0F172A] bg-white text-[#0F172A]">✕</button>
+              <button onClick={onClose} className="px-3 h-9 text-sm font-bold rounded-xl border-2 border-[#E2E8F0] bg-white text-[#0F172A]">✕</button>
             </div>
           </div>
 
           {/* Report content */}
           <div className="p-8">
             {/* Header */}
-            <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-[#0F172A]">
+            <div className="flex items-center justify-between mb-6 pb-4 border-b-2 border-[#E2E8F0]">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <div className="w-8 h-8 rounded-lg bg-[#118AB2] flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-lg bg-[#4F46E5] flex items-center justify-center">
                     <span className="text-white text-sm font-bold">N</span>
                   </div>
                   <span className="text-lg font-black text-[#0F172A]" style={{ fontFamily: "Fredoka, sans-serif" }}>NeuraLearn</span>
@@ -94,10 +94,10 @@ export default function ReportCard({ analytics, onClose }) {
             {/* Stats grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
               {[
-                { label: "Total XP", value: user?.xp || 0, color: "#118AB2", emoji: "⚡" },
-                { label: "Avg Score", value: `${avgScore}%`, color: "#06D6A0", emoji: "🎯" },
-                { label: "Sessions", value: analytics?.total_sessions || 0, color: "#FFD166", emoji: "📖" },
-                { label: "Study Time", value: `${totalMinutes}m`, color: "#C8B6FF", emoji: "⏱️" },
+                { label: "Total XP", value: user?.xp || 0, color: "#4F46E5", emoji: "⚡" },
+                { label: "Avg Score", value: `${avgScore}%`, color: "#0D9488", emoji: "🎯" },
+                { label: "Sessions", value: analytics?.total_sessions || 0, color: "#FCD34D", emoji: "📖" },
+                { label: "Study Time", value: `${totalMinutes}m`, color: "#DDD6FE", emoji: "⏱️" },
               ].map(s => (
                 <div key={s.label} className="p-3 rounded-xl border-2 border-[#e2e8f0] text-center">
                   <p className="text-lg">{s.emoji}</p>
@@ -124,13 +124,13 @@ export default function ReportCard({ analytics, onClose }) {
                 ))}
               </div>
               {profile.strong_subjects?.length > 0 && (
-                <div className="mt-2 px-3 py-2 rounded-lg bg-[#06D6A0]/10 border border-[#06D6A0]">
-                  <span className="text-xs font-bold text-[#065f46]">💪 Strong in: </span>
-                  <span className="text-xs text-[#065f46]">{profile.strong_subjects.map(s => s.replace(/_/g, " ")).join(", ")}</span>
+                <div className="mt-2 px-3 py-2 rounded-lg bg-[#0D9488]/10 border border-[#0D9488]">
+                  <span className="text-xs font-bold text-[#0F766E]">💪 Strong in: </span>
+                  <span className="text-xs text-[#0F766E]">{profile.strong_subjects.map(s => s.replace(/_/g, " ")).join(", ")}</span>
                 </div>
               )}
               {profile.weak_subjects?.length > 0 && (
-                <div className="mt-2 px-3 py-2 rounded-lg bg-[#EF476F]/10 border border-[#EF476F]">
+                <div className="mt-2 px-3 py-2 rounded-lg bg-[#E11D48]/10 border border-[#E11D48]">
                   <span className="text-xs font-bold text-[#991b1b]">📌 Needs practice: </span>
                   <span className="text-xs text-[#991b1b]">{profile.weak_subjects.map(s => s.replace(/_/g, " ")).join(", ")}</span>
                 </div>
@@ -145,7 +145,7 @@ export default function ReportCard({ analytics, onClose }) {
                   {earned.map(id => {
                     const m = ACHIEVEMENT_META[id] || { emoji: "🏅", label: id.replace(/_/g, " ") };
                     return (
-                      <span key={id} className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#FFD166]/20 border border-[#FFD166] text-[#b8860b]">
+                      <span key={id} className="text-xs font-bold px-3 py-1.5 rounded-full bg-[#FCD34D]/20 border border-[#FCD34D] text-[#b8860b]">
                         {m.emoji} {m.label}
                       </span>
                     );

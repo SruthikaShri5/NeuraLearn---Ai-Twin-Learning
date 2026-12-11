@@ -6,20 +6,6 @@ import { AuthProvider, useAuth } from "@/lib/auth-context";
 import { useAppStore, getGradeGroup } from "@/lib/store";
 import { updateFavicon } from "@/lib/dynamicFavicon";
 import { getAdaptiveRate } from "@/lib/tts";
-
-// Announce a message to the global aria-live status region
-export function announceStatus(msg) {
-  const el = document.getElementById("neura-status");
-  if (!el) return;
-  el.textContent = "";
-  requestAnimationFrame(() => { el.textContent = msg; });
-}
-export function announceAlert(msg) {
-  const el = document.getElementById("neura-alert");
-  if (!el) return;
-  el.textContent = "";
-  requestAnimationFrame(() => { el.textContent = msg; });
-}
 import LandingPage from "@/pages/LandingPage";
 import LoginPage from "@/pages/LoginPage";
 import SignupPage from "@/pages/SignupPage";
@@ -39,32 +25,48 @@ import OfflineIndicator from "@/components/OfflineIndicator";
 import KeyboardShortcuts from "@/components/KeyboardShortcuts";
 import { Toaster } from "@/components/ui/sonner";
 
+// Announce a message to the global aria-live status region (must be after all imports)
+export function announceStatus(msg) {
+  const el = document.getElementById("neura-status");
+  if (!el) return;
+  el.textContent = "";
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
+export function announceAlert(msg) {
+  const el = document.getElementById("neura-alert");
+  if (!el) return;
+  el.textContent = "";
+  requestAnimationFrame(() => { el.textContent = msg; });
+}
+
 function LoadingScreen() {
   const [slow, setSlow] = useState(false);
   useEffect(() => { const t = setTimeout(() => setSlow(true), 4000); return () => clearTimeout(t); }, []);
   return (
     <div
       className="min-h-screen flex items-center justify-center"
-      style={{ background: "#FAFAFA" }}
+      style={{ background: "linear-gradient(135deg, #FDFAF5 0%, #F8F9FB 55%, #F0FDF4 100%)" }}
       role="status"
       aria-label="Loading NeuraLearn"
       aria-live="polite"
     >
       <div className="text-center">
-        <div className="w-14 h-14 rounded-2xl bg-[#118AB2] flex items-center justify-center mx-auto mb-4 shadow-lg" aria-hidden="true">
+        <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-lg"
+          style={{ background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)" }}
+          aria-hidden="true">
           <span className="text-3xl" aria-hidden="true">🧠</span>
         </div>
-        <p className="text-lg font-bold text-[#1A1A2E] mb-1" style={{ fontFamily: "Fredoka, sans-serif" }}>NeuraLearn</p>
-        <p className="text-sm text-[#6B7280] mb-1">An app that learns how you learn</p>
+        <p className="text-xl font-bold mb-1" style={{ fontFamily: "Fredoka, sans-serif", color: "#0F172A" }}>NeuraLearn</p>
+        <p className="text-sm mb-1" style={{ color: "#64748B" }}>An app that learns how you learn</p>
         {slow && (
-          <p className="text-xs text-[#94a3b8] mb-4 max-w-xs mx-auto">
+          <p className="text-xs mb-4 max-w-xs mx-auto" style={{ color: "#94A3B8" }}>
             Waking up the server — this takes ~15s on first visit ☕
           </p>
         )}
         <div className="flex items-center justify-center gap-1.5" aria-hidden="true">
-          <span className="w-2 h-2 rounded-full bg-[#118AB2] animate-bounce" style={{ animationDelay: "0ms" }} />
-          <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-bounce" style={{ animationDelay: "150ms" }} />
-          <span className="w-2 h-2 rounded-full bg-[#FFD166] animate-bounce" style={{ animationDelay: "300ms" }} />
+          <span className="w-2 h-2 rounded-full animate-bounce" style={{ background: "#4F46E5", animationDelay: "0ms" }} />
+          <span className="w-2 h-2 rounded-full animate-bounce" style={{ background: "#0D9488", animationDelay: "150ms" }} />
+          <span className="w-2 h-2 rounded-full animate-bounce" style={{ background: "#D97706", animationDelay: "300ms" }} />
         </div>
       </div>
     </div>

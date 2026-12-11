@@ -75,7 +75,7 @@ function CaptionOverlay({ text }) {
   return (
     <div className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 max-w-2xl w-full px-4">
       <div
-        className="bg-[#0F172A]/90 backdrop-blur-sm text-white px-6 py-3 rounded-2xl border-2 border-[#06D6A0] shadow-lg"
+        className="bg-[#0F172A]/95 backdrop-blur-sm text-white px-6 py-3 rounded-2xl border-2 border-[#10B981] shadow-lg"
         role="status"
         aria-live="polite"
         aria-atomic="true"
@@ -120,9 +120,9 @@ function ReadAloudBtn({ text, label = "Read aloud" }) {
     else { speak(text); setSpeaking(true); setTimeout(() => setSpeaking(false), text.length * 60); }
   };
   return (
-    <button
+      <button
       onClick={toggle}
-      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#118AB2]/10 border border-[#118AB2] text-[#118AB2] text-sm font-bold hover:bg-[#118AB2]/20"
+      className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#EEF2FF] border border-[#4F46E5] text-[#4F46E5] text-sm font-bold hover:bg-[#4F46E5]/15"
       aria-label={speaking ? `Stop reading: ${label}` : label}
       aria-pressed={speaking}
     >
@@ -146,11 +146,11 @@ function StepByStep({ steps }) {
         aria-label={`Step ${step + 1} of ${steps.length}`}
       >
         {steps.map((_, i) => (
-          <div key={i} className={`h-2 flex-1 rounded-full transition-all ${i <= step ? 'bg-[#118AB2]' : 'bg-[#e2e8f0]'}`} />
+          <div key={i} className={`h-2 flex-1 rounded-full transition-all ${i <= step ? 'bg-[#4F46E5]' : 'bg-[#E2E8F0]'}`} />
         ))}
       </div>
-      <div className="neura-card p-6 bg-[#FFFBEB] border-[#FFD166]">
-        <p className="text-xs font-bold text-[#b8860b] mb-2">Step {step + 1} of {steps.length}</p>
+      <div className="neura-card p-6 bg-[#FEF3C7]/60 border-[#D97706]">
+        <p className="text-xs font-bold text-[#92400E] mb-2">Step {step + 1} of {steps.length}</p>
         <p className="text-lg font-semibold text-[#0F172A] leading-loose">{steps[step]}</p>
       </div>
       <div className="flex gap-3">
@@ -160,12 +160,12 @@ function StepByStep({ steps }) {
           </button>
         )}
         {step < steps.length - 1 && (
-          <button onClick={() => setStep(s => s + 1)} className="neura-btn bg-[#FFD166] text-[#0F172A] flex-1 h-12">
+          <button onClick={() => setStep(s => s + 1)} className="neura-btn bg-[#FEF3C7] text-[#0F172A] border-[#D97706] flex-1 h-12">
             Next Step <ChevronRight className="w-4 h-4" />
           </button>
         )}
         {step === steps.length - 1 && (
-          <div className="flex-1 p-3 rounded-xl bg-[#06D6A0]/20 text-center font-bold text-[#06D6A0]">
+          <div className="flex-1 p-3 rounded-xl bg-[#CCFBF1] text-center font-bold text-[#0F766E]">
             ✅ All steps done!
           </div>
         )}
@@ -179,10 +179,10 @@ function HintBox({ hints }) {
   const [shown, setShown] = useState(0);
   if (!hints?.length) return null;
   return (
-    <div className="neura-card p-4 bg-[#C8B6FF]/10 border-[#C8B6FF]">
+    <div className="neura-card p-4 bg-[#EDE9FE]/60 border-[#7C3AED]/40">
       <div className="flex items-center gap-2 mb-2">
-        <Lightbulb className="w-4 h-4 text-[#7c3aed]" />
-        <span className="text-sm font-bold text-[#7c3aed]">Hints ({shown}/{hints.length})</span>
+        <Lightbulb className="w-4 h-4 text-[#7C3AED]" />
+        <span className="text-sm font-bold text-[#7C3AED]">Hints ({shown}/{hints.length})</span>
       </div>
       {hints.slice(0, shown).map((h, i) => (
         <p key={i} className="text-sm text-[#334155] mb-1">💡 {h}</p>
@@ -193,7 +193,7 @@ function HintBox({ hints }) {
             setShown(s => s + 1);
             if (window.__trackHint) window.__trackHint();
           }} 
-          className="text-xs font-bold text-[#7c3aed] hover:underline mt-1" 
+          className="text-xs font-bold text-[#7C3AED] hover:underline mt-1" 
           data-testid="hint-btn"
         >
           Show hint {shown + 1}
@@ -217,7 +217,7 @@ function FlashcardDeck({ cards, disability }) {
       <div className="flex gap-3 items-center">
         <button onClick={() => { setIdx((i) => Math.max(0, i - 1)); setFlipped(false); }} disabled={idx === 0} className="neura-btn bg-white text-[#0F172A] flex-1 h-11 disabled:opacity-40"><ChevronLeft className="w-4 h-4" /> Prev</button>
         <span className="text-sm font-bold text-[#64748B]">{idx + 1}/{cards.length}</span>
-        <button onClick={() => { setIdx((i) => Math.min(cards.length - 1, i + 1)); setFlipped(false); }} disabled={idx >= cards.length - 1} className="neura-btn bg-[#C8B6FF] text-[#0F172A] flex-1 h-11 disabled:opacity-40">Next <ChevronRight className="w-4 h-4" /></button>
+        <button onClick={() => { setIdx((i) => Math.min(cards.length - 1, i + 1)); setFlipped(false); }} disabled={idx >= cards.length - 1} className="neura-btn bg-[#EDE9FE] text-[#7C3AED] border-[#7C3AED] flex-1 h-11 disabled:opacity-40">Next <ChevronRight className="w-4 h-4" /></button>
       </div>
     </div>
   );
@@ -251,16 +251,18 @@ function KeyboardQuiz({ options, selected, onSelect }) {
   }, [options, onSelect]);
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-3" role="radiogroup" aria-labelledby="quiz-question-text" aria-label="Quiz answer options">
       <p className="text-xs text-[#64748B] font-semibold">Press 1-{options.length} on keyboard to select</p>
       {options.map((opt, i) => (
         <button
           key={opt}
+          role="radio"
+          aria-checked={selected === opt}
           onClick={() => onSelect(opt)}
           className={`w-full p-5 rounded-xl border-2 text-left text-lg font-semibold transition-all flex items-center gap-4 ${
             selected === opt
-              ? 'border-[#118AB2] bg-[#118AB2]/10 text-[#118AB2]'
-              : 'border-[#e2e8f0] text-[#334155] hover:border-[#0F172A]'
+              ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5]'
+              : 'border-[#E2E8F0] text-[#334155] hover:border-[#1E293B]'
           }`}
           data-testid={`quiz-option-${opt}`}
         >
@@ -275,12 +277,12 @@ function KeyboardQuiz({ options, selected, onSelect }) {
   );
 }
 
-// "--€ Main LessonPage "--------------------------------------------------------€
+// ─── Main LessonPage ────────────────────────────────────────────────────────
 export default function LessonPage() {
   const { lessonId } = useParams();
   const navigate = useNavigate();
   const { user, updateUser } = useAuth();
-  const { isJunior, headingFont, isJunior: jr } = useGradeTheme();
+  const { isJunior, headingFont } = useGradeTheme();
   const { incrementQuizCount } = useAppStore();
   const disability = user?.disability_type || "prefer_not_to_say";
   const isMultiple = disability === "multiple";
@@ -367,7 +369,7 @@ export default function LessonPage() {
         setLesson(data.lesson);
         // Cache this lesson for offline access
         cacheLessons([data.lesson]).catch(() => {});
-        if ((effectiveVisual || effectiveDyslexia || disabilityProfile.autoRead) && data.lesson?.introduction) {
+        if ((effectiveVisual || effectiveDyslexia || disabilityProfile.autoRead) && !isTTSActive && data.lesson?.introduction) {
           setTimeout(() => speak(`Lesson: ${data.lesson.title}. ${data.lesson.introduction}`), 500);
         }
       } catch (err) {
@@ -377,7 +379,7 @@ export default function LessonPage() {
           const found = cached.find(l => l.id === lessonId);
           if (found) {
             setLesson(found);
-            if ((effectiveVisual || effectiveDyslexia || disabilityProfile.autoRead) && found?.introduction) {
+            if ((effectiveVisual || effectiveDyslexia || disabilityProfile.autoRead) && !isTTSActive && found?.introduction) {
               setTimeout(() => speak(`Lesson: ${found.title}. ${found.introduction}`), 500);
             }
             return;
@@ -465,11 +467,10 @@ export default function LessonPage() {
           toast("📶 Offline — quiz saved. Will sync when back online.", { duration: 5000 });
         } catch {}
       }
-      // Still show results with a dummy score so the student isn't stuck
-      const totalQs = lesson?.quiz?.length || 0;
-      const correctCount = Object.values(answers).filter(
-        (ans, i) => ans === lesson?.quiz?.[i]?.correct_answer
-      ).length;
+      // Still show results with local calculation so the student isn't stuck
+      const quizList = lesson?.quiz || [];
+      const totalQs = quizList.length;
+      const correctCount = quizList.filter((q) => answers[q.id] === q.correct_answer).length;
       setResult({ score: totalQs > 0 ? Math.round((correctCount / totalQs) * 100) : 0, correct: correctCount, total: totalQs, xp_gained: 0, streak: 0, new_achievements: [] });
       setPhase("results");
     }
@@ -510,7 +511,7 @@ export default function LessonPage() {
     vibrate('click');
     playFeedback('click');
     if (effectiveVisual) speak(`Selected: ${answer}`);
-  }, [disability]);
+  }, [effectiveVisual]);
 
   // Use refs so voice callbacks always read latest state (no stale closure)
   const phaseRef = useRef(phase);
@@ -533,7 +534,7 @@ export default function LessonPage() {
         if (nextIdx < quiz_.length) {
           setCurrentQ(nextIdx); setSelected(null);
           if (effectiveVisual) speak(quiz_[nextIdx]?.question || "");
-        } else { submitQuiz(); }
+        } else { submitQuizRef.current && submitQuizRef.current(); }
       }
     } else if (cmd === 'prev') {
       if (p === 'quiz' && qIdx > 0) {
@@ -551,7 +552,7 @@ export default function LessonPage() {
       const options = q_.options || [];
       if (options[arg] !== undefined) handleAnswer(q_.id, options[arg]);
     }
-  }, [effectiveVisual, handleAnswer]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [effectiveVisual, handleAnswer]);
 
   // Auto-read for Visual Independence
   useEffect(() => {
@@ -564,8 +565,8 @@ export default function LessonPage() {
 
   if (loading || !lesson) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#118AB2] border-t-transparent rounded-full animate-spin" />
+      <div className={`min-h-screen flex items-center justify-center ${isJunior ? "bg-[#FDFAF5]" : "bg-[#F8F9FB]"}`}>
+        <div className="w-12 h-12 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
@@ -576,27 +577,27 @@ export default function LessonPage() {
   // Disability banner config
   const adaptationTip = getAdaptationText(lesson, disability);
   const banners = {
-    dyslexia:  { bg: "bg-[#FFD166]/20", text: "text-[#b8860b]",  msg: "📖 Dyslexia-friendly mode — short sentences, highlighted keywords, audio support" },
-    visual:    { bg: "bg-[#118AB2]/10", text: "text-[#118AB2]",  msg: "🔊 Text-to-speech active — content will be read aloud automatically" },
-    hearing:   { bg: "bg-[#06D6A0]/10", text: "text-[#065f46]",  msg: "👁️ Visual learning mode — all content shown as visual steps, no audio needed" },
-    motor:     { bg: "bg-[#06D6A0]/10", text: "text-[#06D6A0]",  msg: "⌨️ Keyboard mode active — press number keys 1-4 to select quiz answers" },
-    cognitive: { bg: "bg-[#FFD166]/20", text: "text-[#b8860b]",  msg: "🧠 Step-by-step mode — content broken into small, easy steps with hints available" },
-    speech:    { bg: "bg-[#C8B6FF]/20", text: "text-[#7c3aed]",  msg: "✅ Text-only mode — all interactions are text-based, no speaking required" },
-    multiple:  { bg: "bg-[#f0f4ff]",    text: "text-[#4338ca]",  msg: "♿ Multiple Needs mode — dyslexia font + large targets + visual steps + captions combined" },
+    dyslexia:  { bg: "bg-[#FEF3C7]", text: "text-[#92400E]",  msg: "📖 Dyslexia-friendly mode — short sentences, highlighted keywords, audio support" },
+    visual:    { bg: "bg-[#EEF2FF]", text: "text-[#4F46E5]",  msg: "🔊 Text-to-speech active — content will be read aloud automatically" },
+    hearing:   { bg: "bg-[#CCFBF1]", text: "text-[#0F766E]",  msg: "👁️ Visual learning mode — all content shown as visual steps, no audio needed" },
+    motor:     { bg: "bg-[#CCFBF1]", text: "text-[#0F766E]",  msg: "⌨️ Keyboard mode active — press number keys 1-4 to select quiz answers" },
+    cognitive: { bg: "bg-[#FEF3C7]", text: "text-[#92400E]",  msg: "🧠 Step-by-step mode — content broken into small, easy steps with hints available" },
+    speech:    { bg: "bg-[#EDE9FE]", text: "text-[#7C3AED]",  msg: "✅ Text-only mode — all interactions are text-based, no speaking required" },
+    multiple:  { bg: "bg-[#EEF2FF]", text: "text-[#4F46E5]",  msg: "♿ Multiple Needs mode — dyslexia font + large targets + visual steps + captions combined" },
   };
   const banner = banners[disability];
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]" data-testid="lesson-page">
+    <div className={`min-h-screen ${isJunior ? "bg-[#FDFAF5]" : "bg-[#F8F9FB]"}`} data-testid="lesson-page">
       {showConfetti && <Confetti recycle={false} numberOfPieces={300} onConfettiComplete={() => setShowConfetti(false)} aria-hidden="true" />}
 
       {/* Header */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]" aria-label="Lesson navigation">
+      <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-2 border-[#1E293B]" aria-label="Lesson navigation">
         <div className="max-w-4xl mx-auto px-6 h-14 flex items-center justify-between">
-          <Link to="/dashboard" className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A]" data-testid="lesson-back-link" aria-label="Back to Dashboard">
+          <Link to="/dashboard" className="flex items-center gap-2 text-[#334155] hover:text-[#0F172A] font-semibold" data-testid="lesson-back-link" aria-label="Back to Dashboard">
             <ArrowLeft className="w-5 h-5" aria-hidden="true" /> Dashboard
           </Link>
-          <Badge className={`border-2 ${isJunior ? "bg-[#118AB2]/10 text-[#118AB2] border-[#118AB2]" : "bg-indigo-500/10 text-indigo-600 border-indigo-500/40"}`}>
+          <Badge className="border-2 bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]">
             {lesson.subject === 'mathematics' ? 'Math' : lesson.subject} · {lesson.grade?.replace("_", " ")}
           </Badge>
         </div>
@@ -604,14 +605,14 @@ export default function LessonPage() {
 
       {/* Disability mode banner */}
       {banner && (
-        <div className={`${banner.bg} px-6 py-2.5 text-center`}>
+        <div className={`${banner.bg} px-6 py-2.5 text-center border-b border-[#E2E8F0]`}>
           <p className={`text-sm font-semibold ${banner.text}`}>{banner.msg}</p>
         </div>
       )}
 
       <main id="main-content" className="max-w-4xl mx-auto px-6 py-8">
 
-        {/* "-€ LEARN PHASE "-€ */}
+        {/* ─── LEARN PHASE ─── */}
         {phase === "learn" && (
           <div className="space-y-6" data-testid="lesson-learn-phase">
             <div className="flex items-start justify-between gap-4">
@@ -627,12 +628,12 @@ export default function LessonPage() {
                     value={translateLang}
                     onChange={e => handleTranslate(e.target.value)}
                     disabled={translating}
-                    className="h-8 pl-7 pr-2 text-xs font-bold border-2 border-[#0F172A] rounded-lg bg-white appearance-none cursor-pointer disabled:opacity-50"
+                    className="h-9 pl-7 pr-3 text-xs font-bold border-2 border-[#1E293B] rounded-lg bg-white text-[#0F172A] appearance-none cursor-pointer disabled:opacity-50"
                     aria-label="Translate lesson"
                   >
                     {TRANSLATE_LANGS.map(l => <option key={l.code} value={l.code}>{l.label}</option>)}
                   </select>
-                  <Globe className="absolute left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#64748B] pointer-events-none" />
+                  <Globe className="absolute left-1.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-[#64748B] pointer-events-none" aria-hidden="true" />
                 </div>
               </div>
             </div>
@@ -640,13 +641,13 @@ export default function LessonPage() {
             {/* Learning DNA personalisation badge */}
             {dna.learning_style && dna.content_complexity && (
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#C8B6FF]/20 border border-[#C8B6FF] text-[#7c3aed]">
+                <span className="text-xs font-bold px-3 py-1 rounded-full bg-[#EDE9FE] border border-[#7C3AED]/40 text-[#7C3AED]">
                   🧬 Personalised for your learning style: {dna.learning_style}
                 </span>
                 <span className={`text-xs font-bold px-3 py-1 rounded-full border ${
-                  dna.content_complexity === 'high' ? 'bg-[#06D6A0]/10 border-[#06D6A0] text-[#065f46]' :
-                  dna.content_complexity === 'low'  ? 'bg-[#FFD166]/10 border-[#FFD166] text-[#b8860b]' :
-                  'bg-[#118AB2]/10 border-[#118AB2] text-[#118AB2]'
+                  dna.content_complexity === 'high' ? 'bg-[#CCFBF1] border-[#0D9488] text-[#0F766E]' :
+                  dna.content_complexity === 'low'  ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E]' :
+                  'bg-[#EEF2FF] border-[#4F46E5] text-[#4F46E5]'
                 }`}>
                   {dna.content_complexity === 'high' ? '🚀 Advanced level' : dna.content_complexity === 'low' ? '🌱 Foundation level' : '📗 Standard level'}
                 </span>
@@ -654,28 +655,28 @@ export default function LessonPage() {
             )}
 
             {lesson.key_concepts?.length > 0 && (
-              <div className="neura-card p-6 bg-[#06D6A0]/5">
-                <div className="flex items-center gap-2 mb-3"><Target className="w-5 h-5 text-[#06D6A0]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Learning Objectives</h2></div>
-                <ul className="space-y-2">{lesson.key_concepts.map((obj, i) => (<li key={i} className="flex gap-2 text-[#334155]"><span className="text-[#06D6A0] font-bold">✓</span>{obj}</li>))}</ul>
+              <div className="neura-card p-6 bg-[#CCFBF1]">
+                <div className="flex items-center gap-2 mb-3"><Target className="w-5 h-5 text-[#0D9488]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Learning Objectives</h2></div>
+                <ul className="space-y-2">{lesson.key_concepts.map((obj, i) => (<li key={i} className="flex gap-2 text-[#334155]"><span className="text-[#0D9488] font-bold">✓</span>{obj}</li>))}</ul>
               </div>
             )}
 
             {/* Introduction */}
-            <div className="neura-card p-6 bg-[#118AB2]/5">
+            <div className="neura-card p-6 bg-[#EEF2FF]">
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5 text-[#118AB2]" />
+                  <BookOpen className="w-5 h-5 text-[#4F46E5]" />
                   <h2 className="font-bold text-[#0F172A]" style={headingFont}>Introduction</h2>
                 </div>
                 {effectiveVisual && <ReadAloudBtn text={lesson.introduction} label="Read" />}
               </div>
-              <p className="text-[#334155] text-lg leading-relaxed">{displayIntro}</p>
+              <p className="text-[#0F172A] text-lg leading-relaxed">{displayIntro}</p>
             </div>
 
             {/* Video Lesson Section */}
             <section className="space-y-4">
               <div className="flex items-center gap-2">
-                <PlayCircle className="w-5 h-5 text-[#118AB2]" />
+                <PlayCircle className="w-5 h-5 text-[#4F46E5]" />
                 <h2 className="font-bold text-[#0F172A]" style={headingFont}>Video Lesson</h2>
               </div>
               <VideoPlayer topic={lesson.title} videoUrl={lesson.video_url} disability={disability} lessonContent={[lesson.introduction, lesson.explanation].filter(Boolean).join("\n\n")} />
@@ -685,7 +686,7 @@ export default function LessonPage() {
             <div className="neura-card p-6">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-2">
-                  <Brain className="w-5 h-5 text-[#C8B6FF]" />
+                  <Brain className="w-5 h-5 text-[#7C3AED]" />
                   <h2 className="font-bold text-[#0F172A]" style={headingFont}>
                     {dna.explanation_style === "narrative" ? "The Story So Far" : "Let's Learn"}
                   </h2>
@@ -694,12 +695,12 @@ export default function LessonPage() {
               </div>
 
               {/* Learning DNA Adaptation Banner */}
-              <div className="mb-6 p-4 bg-slate-900 rounded-xl text-white border-b-4 border-[#118AB2]">
+              <div className="mb-6 p-4 bg-[#0F172A] rounded-xl text-white border-b-4 border-[#4F46E5]">
                 <div className="flex items-center gap-2 mb-1">
-                  <Sparkles className="w-4 h-4 text-[#FFD166]" />
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#FFD166]">Neural Twin Adaptation</span>
+                  <Sparkles className="w-4 h-4 text-[#FBBF24]" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#FBBF24]">Neural Twin Adaptation</span>
                 </div>
-                <p className="text-xs font-bold opacity-90">
+                <p className="text-xs font-bold text-slate-100">
                   {dna.learning_style === 'visual' ? '🎨 Prioritizing visual models for your profile.' :
                    dna.learning_style === 'audio' ? '🔊 Optimizing for auditory learning flow.' :
                    dna.learning_style === 'interactive' ? '🕹️ Building an experimental learning path.' :
@@ -715,10 +716,10 @@ export default function LessonPage() {
               {/* 2. DNA: INTERACTIVE Learner */}
               {dna.learning_style === "interactive" && !effectiveDyslexia && !effectiveHearing && (
                 <div className="space-y-6">
-                   <div className="p-5 bg-[#06D6A0]/10 border-2 border-dashed border-[#06D6A0] rounded-2xl text-center">
-                     <p className="font-bold text-[#065f46] mb-3">Experimental Challenge</p>
+                   <div className="p-5 bg-[#CCFBF1]/60 border-2 border-dashed border-[#0D9488] rounded-2xl text-center">
+                     <p className="font-bold text-[#0F766E] mb-3">Experimental Challenge</p>
                      <p className="text-sm text-[#334155] mb-4">Can you find the core idea in the text below? Click it once you find it!</p>
-                     <p className="p-4 bg-white rounded-lg border-2 border-[#e2e8f0] cursor-pointer hover:border-[#06D6A0]" onClick={() => trackInteraction()}>
+                     <p className="p-4 bg-white rounded-lg border-2 border-[#E2E8F0] cursor-pointer hover:border-[#0D9488]" onClick={() => trackInteraction()}>
                        {displayExplanation.split(". ")[0]}...
                      </p>
                    </div>
@@ -729,12 +730,12 @@ export default function LessonPage() {
               {/* 3. DNA: AUDIO Learner */}
               {dna.learning_style === "audio" && disability !== "dyslexia" && disability !== "hearing" && (
                 <div className="space-y-4">
-                  <div className="flex flex-col items-center p-8 bg-[#118AB2]/5 rounded-2xl border-2 border-[#118AB2]">
-                    <Volume2 className="w-12 h-12 text-[#118AB2] mb-3 animate-bounce" />
-                    <p className="text-center font-bold text-[#118AB2]">Listen to the rhythmic explanation</p>
+                  <div className="flex flex-col items-center p-8 bg-[#EEF2FF] rounded-2xl border-2 border-[#4F46E5]">
+                    <Volume2 className="w-12 h-12 text-[#4F46E5] mb-3 animate-bounce" />
+                    <p className="text-center font-bold text-[#4F46E5] mb-2">Listen to the rhythmic explanation</p>
                     <ReadAloudBtn text={displayExplanation} label="Play Master Audio" />
                   </div>
-                  <p className="text-[#334155] text-lg leading-relaxed opacity-60 italic">"{displayExplanation.slice(0, 100)}..."</p>
+                  <p className="text-[#334155] text-lg leading-relaxed italic">"{displayExplanation.slice(0, 100)}..."</p>
                 </div>
               )}
 
@@ -751,8 +752,8 @@ export default function LessonPage() {
                     <StepByStep steps={displayExplanation.split(". ").filter(s => s.trim().length > 5).map(s => s.trim() + (s.endsWith(".") ? "" : "."))} />
                   ) : dna.explanation_style === "narrative" ? (
                     <div className="space-y-4">
-                      <div className="p-4 bg-[#118AB2]/5 rounded-xl border-l-4 border-[#118AB2]">
-                        <p className="text-[#334155] text-lg leading-relaxed italic">"{ displayExplanation.split('.')[0] }."</p>
+                      <div className="p-4 bg-[#EEF2FF] rounded-xl border-l-4 border-[#4F46E5]">
+                        <p className="text-[#0F172A] text-lg leading-relaxed italic">"{ displayExplanation.split('.')[0] }."</p>
                       </div>
                       <p className="text-[#334155] text-lg leading-relaxed">{displayExplanation}</p>
                     </div>
@@ -760,8 +761,8 @@ export default function LessonPage() {
                     <div className="space-y-3">
                       <p className="text-[#334155] text-lg leading-relaxed">{displayExplanation}</p>
                       {lesson.real_life_example && (
-                        <div className="p-4 bg-[#06D6A0]/10 rounded-xl border border-[#06D6A0]">
-                          <p className="text-xs font-bold text-[#065f46] mb-1">Advanced Application</p>
+                        <div className="p-4 bg-[#CCFBF1] rounded-xl border border-[#0D9488]">
+                          <p className="text-xs font-bold text-[#0F766E] mb-1">Advanced Application</p>
                           <p className="text-sm text-[#334155]">{lesson.real_life_example}</p>
                         </div>
                       )}
@@ -774,13 +775,13 @@ export default function LessonPage() {
             </div>
 
             {lesson.real_life_example && (
-              <div className="neura-card p-4 bg-[#118AB2]/5"><p className="text-sm font-bold text-[#118AB2] mb-1">Real-Life Example</p><p className="text-[#334155]">{lesson.real_life_example}</p></div>
+              <div className="neura-card p-4 bg-[#EEF2FF]"><p className="text-sm font-bold text-[#4F46E5] mb-1">Real-Life Example</p><p className="text-[#334155]">{lesson.real_life_example}</p></div>
             )}
 
             {/* Examples */}
-            <div className="neura-card p-6 bg-[#FFD166]/10">
+            <div className="neura-card p-6 bg-[#FEF3C7]/45">
               <div className="flex items-center gap-2 mb-3">
-                <Sparkles className="w-5 h-5 text-[#FFD166]" />
+                <Sparkles className="w-5 h-5 text-[#D97706]" />
                 <h2 className="font-bold text-[#0F172A]" style={headingFont}>
                   {effectiveCognitive ? "Try This Example" : "Examples"}
                 </h2>
@@ -790,9 +791,9 @@ export default function LessonPage() {
               {effectiveCognitive ? (
                 <div className="space-y-4">
                   {lesson.examples?.[0] && (
-                    <div className="p-5 bg-white rounded-xl border-2 border-[#FFD166]">
+                    <div className="p-5 bg-white rounded-xl border-2 border-[#D97706]">
                       <p className="font-bold text-[#0F172A] text-xl mb-2">{lesson.examples[0].problem}</p>
-                      <p className="text-[#118AB2] font-bold text-lg">✅ Answer: {lesson.examples[0].answer}</p>
+                      <p className="text-[#0D9488] font-bold text-lg">✅ Answer: {lesson.examples[0].answer}</p>
                       <p className="text-[#334155] mt-2 text-base">{lesson.examples[0].explanation}</p>
                     </div>
                   )}
@@ -802,11 +803,11 @@ export default function LessonPage() {
                 /* Hearing: visual cards with emoji */
                 <div className="space-y-3">
                   {lesson.examples?.map((ex, i) => (
-                    <div key={i} className="p-4 bg-white rounded-xl border-2 border-[#0F172A] flex items-start gap-3">
+                    <div key={i} className="p-4 bg-white rounded-xl border-2 border-[#1E293B] flex items-start gap-3">
                       <span className="text-2xl shrink-0">{lesson.subject === "mathematics" ? "📐" : "🔬"}</span>
                       <div>
                         <p className="font-bold text-[#0F172A] text-lg">{ex.problem}</p>
-                        <p className="text-[#118AB2] font-bold mt-1">✅ {ex.answer}</p>
+                        <p className="text-[#0D9488] font-bold mt-1">✅ {ex.answer}</p>
                         <p className="text-[#334155] text-sm mt-1">{ex.explanation}</p>
                       </div>
                     </div>
@@ -816,9 +817,9 @@ export default function LessonPage() {
                 /* Default: standard examples */
                 <div className="space-y-4">
                   {lesson.examples?.map((ex, i) => (
-                    <div key={i} className="p-4 bg-white rounded-xl border-2 border-[#0F172A]">
+                    <div key={i} className="p-4 bg-white rounded-xl border-2 border-[#1E293B]">
                       <p className="font-bold text-[#0F172A] text-lg">{ex.problem}</p>
-                      <p className="text-[#118AB2] font-bold mt-1">Answer: {ex.answer}</p>
+                      <p className="text-[#4F46E5] font-bold mt-1">Answer: {ex.answer}</p>
                       <p className="text-[#334155] text-sm mt-1">{ex.explanation}</p>
                     </div>
                   ))}
@@ -827,25 +828,25 @@ export default function LessonPage() {
             </div>
 
             {lesson.activity && (
-              <div className="neura-card p-6 bg-[#118AB2]/5">
-                <div className="flex items-center gap-2 mb-3"><PenLine className="w-5 h-5 text-[#118AB2]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Interactive Activity</h2></div>
+              <div className="neura-card p-6 bg-[#EEF2FF]">
+                <div className="flex items-center gap-2 mb-3"><PenLine className="w-5 h-5 text-[#4F46E5]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Interactive Activity</h2></div>
                 <p className="text-[#334155]">{lesson.activity}</p>
               </div>
             )}
 
             {lesson.flashcards?.length > 0 && (
               <div className="neura-card p-6">
-                <div className="flex items-center gap-2 mb-4"><StickyNote className="w-5 h-5 text-[#FFD166]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Flashcards</h2></div>
+                <div className="flex items-center gap-2 mb-4"><StickyNote className="w-5 h-5 text-[#D97706]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Flashcards</h2></div>
                 <FlashcardDeck cards={lesson.flashcards} disability={disability} />
               </div>
             )}
 
             {lesson.revision_notes && (
-              <div className="neura-card p-6 bg-[#f8fafc]"><div className="flex items-center gap-2 mb-3"><RefreshCw className="w-5 h-5 text-[#64748B]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Revision Notes</h2></div><pre className="text-sm text-[#334155] whitespace-pre-wrap font-sans">{lesson.revision_notes}</pre></div>
+              <div className="neura-card p-6 bg-[#EEF2FF]"><div className="flex items-center gap-2 mb-3"><RefreshCw className="w-5 h-5 text-[#64748B]" /><h2 className="font-bold text-[#0F172A]" style={headingFont}>Revision Notes</h2></div><pre className="text-sm text-[#334155] whitespace-pre-wrap font-sans">{lesson.revision_notes}</pre></div>
             )}
 
             {adaptationTip && (
-              <div className="neura-card p-4 bg-[#f1f5f9]"><p className="text-xs font-bold text-[#64748B] mb-1">Accessibility tip for your profile:</p><p className="text-sm text-[#334155]">♿ {adaptationTip}</p></div>
+              <div className="neura-card p-4 bg-[#EEF2FF]"><p className="text-xs font-bold text-[#64748B] mb-1">Accessibility tip for your profile:</p><p className="text-sm text-[#334155]">♿ {adaptationTip}</p></div>
             )}
 
             <button
@@ -853,9 +854,7 @@ export default function LessonPage() {
                 setPhase("quiz");
                 if (effectiveVisual || effectiveDyslexia) speak("Quiz time! Listen to each question carefully.");
               }}
-              className={`neura-btn text-lg w-full ${effectiveMotor ? 'h-20 text-xl' : 'h-14'} ${
-                isJunior ? "bg-[#06D6A0] text-[#0F172A]" : "bg-indigo-600 text-white"
-              }`}
+              className={`neura-btn text-lg w-full ${effectiveMotor ? 'h-20 text-xl' : 'h-14'} bg-[#4F46E5] text-white border-[#1E293B]`}
               data-testid="start-quiz-btn"
             >
               <Trophy className="w-5 h-5" /> {isJunior ? "Take the Quiz! 🏆" : "Start Quiz"}
@@ -863,7 +862,7 @@ export default function LessonPage() {
           </div>
         )}
 
-        {/* "-€ QUIZ PHASE "-€ */}
+        {/* ─── QUIZ PHASE ─── */}
         {phase === "quiz" && currentQuestion && (
           <div className="space-y-6" data-testid="lesson-quiz-phase">
             <div className="flex items-center justify-between">
@@ -873,27 +872,27 @@ export default function LessonPage() {
               <div className="flex items-center gap-2">
                 {lesson.quiz_difficulty && (
                   <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                    lesson.quiz_difficulty === 'advanced'   ? 'bg-emerald-50 border-emerald-300 text-emerald-700' :
-                    lesson.quiz_difficulty === 'foundation' ? 'bg-amber-50 border-amber-300 text-amber-700' :
-                    'bg-sky-50 border-sky-300 text-sky-700'
+                    lesson.quiz_difficulty === 'advanced'   ? 'bg-[#CCFBF1] border-[#0D9488] text-[#0F766E]' :
+                    lesson.quiz_difficulty === 'foundation' ? 'bg-[#FEF3C7] border-[#D97706] text-[#92400E]' :
+                    'bg-[#EEF2FF] border-[#4F46E5] text-[#4F46E5]'
                   }`}>
                     {lesson.quiz_difficulty === 'advanced' ? '🚀 Advanced' : lesson.quiz_difficulty === 'foundation' ? '🌱 Foundation' : '📗 Standard'}
                   </span>
                 )}
-                <Badge className="bg-[#C8B6FF] text-[#0F172A] border-2 border-[#0F172A]">Quiz</Badge>
+                <Badge className="bg-[#EDE9FE] text-[#7C3AED] border-2 border-[#1E293B]">Quiz</Badge>
                 {effectiveVisual && (
                   <ReadAloudBtn text={currentQuestion.question} label="Read question" />
                 )}
               </div>
             </div>
             {lesson.quiz_note && (
-              <p className="text-xs text-[#6B7280] bg-[#f8fafc] px-3 py-1.5 rounded-lg border border-[#e2e8f0]">
+              <p className="text-xs text-[#64748B] bg-[#EEF2FF] px-3 py-1.5 rounded-lg border border-[#E2E8F0]">
                 🧬 {lesson.quiz_note}
               </p>
             )}
             <Progress
               value={((currentQ + 1) / quiz.length) * 100}
-              className="h-3 bg-[#e2e8f0]"
+              className="h-3 bg-[#E2E8F0]"
               role="progressbar"
               aria-valuenow={currentQ + 1}
               aria-valuemin={1}
@@ -912,13 +911,13 @@ export default function LessonPage() {
               </p>
               {/* Foundation hint */}
               {currentQuestion.hint && (
-                <div className="mb-4 px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-700 font-medium">
+                <div className="mb-4 px-3 py-2 rounded-lg bg-[#FEF3C7] border border-[#D97706] text-xs text-[#92400E] font-medium">
                   💡 {currentQuestion.hint}
                 </div>
               )}
               {/* Advanced challenge badge */}
               {currentQuestion.challenge && (
-                <div className="mb-4 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 font-bold inline-flex items-center gap-1">
+                <div className="mb-4 px-3 py-1.5 rounded-lg bg-[#CCFBF1] border border-[#0D9488] text-xs text-[#0F766E] font-bold inline-flex items-center gap-1">
                   🚀 Challenge Question
                 </div>
               )}
@@ -941,13 +940,13 @@ export default function LessonPage() {
                       onClick={() => handleAnswer(currentQuestion.id, opt)}
                       className={`w-full p-5 rounded-xl border-2 text-left text-lg font-semibold transition-all flex items-center gap-3 ${
                         selected === opt
-                          ? 'border-[#06D6A0] bg-[#06D6A0]/10 text-[#0F172A]'
-                          : 'border-[#e2e8f0] text-[#334155] hover:border-[#FFD166] hover:bg-[#FFD166]/10'
+                          ? 'border-[#0D9488] bg-[#CCFBF1] text-[#0F172A]'
+                          : 'border-[#E2E8F0] text-[#334155] hover:border-[#D97706] hover:bg-[#FEF3C7]/40'
                       }`}
                       data-testid={`quiz-option-${opt}`}
                     >
                       <span className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shrink-0 ${
-                        selected === opt ? 'bg-[#06D6A0] text-white' : 'bg-[#f1f5f9] text-[#64748B]'
+                        selected === opt ? 'bg-[#0D9488] text-white' : 'bg-[#EEF2FF] text-[#64748B]'
                       }`}>
                         {selected === opt ? "✓" : String.fromCharCode(65 + i)}
                       </span>
@@ -966,8 +965,8 @@ export default function LessonPage() {
                       onClick={() => handleAnswer(currentQuestion.id, opt)}
                       className={`w-full p-4 rounded-xl border-2 text-left text-lg font-semibold transition-all ${
                         selected === opt
-                          ? 'border-[#118AB2] bg-[#118AB2]/10 text-[#118AB2] shadow-[3px_3px_0px_#118AB2]'
-                          : 'border-[#e2e8f0] text-[#334155] hover:border-[#0F172A]'
+                          ? 'border-[#4F46E5] bg-[#EEF2FF] text-[#4F46E5] shadow-[3px_3px_0px_#4F46E5]'
+                          : 'border-[#E2E8F0] text-[#334155] hover:border-[#1E293B]'
                       }`}
                       data-testid={`quiz-option-${opt}`}
                     >
@@ -991,10 +990,8 @@ export default function LessonPage() {
               )}
               <button
                 onClick={nextQuestion}
-                disabled={!selected && !effectiveVisual}
-                className={`neura-btn text-lg disabled:opacity-40 ${currentQ > 0 ? 'flex-1' : 'w-full'} ${effectiveMotor ? 'h-20 text-xl' : 'h-14'} ${
-                  isJunior ? "bg-[#118AB2] text-white" : "bg-indigo-600 text-white"
-                }`}
+                disabled={!selected && !effectiveVisual && !effectiveMotor}
+                className={`neura-btn text-lg disabled:opacity-40 ${currentQ > 0 ? 'flex-1' : 'w-full'} ${effectiveMotor ? 'h-20 text-xl' : 'h-14'} bg-[#4F46E5] text-white border-[#1E293B]`}
                 data-testid="quiz-next-btn"
               >
                 {currentQ < quiz.length - 1 ? <>Next <ArrowRight className="w-5 h-5" /></> : <>Submit Quiz <Check className="w-5 h-5" /></>}
@@ -1003,30 +1000,30 @@ export default function LessonPage() {
           </div>
         )}
 
-        {/* "-€ RESULTS PHASE "-€ */}
+        {/* ─── RESULTS PHASE ─── */}
         {phase === "results" && result && (
           <div className="text-center space-y-6" data-testid="lesson-results-phase">
-            <div className={`neura-card p-8 ${result.score >= 70 ? 'bg-[#06D6A0]/10' : 'bg-[#FFD166]/10'}`}>
+            <div className={`neura-card p-8 ${result.score >= 70 ? 'bg-[#CCFBF1]' : 'bg-[#FEF3C7]/60'}`}>
               <div className="text-6xl mb-4" aria-hidden="true">
                 {result.score >= 80 ? "🎉" : result.score >= 70 ? "💛" : "💪"}
               </div>
               <h2 className={`font-bold text-[#0F172A] mb-2 ${isJunior ? "text-3xl" : "text-2xl"}`} style={headingFont}>
                 {result.score >= 80 ? (isJunior ? "Amazing Job! 🎉" : "Excellent Result") : result.score >= 70 ? (isJunior ? "Well Done! 💛" : "Good Work") : (isJunior ? "Keep Trying! 💪" : "Keep Practising")}
               </h2>
-              <p className="text-5xl font-bold text-[#118AB2] mb-4" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="quiz-score">
+              <p className="text-5xl font-bold text-[#4F46E5] mb-4" style={{ fontFamily: 'Fredoka, sans-serif' }} data-testid="quiz-score">
                 {result.score}%
               </p>
               <div className="flex justify-center gap-6 text-[#334155]">
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-[#06D6A0]">{result.correct}</p>
+                  <p className="text-2xl font-bold text-[#0D9488]">{result.correct}</p>
                   <p className="text-sm font-bold">Correct</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-[#EF476F]">{result.total - result.correct}</p>
+                  <p className="text-2xl font-bold text-[#E11D48]">{result.total - result.correct}</p>
                   <p className="text-sm font-bold">Incorrect</p>
                 </div>
                 <div className="text-center">
-                  <p className="text-2xl font-bold text-[#FFD166]">+{result.xp_gained}</p>
+                  <p className="text-2xl font-bold text-[#D97706]">+{result.xp_gained}</p>
                   <p className="text-sm font-bold">XP Earned</p>
                 </div>
               </div>
@@ -1034,11 +1031,11 @@ export default function LessonPage() {
                 <div className="mt-4 flex items-center justify-center gap-2 text-sm text-[#64748B]">
                   <RefreshCw className="w-4 h-4" />
                   <span>Next review: {new Date(nextReviewDate).toLocaleDateString()}</span>
-                  {result.interval_days && <span className="font-bold text-[#118AB2]">({result.interval_days} days)</span>}
+                  {result.interval_days && <span className="font-bold text-[#4F46E5]">({result.interval_days} days)</span>}
                 </div>
               )}
-              {effectiveVisual && (
-                <div className="mt-4">
+              {(effectiveVisual || effectiveDyslexia) && (
+                <div className="mt-4 flex justify-center">
                   <ReadAloudBtn
                     text={`You scored ${result.score} percent. You got ${result.correct} out of ${result.total} correct. You earned ${result.xp_gained} XP.`}
                     label="Read results"
@@ -1049,16 +1046,16 @@ export default function LessonPage() {
 
             {/* DNA Adaptation callout — shows exactly what changed */}
             {dna.content_complexity && (
-              <div className="neura-card p-4 bg-gradient-to-r from-[#f5f0ff] to-[#eef9f6] border border-[#C8B6FF]/60">
+              <div className="neura-card p-4 bg-gradient-to-r from-[#EDE9FE] to-[#CCFBF1] border border-[#7C3AED]/40">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-base">🧬</span>
-                  <p className="font-bold text-sm text-[#5b21b6]">Your Learning Twin has updated</p>
-                  <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse" style={{ background: "rgba(6,214,160,0.15)", color: "#047857", border: "1px solid rgba(6,214,160,0.4)" }}>● LIVE</span>
+                  <span className="text-base" aria-hidden="true">🧬</span>
+                  <p className="font-bold text-sm text-[#7C3AED]">Your Learning Twin has updated</p>
+                  <span className="ml-auto text-[10px] font-bold px-2 py-0.5 rounded-full animate-pulse" style={{ background: "#CCFBF1", color: "#0F766E", border: "1px solid #0D9488" }}>● LIVE</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div className="rounded-lg p-2 text-center border bg-violet-50 border-violet-200">
-                    <p className="font-bold text-sm text-violet-700 capitalize">{dna.learning_style || 'visual'}</p>
-                    <p className="text-[10px] text-[#6B7280] uppercase tracking-wider mt-0.5">Style</p>
+                    <p className="font-bold text-sm text-violet-900 capitalize">{dna.learning_style || 'visual'}</p>
+                    <p className="text-[10px] text-[#64748B] uppercase tracking-wider mt-0.5">Style</p>
                   </div>
                   <div className={`rounded-lg p-2 text-center border ${
                     dna.content_complexity === 'high' ? 'bg-emerald-50 border-emerald-200' :
@@ -1066,14 +1063,14 @@ export default function LessonPage() {
                     'bg-sky-50 border-sky-200'
                   }`}>
                     <p className={`font-bold text-sm capitalize ${
-                      dna.content_complexity === 'high' ? 'text-emerald-700' :
-                      dna.content_complexity === 'low'  ? 'text-amber-700' : 'text-sky-700'
+                      dna.content_complexity === 'high' ? 'text-emerald-900' :
+                      dna.content_complexity === 'low'  ? 'text-amber-900' : 'text-sky-900'
                     }`}>{dna.content_complexity || 'medium'}</p>
-                    <p className="text-[10px] text-[#6B7280] uppercase tracking-wider mt-0.5">Next Lesson</p>
+                    <p className="text-[10px] text-[#64748B] uppercase tracking-wider mt-0.5">Next Lesson</p>
                   </div>
                 </div>
-                <p className="text-xs text-[#374151] mt-2 px-1">
-                  🤖 <span className="font-semibold text-[#5b21b6]">Your next lesson will adapt:</span>{" "}
+                <p className="text-xs text-[#334155] mt-2 px-1">
+                  🤖 <span className="font-semibold text-[#7C3AED]">Your next lesson will adapt:</span>{" "}
                   {dna.content_complexity === 'high' ? 'Advanced content unlocked — deeper applications awaiting.' :
                    dna.content_complexity === 'low'  ? 'Step-by-step mode activated — we\'ll build your confidence.' :
                    `${dna.learning_style || 'visual'} layout at standard level — tuned from your ${Math.round(dna.avg_quiz_accuracy || 0)}% accuracy.`}
@@ -1090,9 +1087,9 @@ export default function LessonPage() {
                 const userAns = answers[q.id];
                 const isCorrect = userAns === q.correct_answer;
                 return (
-                  <div key={q.id} className={`neura-card p-4 border-2 ${isCorrect ? 'border-[#06D6A0] bg-[#06D6A0]/5' : 'border-[#EF476F] bg-[#EF476F]/5'}`}>
+                  <div key={q.id} className={`neura-card p-4 border-2 ${isCorrect ? 'border-[#0D9488] bg-[#CCFBF1]' : 'border-[#E11D48] bg-[#FFE4E6]/50'}`}>
                     <div className="flex items-start gap-3">
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${isCorrect ? 'bg-[#06D6A0] text-white' : 'bg-[#EF476F] text-white'}`}>
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${isCorrect ? 'bg-[#0D9488] text-white' : 'bg-[#E11D48] text-white'}`}>
                         {isCorrect ? <Check className="w-4 h-4" /> : <X className="w-4 h-4" />}
                       </div>
                       <div className="space-y-1">
@@ -1100,14 +1097,14 @@ export default function LessonPage() {
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
                           <div className="text-xs">
                             <span className="font-bold text-[#64748B] uppercase tracking-tight">Your Answer:</span>
-                            <p className={`font-semibold ${isCorrect ? 'text-[#065f46]' : 'text-[#991b1b]'}`}>
+                            <p className={`font-semibold ${isCorrect ? 'text-[#0F766E]' : 'text-[#9F1239]'}`}>
                               {userAns || "No answer provided"}
                             </p>
                           </div>
                           {!isCorrect && (
                             <div className="text-xs">
                               <span className="font-bold text-[#64748B] uppercase tracking-tight">Correct Answer:</span>
-                              <p className="font-semibold text-[#065f46]">{q.correct_answer}</p>
+                              <p className="font-semibold text-[#0F766E]">{q.correct_answer}</p>
                             </div>
                           )}
                         </div>
@@ -1126,7 +1123,7 @@ export default function LessonPage() {
               </Link>
               <button
                 onClick={() => { setPhase("learn"); setCurrentQ(0); setAnswers({}); setSelected(null); setResult(null); }}
-                className={`neura-btn bg-[#118AB2] text-white flex-1 ${effectiveMotor ? 'h-20' : 'h-14'}`}
+                className={`neura-btn bg-[#4F46E5] text-white flex-1 border-[#1E293B] ${effectiveMotor ? 'h-20' : 'h-14'}`}
                 data-testid="retry-lesson-btn"
               >
                 Try Again <ArrowRight className="w-5 h-5" />

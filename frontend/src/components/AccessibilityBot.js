@@ -149,8 +149,8 @@ export default function AccessibilityBot() {
       {/* Floating button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`fixed bottom-4 left-4 w-12 h-12 rounded-full border-2 border-[#0F172A] shadow-[3px_3px_0px_#0F172A] flex items-center justify-center z-50 transition-all ${
-          open ? "bg-[#118AB2] text-white" : "bg-white text-[#118AB2]"
+        className={`fixed bottom-4 left-4 w-12 h-12 rounded-full border-2 border-[#1E293B] shadow-[3px_3px_0px_#1E293B] flex items-center justify-center z-50 transition-all ${
+          open ? "bg-[#4F46E5] text-white" : "bg-white text-[#4F46E5]"
         }`}
         aria-label="Accessibility Bot"
         title="Accessibility Bot - voice commands"
@@ -161,22 +161,22 @@ export default function AccessibilityBot() {
       {/* Feedback toast */}
       {feedback && (
         <div className="fixed bottom-20 left-4 z-50 bg-[#0F172A] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg">
-          <Check className="w-4 h-4 text-[#06D6A0]" />
+          <Check className="w-4 h-4 text-[#0D9488]" />
           {feedback}
         </div>
       )}
 
       {/* Panel */}
       {open && (
-        <div className="fixed bottom-20 left-4 w-72 neura-card p-4 z-50 bg-white" role="dialog" aria-label="Accessibility Bot" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed bottom-20 left-4 w-72 neura-card p-4 z-50 bg-white" role="dialog" aria-modal="true" aria-label="Accessibility Bot" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <Accessibility className="w-4 h-4 text-[#118AB2]" />
+              <Accessibility className="w-4 h-4 text-[#4F46E5]" />
               <span className="text-sm font-bold text-[#0F172A]" style={{ fontFamily: "Fredoka, sans-serif" }}>
                 Accessibility Bot
               </span>
             </div>
-            <button onClick={() => setOpen(false)} className="p-1 rounded hover:bg-[#EF476F]/10 text-[#64748B]">
+            <button onClick={() => setOpen(false)} className="p-1 rounded hover:bg-[#E11D48]/10 text-[#64748B]">
               <X className="w-4 h-4" />
             </button>
           </div>
@@ -194,7 +194,7 @@ export default function AccessibilityBot() {
               <button
                 key={b.cmd}
                 onClick={() => processInput(b.cmd)}
-                className="text-xs px-2 py-2 rounded-xl border-2 border-[#e2e8f0] hover:border-[#118AB2] hover:bg-[#118AB2]/5 font-semibold text-[#334155] text-left"
+                className="text-xs px-2 py-2 rounded-xl border-2 border-[#E2E8F0] hover:border-[#4F46E5] hover:bg-[#EEF2FF] font-semibold text-[#334155] text-left"
               >
                 {b.label}
               </button>
@@ -208,11 +208,11 @@ export default function AccessibilityBot() {
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && processInput(input)}
               placeholder='Type a command...'
-              className="flex-1 text-xs border-2 border-[#e2e8f0] rounded-xl px-3 py-2 focus:outline-none focus:border-[#118AB2]"
+              className="flex-1 text-xs border-2 border-[#e2e8f0] rounded-xl px-3 py-2 focus:outline-none focus:border-[#4F46E5]"
             />
             <button
               onClick={toggleVoice}
-              className={`p-2 rounded-xl border-2 ${listening ? "border-[#EF476F] bg-[#EF476F]/10 text-[#EF476F] animate-pulse" : "border-[#e2e8f0] text-[#64748B]"}`}
+              className={`p-2 rounded-xl border-2 ${listening ? "border-[#E11D48] bg-[#FFE4E6] text-[#E11D48] animate-pulse" : "border-[#E2E8F0] text-[#64748B]"}`}
               aria-label="Voice command"
             >
               {listening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
@@ -225,7 +225,7 @@ export default function AccessibilityBot() {
               <p className="text-xs font-bold text-[#64748B]">Recent</p>
               {history.map((h, i) => (
                 <div key={i} className="flex items-center gap-2 text-xs text-[#334155]">
-                  <Check className="w-3 h-3 text-[#06D6A0] shrink-0" />
+                  <Check className="w-3 h-3 text-[#0D9488] shrink-0" />
                   <span>{h.text}</span>
                   <span className="ml-auto text-[#94a3b8]">{h.time}</span>
                 </div>

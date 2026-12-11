@@ -68,14 +68,14 @@ export default function NotificationsDropdown() {
       <button
         onClick={() => setOpen((v) => !v)}
         className={`relative p-2 rounded-xl transition-colors ${
-          isJunior ? "hover:bg-gray-100 text-[#374151]" : "hover:bg-indigo-500/10 text-[#6B7280] hover:text-[#4F46E5]"
+          isJunior ? "hover:bg-gray-100 text-[#374151]" : "hover:bg-[#4F46E5]/10 text-[#6B7280] hover:text-[#4F46E5]"
         }`}
         aria-label="Notifications"
       >
         <Bell className="w-5 h-5" />
         {unreadCount > 0 && (
           <span className={`absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center text-xs font-bold rounded-full px-1 ${
-            isJunior ? "bg-[#EF476F] text-white border-2 border-white" : "bg-red-500 text-white"
+            isJunior ? "bg-[#E11D48] text-white border-2 border-white" : "bg-red-500 text-white"
           }`}>
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
@@ -86,8 +86,8 @@ export default function NotificationsDropdown() {
       {open && (
         <div className={`absolute right-0 top-full mt-2 w-80 z-50 rounded-2xl overflow-hidden shadow-2xl ${
           isJunior
-            ? "bg-white border-[3px] border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]"
-            : "bg-[#0D1117] border border-indigo-500/20"
+            ? "bg-white border-[3px] border-[#E2E8F0] shadow-[4px_4px_0px_#0F172A]"
+            : "bg-[#0D1117] border border-[#4338CA]/20"
         }`}>
           {/* Header */}
           <div className={`flex items-center justify-between px-4 py-3 border-b ${
@@ -100,7 +100,7 @@ export default function NotificationsDropdown() {
               </span>
               {unreadCount > 0 && (
                 <span className={`text-xs font-bold px-1.5 py-0.5 rounded-full ${
-                  isJunior ? "bg-[#EF476F] text-white" : "bg-red-500/20 text-red-400"
+                  isJunior ? "bg-[#E11D48] text-white" : "bg-red-500/20 text-red-400"
                 }`}>
                   {unreadCount}
                 </span>
@@ -129,7 +129,7 @@ export default function NotificationsDropdown() {
           <div className="max-h-80 overflow-y-auto">
             {loading ? (
               <div className="flex items-center justify-center py-8">
-                <Loader2 className={`w-6 h-6 animate-spin ${isJunior ? "text-[#118AB2]" : "text-[#4F46E5]"}`} />
+                <Loader2 className={`w-6 h-6 animate-spin ${isJunior ? "text-[#4F46E5]" : "text-[#4F46E5]"}`} />
               </div>
             ) : notifications.length === 0 ? (
               <div className="py-8 text-center">
@@ -146,8 +146,8 @@ export default function NotificationsDropdown() {
                   className={`w-full text-left px-4 py-3 flex items-start gap-3 transition-colors border-b last:border-b-0 ${
                     !notif.read
                       ? isJunior
-                        ? "bg-[#118AB2]/5 border-[#e5e7eb]"
-                        : "bg-indigo-500/5 border-[#E5E7EB]"
+                        ? "bg-[#4F46E5]/5 border-[#e5e7eb]"
+                        : "bg-[#4F46E5]/5 border-[#E5E7EB]"
                       : isJunior
                         ? "hover:bg-gray-50 border-[#e5e7eb]"
                         : "hover:bg-white/50 border-[#E5E7EB]"
@@ -160,7 +160,7 @@ export default function NotificationsDropdown() {
                     <div className="flex items-start justify-between gap-2">
                       <p className={`text-sm font-semibold truncate ${textPrimary}`}>{notif.title}</p>
                       {!notif.read && (
-                        <span className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${isJunior ? "bg-[#118AB2]" : "bg-indigo-400"}`} />
+                        <span className={`w-2 h-2 rounded-full shrink-0 mt-1.5 ${isJunior ? "bg-[#4F46E5]" : "bg-indigo-400"}`} />
                       )}
                     </div>
                     <p className={`text-xs mt-0.5 line-clamp-2 ${textSecondary}`}>{notif.message}</p>

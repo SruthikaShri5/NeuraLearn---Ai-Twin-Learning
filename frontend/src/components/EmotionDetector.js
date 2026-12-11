@@ -20,11 +20,11 @@ const FOREHEAD    = 10;
 const CHIN        = 152;
 
 const EMOTION_COLORS = {
-  neutral:    "#118AB2",
-  happy:      "#06D6A0",
-  focused:    "#C8B6FF",
-  tired:      "#FFD166",
-  confused:   "#EF476F",
+  neutral:    "#4F46E5",
+  happy:      "#0D9488",
+  focused:    "#DDD6FE",
+  tired:      "#FCD34D",
+  confused:   "#E11D48",
   frustrated: "#FF6B35",
 };
 
@@ -350,24 +350,24 @@ export default function EmotionDetector({ onClose }) {
     return () => stopAll();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const color = EMOTION_COLORS[detectedEmotion] || "#118AB2";
+  const color = EMOTION_COLORS[detectedEmotion] || "#4F46E5";
 
   const modeLabel = mode === "mediapipe"  ? "LIVE · AI"
                   : mode === "heuristic"  ? "LIVE · Heuristic"
                   : mode === "simulated"  ? "SIM"
                   : "…";
 
-  const modeColor = mode === "mediapipe"  ? "bg-[#06D6A0]/20 text-[#06D6A0]"
-                  : mode === "heuristic"  ? "bg-[#FFD166]/20 text-[#b8860b]"
-                  : "bg-[#64748B]/20 text-[#94a3b8]";
+  const modeColor = mode === "mediapipe"  ? "bg-[#0D9488]/20 text-[#0D9488]"
+                  : mode === "heuristic"  ? "bg-[#FCD34D]/20 text-[#b8860b]"
+                  : "bg-[#64748B]/20 text-[#94A3B8]";
 
-  const dotColor  = mode === "mediapipe"  ? "bg-[#06D6A0] animate-pulse"
-                  : mode === "heuristic"  ? "bg-[#FFD166] animate-pulse"
+  const dotColor  = mode === "mediapipe"  ? "bg-[#0D9488] animate-pulse"
+                  : mode === "heuristic"  ? "bg-[#FCD34D] animate-pulse"
                   : "bg-[#64748B]";
 
   return (
     <div
-      className="fixed bottom-4 right-4 w-72 z-50 rounded-2xl overflow-hidden shadow-2xl border-2 border-[#1A1A2E] bg-white"
+      className="fixed bottom-4 right-4 w-72 z-50 rounded-2xl overflow-hidden shadow-2xl border-2 border-[#E2E8F0] bg-white"
       data-testid="emotion-detector"
       role="complementary"
       aria-label="Emotion detection panel"
@@ -375,7 +375,7 @@ export default function EmotionDetector({ onClose }) {
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-[#0F172A]">
         <div className="flex items-center gap-2">
-          <Camera className="w-4 h-4 text-[#06D6A0]" aria-hidden="true" />
+          <Camera className="w-4 h-4 text-[#0D9488]" aria-hidden="true" />
           <span className="text-sm font-bold text-white" style={{ fontFamily: "Fredoka, sans-serif" }}>
             Emotion Detector
           </span>
@@ -386,11 +386,11 @@ export default function EmotionDetector({ onClose }) {
         </div>
         <div className="flex items-center gap-1">
           {mode !== "mediapipe" && (
-            <button onClick={startCamera} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white" title="Retry" aria-label="Retry camera">
+            <button onClick={startCamera} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94A3B8] hover:text-white" title="Retry" aria-label="Retry camera">
               <RefreshCw className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
-          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94a3b8] hover:text-white" aria-label="Close emotion detector" data-testid="emotion-close-btn">
+          <button onClick={onClose} className="p-1.5 rounded-lg hover:bg-white/10 text-[#94A3B8] hover:text-white" aria-label="Close emotion detector" data-testid="emotion-close-btn">
             <X className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -421,7 +421,7 @@ export default function EmotionDetector({ onClose }) {
                 ? "Camera access blocked.\nAllow camera in browser settings."
                 : "No camera detected.\nSimulated detection active."}
             </p>
-            <button onClick={startCamera} className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#118AB2]/20 text-[#118AB2] hover:bg-[#118AB2]/30 border border-[#118AB2]/40">
+            <button onClick={startCamera} className="flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-lg bg-[#4F46E5]/20 text-[#4F46E5] hover:bg-[#4F46E5]/30 border border-[#4F46E5]/40">
               <RefreshCw className="w-3 h-3" /> Try Again
             </button>
           </div>
@@ -430,7 +430,7 @@ export default function EmotionDetector({ onClose }) {
 
       {/* Error message */}
       {errorMsg && (
-        <div className="px-4 py-2 bg-[#FFD166]/10 border-b border-[#FFD166]/30" role="alert">
+        <div className="px-4 py-2 bg-[#FCD34D]/10 border-b border-[#FCD34D]/30" role="alert">
           <p className="text-xs text-[#b8860b] font-semibold">{errorMsg}</p>
         </div>
       )}
@@ -461,19 +461,19 @@ export default function EmotionDetector({ onClose }) {
 
         {/* Metrics */}
         <div className="grid grid-cols-2 gap-2 mb-3">
-          <div className="p-2.5 rounded-xl bg-[#118AB2]/10 text-center">
+          <div className="p-2.5 rounded-xl bg-[#4F46E5]/10 text-center">
             <p className="text-[10px] font-bold text-[#64748B] mb-0.5">Cognitive Load</p>
-            <p className="text-xl font-bold text-[#118AB2]" style={{ fontFamily: "Fredoka, sans-serif" }}>{cogLoad}%</p>
+            <p className="text-xl font-bold text-[#4F46E5]" style={{ fontFamily: "Fredoka, sans-serif" }}>{cogLoad}%</p>
           </div>
-          <div className="p-2.5 rounded-xl bg-[#06D6A0]/10 text-center">
+          <div className="p-2.5 rounded-xl bg-[#0D9488]/10 text-center">
             <p className="text-[10px] font-bold text-[#64748B] mb-0.5">Attention</p>
-            <p className="text-xl font-bold text-[#06D6A0]" style={{ fontFamily: "Fredoka, sans-serif" }}>{attention}%</p>
+            <p className="text-xl font-bold text-[#0D9488]" style={{ fontFamily: "Fredoka, sans-serif" }}>{attention}%</p>
           </div>
         </div>
 
         <div className="flex items-center gap-1.5 justify-center pb-2">
-          <Cpu className="w-3 h-3 text-[#94a3b8]" />
-          <p className="text-[10px] text-[#94a3b8] text-center">
+          <Cpu className="w-3 h-3 text-[#94A3B8]" />
+          <p className="text-[10px] text-[#94A3B8] text-center">
             {mode === "mediapipe"
               ? "MediaPipe Face Mesh · 468 landmarks · EAR + brow + mouth"
               : mode === "heuristic"

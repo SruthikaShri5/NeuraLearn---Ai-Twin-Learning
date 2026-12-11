@@ -55,12 +55,12 @@ export default function KeyboardShortcuts() {
         <div className="flex items-center justify-between mb-5">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-              isJunior ? "bg-[#FFD166] border-2 border-[#1A1A2E]" : "bg-indigo-600/20 border border-indigo-500/40"
+              isJunior ? "bg-[#FCD34D] border-2 border-[#E2E8F0]" : "bg-[#4F46E5]/20 border border-[#4338CA]/40"
             }`}>
-              <Keyboard className={`w-5 h-5 ${isJunior ? "text-[#1A1A2E]" : "text-[#4F46E5]"}`} />
+              <Keyboard className={`w-5 h-5 ${isJunior ? "text-[#0F172A]" : "text-[#4F46E5]"}`} />
             </div>
             <h2
-              className={`text-xl font-bold ${isJunior ? "text-[#1A1A2E]" : "text-[#1A1A2E]"}`}
+              className={`text-xl font-bold ${isJunior ? "text-[#0F172A]" : "text-[#0F172A]"}`}
               style={headingFont}
             >
               {isJunior ? "⌨️ Keyboard Shortcuts" : "Keyboard Shortcuts"}
@@ -92,8 +92,8 @@ export default function KeyboardShortcuts() {
                     key={k}
                     className={`px-2 py-1 rounded text-xs font-bold ${
                       isJunior
-                        ? "bg-[#FFD166] text-[#1A1A2E] border-2 border-[#1A1A2E]"
-                        : "bg-[#E5E7EB] text-[#1A1A2E] border border-[#D1D5DB] font-mono"
+                        ? "bg-[#FCD34D] text-[#0F172A] border-2 border-[#E2E8F0]"
+                        : "bg-[#E5E7EB] text-[#0F172A] border border-[#D1D5DB] font-mono"
                     }`}
                   >
                     {k}

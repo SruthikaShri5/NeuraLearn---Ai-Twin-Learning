@@ -4,11 +4,11 @@ import { useGradeTheme } from "@/lib/useGradeTheme";
 import { X } from "lucide-react";
 
 const MOODS = [
-  { emoji: "😄", label: "Great", value: "happy", color: "#06D6A0" },
-  { emoji: "😊", label: "Good", value: "neutral", color: "#118AB2" },
-  { emoji: "😐", label: "Okay", value: "neutral", color: "#FFD166" },
-  { emoji: "😴", label: "Tired", value: "tired", color: "#C8B6FF" },
-  { emoji: "😤", label: "Frustrated", value: "confused", color: "#EF476F" },
+  { emoji: "😄", label: "Great", value: "happy", color: "#0D9488" },
+  { emoji: "😊", label: "Good", value: "neutral", color: "#4F46E5" },
+  { emoji: "😐", label: "Okay", value: "neutral", color: "#FCD34D" },
+  { emoji: "😴", label: "Tired", value: "tired", color: "#DDD6FE" },
+  { emoji: "😤", label: "Frustrated", value: "confused", color: "#E11D48" },
 ];
 
 export default function MoodPicker({ onClose }) {
@@ -40,7 +40,7 @@ export default function MoodPicker({ onClose }) {
           <>
             <div className="flex items-center justify-between mb-4">
               <h2
-                className={`text-xl font-bold ${isJunior ? "text-[#1A1A2E]" : "text-[#1A1A2E]"}`}
+                className={`text-xl font-bold ${isJunior ? "text-[#0F172A]" : "text-[#0F172A]"}`}
                 style={headingFont}
               >
                 {isJunior ? "How are you feeling? 😊" : "Quick Check-In"}
@@ -64,11 +64,11 @@ export default function MoodPicker({ onClose }) {
                   className={`flex flex-col items-center gap-1 p-3 rounded-xl border-2 transition-all ${
                     selected?.emoji === mood.emoji
                       ? isJunior
-                        ? "border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] scale-105"
-                        : "border-indigo-500 bg-indigo-500/10 scale-105"
+                        ? "border-[#E2E8F0] shadow-[3px_3px_0px_#0F172A] scale-105"
+                        : "border-[#4338CA] bg-[#4F46E5]/10 scale-105"
                       : isJunior
-                        ? "border-[#e5e7eb] hover:border-[#1A1A2E]"
-                        : "border-[#E5E7EB] hover:border-indigo-500/50"
+                        ? "border-[#e5e7eb] hover:border-[#E2E8F0]"
+                        : "border-[#E5E7EB] hover:border-[#4338CA]/50"
                   }`}
                   aria-label={mood.label}
                   aria-pressed={selected?.emoji === mood.emoji}
@@ -86,8 +86,8 @@ export default function MoodPicker({ onClose }) {
               disabled={!selected}
               className={`neura-btn w-full h-12 disabled:opacity-40 ${
                 isJunior
-                  ? "bg-[#118AB2] text-white"
-                  : "bg-indigo-600 text-white border-indigo-500"
+                  ? "bg-[#4F46E5] text-white"
+                  : "bg-[#4F46E5] text-white border-[#4338CA]"
               }`}
             >
               {isJunior ? "Tell Neura! 🧠" : "Submit"}
@@ -96,7 +96,7 @@ export default function MoodPicker({ onClose }) {
         ) : (
           <div className="text-center py-4">
             <div className="text-5xl mb-3">{selected?.emoji}</div>
-            <p className={`font-bold text-lg ${isJunior ? "text-[#1A1A2E]" : "text-[#1A1A2E]"}`} style={headingFont}>
+            <p className={`font-bold text-lg ${isJunior ? "text-[#0F172A]" : "text-[#0F172A]"}`} style={headingFont}>
               {isJunior ? "Thanks for telling me! 💙" : "Got it. Adjusting your experience."}
             </p>
             <p className={`text-sm mt-2 ${isJunior ? "text-[#6B7280]" : "text-[#6B7280]"}`}>

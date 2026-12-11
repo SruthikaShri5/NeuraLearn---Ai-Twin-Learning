@@ -20,8 +20,8 @@ export function FocusModeToggle() {
       onClick={() => setFocusMode(!focusMode)}
       className={`neura-btn text-sm h-10 px-4 ${
         focusMode
-          ? isJunior ? "bg-[#1A1A2E] text-white" : "bg-indigo-600 text-white border-indigo-500"
-          : isJunior ? "bg-white text-[#1A1A2E]" : "bg-[#F3F4F6] text-[#1A1A2E] border-[#D1D5DB]"
+          ? isJunior ? "bg-[#0F172A] text-white" : "bg-[#4F46E5] text-white border-[#4338CA]"
+          : isJunior ? "bg-white text-[#0F172A]" : "bg-[#F3F4F6] text-[#0F172A] border-[#D1D5DB]"
       }`}
       aria-pressed={focusMode}
       title="Focus Mode - hide distractions"
@@ -124,7 +124,7 @@ export function FocusModeOverlay() {
   // Hearing disability: show a visual flash banner instead of focus overlay
   if (hearingFlash) return (
     <div className="fixed inset-0 z-50 pointer-events-none flex items-start justify-center pt-6 animate-pulse">
-      <div className="px-6 py-4 rounded-2xl border-4 border-[#FFD166] bg-[#FFFBEB] shadow-2xl flex items-center gap-3">
+      <div className="px-6 py-4 rounded-2xl border-4 border-[#FCD34D] bg-[#FFFBEB] shadow-2xl flex items-center gap-3">
         <span className="text-3xl">😕</span>
         <div>
           <p className="font-black text-[#b8860b] text-base">Neura noticed you might be struggling</p>
@@ -140,8 +140,8 @@ export function FocusModeOverlay() {
     <div
       className={`fixed top-0 left-0 right-0 z-40 px-6 py-2 flex items-center justify-between ${
         isJunior
-          ? "bg-[#FFFBEB] border-b-4 border-[#FFD166]"
-          : "bg-[#EEF2FF]/90 border-b border-indigo-500/30 backdrop-blur-xl"
+          ? "bg-[#FFFBEB] border-b-4 border-[#FCD34D]"
+          : "bg-[#EEF2FF]/90 border-b border-[#4338CA]/30 backdrop-blur-xl"
       }`}
       role="banner"
       aria-label="Focus mode active"
@@ -156,8 +156,8 @@ export function FocusModeOverlay() {
           onClick={() => setShowTree((v) => !v)}
           className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg ${
             isJunior
-              ? "bg-[#FFD166]/30 text-[#b8860b] hover:bg-[#FFD166]/50"
-              : "bg-indigo-500/10 text-[#4F46E5] hover:bg-indigo-500/20"
+              ? "bg-[#FCD34D]/30 text-[#b8860b] hover:bg-[#FCD34D]/50"
+              : "bg-[#4F46E5]/10 text-[#4F46E5] hover:bg-[#4F46E5]/20"
           }`}
           title="View your focus tree"
         >
@@ -168,7 +168,7 @@ export function FocusModeOverlay() {
       <button
         onClick={() => setFocusMode(false)}
         className={`flex items-center gap-1 text-xs font-bold ${
-          isJunior ? "text-[#b8860b] hover:text-[#1A1A2E]" : "text-[#4F46E5] hover:text-indigo-200"
+          isJunior ? "text-[#b8860b] hover:text-[#0F172A]" : "text-[#4F46E5] hover:text-indigo-200"
         }`}
       >
         <X className="w-3 h-3" /> Exit
@@ -179,8 +179,8 @@ export function FocusModeOverlay() {
         <div
           className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 p-4 rounded-2xl border-2 shadow-xl z-50 flex flex-col items-center gap-2 ${
             isJunior
-              ? "bg-white border-[#1A1A2E]"
-              : "bg-white border-indigo-500/30"
+              ? "bg-white border-[#E2E8F0]"
+              : "bg-white border-[#4338CA]/30"
           }`}
         >
           <FocusTree minutes={focusTreeMinutes} size={100} />
@@ -191,7 +191,7 @@ export function FocusModeOverlay() {
           </p>
           {focusTreeMinutes >= 25 && (
             <div className={`text-xs font-bold px-3 py-1 rounded-full ${
-              isJunior ? "bg-[#FFD166] text-[#1A1A2E]" : "bg-indigo-600 text-white"
+              isJunior ? "bg-[#FCD34D] text-[#0F172A]" : "bg-[#4F46E5] text-white"
             }`}>
               {isJunior ? "🏆 +50 XP earned!" : "+50 XP - Focus Master"}
             </div>

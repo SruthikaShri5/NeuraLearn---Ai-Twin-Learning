@@ -51,7 +51,7 @@ export default function StudentRosterTable({ students = [], classId, onRemove, o
           onChange={(e) => setSearch(e.target.value)}
           placeholder={isJunior ? "Search students... " : "Search students..."}
           className={`w-full pl-9 pr-4 py-2.5 rounded-xl text-sm ${input} focus:outline-none focus:ring-2 ${
-            isJunior ? "focus:ring-[#06D6A0]" : "focus:ring-indigo-500"
+            isJunior ? "focus:ring-[#0D9488]" : "focus:ring-indigo-500"
           }`}
         />
       </div>
@@ -79,8 +79,8 @@ export default function StudentRosterTable({ students = [], classId, onRemove, o
               key={student.id}
               className={`rounded-xl p-3 sm:p-4 flex flex-col sm:grid sm:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto] gap-3 items-start sm:items-center ${
                 isJunior
-                  ? "bg-white border-2 border-[#e5e7eb] hover:border-[#1A1A2E] transition-colors"
-                  : "bg-white border border-[#E5E7EB] hover:border-[#118AB2] transition-colors"
+                  ? "bg-white border-2 border-[#e5e7eb] hover:border-[#E2E8F0] transition-colors"
+                  : "bg-white border border-[#E5E7EB] hover:border-[#4F46E5] transition-colors"
               }`}
               data-testid={`roster-row-${student.id}`}
             >
@@ -101,13 +101,13 @@ export default function StudentRosterTable({ students = [], classId, onRemove, o
               <div className="flex flex-col items-center sm:text-center">
                 <div className="flex items-center gap-1">
                   <Zap className={`w-3.5 h-3.5 ${isJunior ? "text-[#b8860b]" : "text-amber-400"}`} />
-                  <span className={`text-sm font-bold ${isJunior ? "text-[#118AB2]" : "text-[#4F46E5]"}`}>
+                  <span className={`text-sm font-bold ${isJunior ? "text-[#4F46E5]" : "text-[#4F46E5]"}`}>
                     {student.xp || 0}
                   </span>
                 </div>
                 {student.learning_profile?.learning_style && (
                   <span className={`text-[9px] font-black uppercase px-1 rounded mt-0.5 ${
-                    isJunior ? "bg-[#118AB2]/10 text-[#118AB2]" : "bg-[#4F46E5]/10 text-[#4F46E5]"
+                    isJunior ? "bg-[#4F46E5]/10 text-[#4F46E5]" : "bg-[#4F46E5]/10 text-[#4F46E5]"
                   }`}>
                     {student.learning_profile.learning_style}
                   </span>
@@ -116,21 +116,21 @@ export default function StudentRosterTable({ students = [], classId, onRemove, o
 
               {/* Streak */}
               <div className="flex sm:flex-col items-center gap-1 sm:gap-0">
-                <Flame className={`w-3.5 h-3.5 sm:hidden ${isJunior ? "text-[#EF476F]" : "text-red-400"}`} />
-                <span className={`text-sm font-bold text-center ${isJunior ? "text-[#EF476F]" : "text-red-400"}`}>
+                <Flame className={`w-3.5 h-3.5 sm:hidden ${isJunior ? "text-[#E11D48]" : "text-red-400"}`} />
+                <span className={`text-sm font-bold text-center ${isJunior ? "text-[#E11D48]" : "text-red-400"}`}>
                   {student.streak || 0}d
                 </span>
               </div>
 
               {/* Avg Score */}
               <div className="flex sm:flex-col items-center gap-1 sm:gap-0">
-                <BarChart2 className={`w-3.5 h-3.5 sm:hidden ${isJunior ? "text-[#06D6A0]" : "text-emerald-400"}`} />
+                <BarChart2 className={`w-3.5 h-3.5 sm:hidden ${isJunior ? "text-[#0D9488]" : "text-emerald-400"}`} />
                 <span className={`text-sm font-bold text-center ${
                   (student.avg_score || 0) >= 70
-                    ? isJunior ? "text-[#06D6A0]" : "text-emerald-400"
+                    ? isJunior ? "text-[#0D9488]" : "text-emerald-400"
                     : (student.avg_score || 0) >= 50
                       ? isJunior ? "text-[#b8860b]" : "text-amber-400"
-                      : isJunior ? "text-[#EF476F]" : "text-red-400"
+                      : isJunior ? "text-[#E11D48]" : "text-red-400"
                 }`}>
                   {student.avg_score || 0}%
                 </span>
@@ -150,7 +150,7 @@ export default function StudentRosterTable({ students = [], classId, onRemove, o
                   onClick={() => onMessage && onMessage(student.id, student.name)}
                   className={`p-1.5 rounded-lg transition-colors ${
                     isJunior
-                      ? "hover:bg-[#06D6A0]/10 text-[#065f46]"
+                      ? "hover:bg-[#0D9488]/10 text-[#0F766E]"
                       : "hover:bg-emerald-500/10 text-emerald-400"
                   }`}
                   title="Message student"
@@ -161,8 +161,8 @@ export default function StudentRosterTable({ students = [], classId, onRemove, o
                   onClick={() => handleRemove(student)}
                   className={`p-1.5 rounded-lg transition-colors ${
                     confirmRemove === student.id
-                      ? isJunior ? "bg-[#EF476F] text-white" : "bg-red-500 text-white"
-                      : isJunior ? "hover:bg-[#EF476F]/10 text-[#EF476F]" : "hover:bg-red-500/10 text-red-400"
+                      ? isJunior ? "bg-[#E11D48] text-white" : "bg-red-500 text-white"
+                      : isJunior ? "hover:bg-[#E11D48]/10 text-[#E11D48]" : "hover:bg-red-500/10 text-red-400"
                   }`}
                   title={confirmRemove === student.id ? "Click again to confirm" : "Remove student"}
                 >

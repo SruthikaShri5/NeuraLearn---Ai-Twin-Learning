@@ -9,9 +9,9 @@ const AVATARS = {
 };
 
 const STATUS_CONFIG = {
-  green:  { label: "Engaged",    bg: "bg-[#06D6A0]",  ring: "ring-[#06D6A0]",  text: "text-[#065f46]",  dot: "#06D6A0" },
-  yellow: { label: "Struggling", bg: "bg-[#FFD166]",  ring: "ring-[#FFD166]",  text: "text-[#b8860b]",  dot: "#FFD166" },
-  red:    { label: "High Risk",  bg: "bg-[#EF476F]",  ring: "ring-[#EF476F]",  text: "text-[#EF476F]",  dot: "#EF476F" },
+  green:  { label: "Engaged",    bg: "bg-[#0D9488]",  ring: "ring-[#0D9488]",  text: "text-[#0F766E]",  dot: "#0D9488" },
+  yellow: { label: "Struggling", bg: "bg-[#FCD34D]",  ring: "ring-[#FCD34D]",  text: "text-[#b8860b]",  dot: "#FCD34D" },
+  red:    { label: "High Risk",  bg: "bg-[#E11D48]",  ring: "ring-[#E11D48]",  text: "text-[#E11D48]",  dot: "#E11D48" },
 };
 
 const EMOTION_EMOJI = {
@@ -30,10 +30,10 @@ function EmotionPulse({ students }) {
   return (
     <div className="mt-4 p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
       <div className="flex items-center gap-2 mb-2">
-        <Brain className="w-4 h-4 text-[#C8B6FF]" />
+        <Brain className="w-4 h-4 text-[#DDD6FE]" />
         <p className="text-xs font-bold text-[#374151] uppercase tracking-wider">Emotion Pulse</p>
-        <span className="ml-auto text-[10px] font-bold text-[#06D6A0] flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#06D6A0] animate-pulse inline-block" /> LIVE
+        <span className="ml-auto text-[10px] font-bold text-[#0D9488] flex items-center gap-1">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#0D9488] animate-pulse inline-block" /> LIVE
         </span>
       </div>
       <div className="flex flex-wrap gap-2">
@@ -41,7 +41,7 @@ function EmotionPulse({ students }) {
           <div key={emotion} className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#e2e8f0] text-xs font-semibold text-[#374151]">
             <span>{EMOTION_EMOJI[emotion] || "😐"}</span>
             <span className="capitalize">{emotion}</span>
-            <span className="font-black text-[#118AB2]">{count}</span>
+            <span className="font-black text-[#4F46E5]">{count}</span>
           </div>
         ))}
       </div>
@@ -91,13 +91,13 @@ export default function ClassroomHeatmap() {
       {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <Users className={`w-5 h-5 ${isJunior ? "text-[#118AB2]" : "text-indigo-600"}`} />
+          <Users className={`w-5 h-5 ${isJunior ? "text-[#4F46E5]" : "text-indigo-600"}`} />
           <h2 className="font-bold text-[#0F172A]" style={{ fontFamily: isJunior ? "Fredoka, sans-serif" : "Space Grotesk, sans-serif" }}>
             {isJunior ? "🏫 Live Classroom" : "Live Classroom Status"}
           </h2>
           {/* Live pulse */}
-          <span className="flex items-center gap-1 text-xs text-[#06D6A0] font-bold">
-            <span className="w-2 h-2 rounded-full bg-[#06D6A0] animate-pulse inline-block" />
+          <span className="flex items-center gap-1 text-xs text-[#0D9488] font-bold">
+            <span className="w-2 h-2 rounded-full bg-[#0D9488] animate-pulse inline-block" />
             LIVE
           </span>
         </div>
@@ -130,7 +130,7 @@ export default function ClassroomHeatmap() {
       {/* Student circles */}
       {loading ? (
         <div className="flex items-center justify-center h-24">
-          <div className="w-8 h-8 border-4 border-[#118AB2] border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin" />
         </div>
       ) : students.length === 0 ? (
         <div className="text-center py-8 text-[#94a3b8]">
@@ -147,7 +147,7 @@ export default function ClassroomHeatmap() {
                 onClick={() => setSelected(selected?.id === s.id ? null : s)}
                 className={`relative flex flex-col items-center gap-1 p-2 rounded-xl border-2 transition-all ${
                   selected?.id === s.id
-                    ? `border-[#0F172A] shadow-[3px_3px_0px_#0F172A]`
+                    ? `border-[#E2E8F0] shadow-[3px_3px_0px_#0F172A]`
                     : "border-transparent hover:border-[#e2e8f0]"
                 }`}
                 title={`${s.name} — ${cfg.label}`}

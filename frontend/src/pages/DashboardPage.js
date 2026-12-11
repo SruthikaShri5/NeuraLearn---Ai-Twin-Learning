@@ -43,56 +43,57 @@ const AVATARS = {
 };
 
 const SUBJECT_COLORS_JR = {
-  mathematics: { bg: "bg-[#FFD166]/20", border: "border-[#FFD166]", text: "text-[#b8860b]", label: "Math" },
-  science:     { bg: "bg-[#06D6A0]/20", border: "border-[#06D6A0]", text: "text-[#065f46]", label: "Science" },
-  english:     { bg: "bg-[#C8B6FF]/20", border: "border-[#C8B6FF]", text: "text-[#5b21b6]", label: "English 📖" },
-  social_studies: { bg: "bg-[#FFD6BA]/30", border: "border-[#FFD6BA]", text: "text-[#9a3412]", label: "Social 🌍" },
-  evs:         { bg: "bg-[#06D6A0]/10", border: "border-[#06D6A0]", text: "text-[#065f46]", label: "EVS 🌱" },
-  computer_science: { bg: "bg-[#118AB2]/10", border: "border-[#118AB2]", text: "text-[#118AB2]", label: "CS 💻" },
-  information_tech: { bg: "bg-[#118AB2]/10", border: "border-[#118AB2]", text: "text-[#118AB2]", label: "IT 🖥️" },
+  mathematics: { bg: "bg-[#FEF3C7]", border: "border-[#D97706]", text: "text-[#92400E]", label: "Math" },
+  science:     { bg: "bg-[#CCFBF1]", border: "border-[#0D9488]", text: "text-[#0F766E]", label: "Science" },
+  english:     { bg: "bg-[#EDE9FE]", border: "border-[#7C3AED]", text: "text-[#7C3AED]", label: "English 📖" },
+  social_studies: { bg: "bg-[#FFF7ED]", border: "border-[#EA580C]", text: "text-[#7C2D12]", label: "Social 🌍" },
+  evs:         { bg: "bg-[#CCFBF1]", border: "border-[#0D9488]", text: "text-[#0F766E]", label: "EVS 🌱" },
+  computer_science: { bg: "bg-[#EEF2FF]", border: "border-[#4F46E5]", text: "text-[#4F46E5]", label: "CS 💻" },
+  information_tech: { bg: "bg-[#EEF2FF]", border: "border-[#4F46E5]", text: "text-[#4F46E5]", label: "IT 🖥️" },
 };
 const SUBJECT_COLORS_SR = {
-  mathematics: { bg: "bg-amber-500/10", border: "border-amber-500/30", text: "text-amber-600", label: "Mathematics" },
-  science:     { bg: "bg-emerald-500/10", border: "border-emerald-500/30", text: "text-emerald-600", label: "Science" },
-  english:     { bg: "bg-violet-500/10", border: "border-violet-500/30", text: "text-violet-700", label: "English" },
-  social_studies: { bg: "bg-orange-500/10", border: "border-orange-500/30", text: "text-orange-600", label: "Social Studies" },
-  physics:     { bg: "bg-blue-500/10", border: "border-blue-500/30", text: "text-blue-700", label: "Physics" },
-  chemistry:   { bg: "bg-red-500/10", border: "border-red-500/30", text: "text-red-600", label: "Chemistry" },
-  biology:     { bg: "bg-green-500/10", border: "border-green-500/30", text: "text-green-700", label: "Biology" },
-  computer_science: { bg: "bg-cyan-500/10", border: "border-cyan-500/30", text: "text-cyan-700", label: "Computer Science" },
-  information_tech: { bg: "bg-cyan-500/10", border: "border-cyan-500/30", text: "text-cyan-700", label: "Info Tech" },
+  mathematics: { bg: "bg-amber-50", border: "border-amber-300", text: "text-amber-800", label: "Mathematics" },
+  science:     { bg: "bg-emerald-50", border: "border-emerald-300", text: "text-emerald-800", label: "Science" },
+  english:     { bg: "bg-violet-50", border: "border-violet-300", text: "text-violet-800", label: "English" },
+  social_studies: { bg: "bg-orange-50", border: "border-orange-300", text: "text-orange-800", label: "Social Studies" },
+  physics:     { bg: "bg-blue-50", border: "border-blue-300", text: "text-blue-800", label: "Physics" },
+  chemistry:   { bg: "bg-rose-50", border: "border-rose-300", text: "text-rose-800", label: "Chemistry" },
+  biology:     { bg: "bg-green-50", border: "border-green-300", text: "text-green-800", label: "Biology" },
+  computer_science: { bg: "bg-cyan-50", border: "border-cyan-300", text: "text-cyan-800", label: "Computer Science" },
+  information_tech: { bg: "bg-sky-50", border: "border-sky-300", text: "text-sky-800", label: "Info Tech" },
 };
 
-// "-€ Junior NavBar "-----------------------------------------------------------€
+// ─── Junior NavBar ──────────────────────────────────────────────────────────
 function JuniorNav({ user, onLogout }) {
   return (
-    <nav className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b-[3px] border-[#1A1A2E]" data-testid="dashboard-nav">
+    <nav className="sticky top-0 z-50 bg-white/97 backdrop-blur-md border-b-[2.5px] border-[#1E293B]" data-testid="dashboard-nav">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         <Link to="/dashboard" className="flex items-center gap-2" data-testid="dashboard-logo">
-          <div className="w-8 h-8 rounded-xl bg-[#118AB2] flex items-center justify-center border-2 border-[#1A1A2E]">
+          <div className="w-8 h-8 rounded-xl flex items-center justify-center border-2 border-[#1E293B]"
+            style={{ background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)" }}>
             <Brain className="w-4 h-4 text-white" strokeWidth={2.5} />
           </div>
-          <span className="text-lg font-bold text-[#1A1A2E]" style={{ fontFamily: "Fredoka, sans-serif" }}>NeuraLearn</span>
-          <span className="hidden sm:block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FFD166] text-[#1A1A2E] border-2 border-[#1A1A2E]">
+          <span className="text-lg font-bold text-[#0F172A]" style={{ fontFamily: "Fredoka, sans-serif" }}>NeuraLearn</span>
+          <span className="hidden sm:block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border-2 border-[#1E293B]">
             {user?.grade_level?.replace("class_", "Class ")}
           </span>
         </Link>
         <div className="flex items-center gap-1 sm:gap-2">
-          <Link to="/knowledge-graph" className="p-1.5 rounded-xl hover:bg-[#f1f5f9] text-[#374151]" data-testid="nav-knowledge-graph" aria-label="Knowledge Graph" title="Knowledge Graph">
+          <Link to="/knowledge-graph" className="p-1.5 rounded-xl hover:bg-[#EEF2FF] text-[#334155] hover:text-[#4F46E5] transition-colors" data-testid="nav-knowledge-graph" aria-label="Knowledge Graph" title="Knowledge Graph">
             <Map className="w-4 h-4" aria-hidden="true" />
           </Link>
-          <Link to="/analytics" className="p-1.5 rounded-xl hover:bg-[#f1f5f9] text-[#374151]" data-testid="nav-analytics" aria-label="Analytics" title="Analytics">
+          <Link to="/analytics" className="p-1.5 rounded-xl hover:bg-[#EEF2FF] text-[#334155] hover:text-[#4F46E5] transition-colors" data-testid="nav-analytics" aria-label="Analytics" title="Analytics">
             <BarChart3 className="w-4 h-4" aria-hidden="true" />
           </Link>
           <NotificationsDropdown />
-          <Link to="/settings" className="p-1.5 rounded-xl hover:bg-[#f1f5f9] text-[#374151]" data-testid="nav-settings" aria-label="Settings" title="Settings">
+          <Link to="/settings" className="p-1.5 rounded-xl hover:bg-[#EEF2FF] text-[#334155] hover:text-[#4F46E5] transition-colors" data-testid="nav-settings" aria-label="Settings" title="Settings">
             <Settings className="w-4 h-4" aria-hidden="true" />
           </Link>
-          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-[#1A1A2E] bg-white ml-1" aria-label={`Signed in as ${user?.name?.split(" ")[0]}`}>
+          <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full border-2 border-[#1E293B] bg-white ml-1" aria-label={`Signed in as ${user?.name?.split(" ")[0]}`}>
             <span className="text-base" aria-hidden="true">{AVATARS[user?.avatar] || "🦉"}</span>
-            <span className="font-bold text-xs text-[#1A1A2E] hidden sm:block" aria-hidden="true">{user?.name?.split(" ")[0]}</span>
+            <span className="font-bold text-xs text-[#0F172A] hidden sm:block" aria-hidden="true">{user?.name?.split(" ")[0]}</span>
           </div>
-          <button onClick={onLogout} className="p-1.5 rounded-xl hover:bg-[#EF476F]/10 text-[#6B7280] hover:text-[#EF476F]" data-testid="nav-logout" aria-label="Sign out">
+          <button onClick={onLogout} className="p-1.5 rounded-xl hover:bg-[#FFE4E6] text-[#64748B] hover:text-[#E11D48] transition-colors" data-testid="nav-logout" aria-label="Sign out">
             <LogOut className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -101,17 +102,18 @@ function JuniorNav({ user, onLogout }) {
   );
 }
 
-// "-€ Senior NavBar "-----------------------------------------------------------€
+// ─── Senior NavBar ──────────────────────────────────────────────────────────
 function SeniorNav({ user, onLogout }) {
   return (
-    <nav className="sticky top-0 z-50 border-b border-indigo-500/20 backdrop-blur-xl" style={{ background: "rgba(255,255,255,0.92)" }} data-testid="dashboard-nav">
+    <nav className="sticky top-0 z-50 border-b border-[#E2E8F0]" style={{ background: "rgba(248,249,251,0.94)", backdropFilter: "blur(16px)" }} data-testid="dashboard-nav">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         <Link to="/dashboard" className="flex items-center gap-3" data-testid="dashboard-logo">
-          <div className="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center"
+            style={{ background: "linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%)" }}>
             <Brain className="w-4 h-4 text-white" />
           </div>
-          <span className="text-lg font-semibold text-[#1A1A2E]" style={{ fontFamily: "Space Grotesk, sans-serif", letterSpacing: "-0.02em" }}>NeuraLearn</span>
-          <span className="hidden sm:block text-xs font-medium px-2 py-0.5 rounded border border-indigo-500/40 text-[#4F46E5] bg-indigo-500/10">
+          <span className="text-lg font-semibold text-[#0F172A]" style={{ fontFamily: "Space Grotesk, sans-serif", letterSpacing: "-0.02em" }}>NeuraLearn</span>
+          <span className="hidden sm:block text-xs font-semibold px-2 py-0.5 rounded border border-[#C7D2FE] text-[#4F46E5] bg-[#EEF2FF]">
             {user?.grade_level?.replace("class_", "Class ")}
           </span>
         </Link>
@@ -121,16 +123,16 @@ function SeniorNav({ user, onLogout }) {
             { to: "/analytics", icon: BarChart3, label: "Analytics", testid: "nav-analytics" },
             { to: "/settings", icon: Settings, label: "Settings", testid: "nav-settings" },
           ].map(({ to, icon: Icon, label, testid }) => (
-            <Link key={to} to={to} className="p-2 rounded-lg hover:bg-indigo-500/10 text-[#6B7280] hover:text-[#4F46E5] transition-colors" data-testid={testid} aria-label={label} title={label}>
+            <Link key={to} to={to} className="p-2 rounded-lg hover:bg-[#EEF2FF] text-[#64748B] hover:text-[#4F46E5] transition-colors" data-testid={testid} aria-label={label} title={label}>
               <Icon className="w-4 h-4" aria-hidden="true" />
             </Link>
           ))}
           <NotificationsDropdown />
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-indigo-500/30 bg-indigo-500/5 ml-2" aria-label={`Signed in as ${user?.name?.split(" ")[0]}`}>
+          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8F9FB] ml-2" aria-label={`Signed in as ${user?.name?.split(" ")[0]}`}>
             <span className="text-base" aria-hidden="true">{AVATARS[user?.avatar] || "🦉"}</span>
-            <span className="text-sm font-medium text-[#1A1A2E] hidden sm:block" aria-hidden="true">{user?.name?.split(" ")[0]}</span>
+            <span className="text-sm font-medium text-[#0F172A] hidden sm:block" aria-hidden="true">{user?.name?.split(" ")[0]}</span>
           </div>
-          <button onClick={onLogout} className="p-2 rounded-lg hover:bg-red-500/10 text-[#6B7280] hover:text-red-400 transition-colors ml-1" data-testid="nav-logout" aria-label="Sign out">
+          <button onClick={onLogout} className="p-2 rounded-lg hover:bg-[#FFE4E6] text-[#64748B] hover:text-[#E11D48] transition-colors ml-1" data-testid="nav-logout" aria-label="Sign out">
             <LogOut className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -157,10 +159,10 @@ function AchievementsCard({ achievements, isJunior, headingFont }) {
   if (earned.length === 0) return (
     <div className="neura-card p-4" data-testid="achievements-empty">
       <div className="flex items-center gap-2 mb-3">
-        <Award className="w-5 h-5 text-[#FFD166]" />
+        <Award className="w-5 h-5 text-[#D97706]" />
         <h3 className="font-bold text-[#0F172A]" style={headingFont}>Achievements</h3>
       </div>
-      <p className="text-xs text-[#6B7280] text-center py-3">
+      <p className="text-xs text-[#64748B] text-center py-3">
         {isJunior ? "Complete quizzes to earn badges! 🏅" : "Complete lessons to unlock achievements."}
       </p>
     </div>
@@ -169,17 +171,17 @@ function AchievementsCard({ achievements, isJunior, headingFont }) {
     <div className="neura-card p-4" data-testid="achievements-card">
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <Award className="w-5 h-5 text-[#FFD166]" />
+          <Award className="w-5 h-5 text-[#D97706]" />
           <h3 className="font-bold text-[#0F172A]" style={headingFont}>Achievements</h3>
         </div>
-        <span className="text-xs font-bold text-[#6B7280]">{earned.length} earned</span>
+        <span className="text-xs font-bold text-[#64748B]">{earned.length} earned</span>
       </div>
       <div className="flex flex-wrap gap-2">
         {earned.map((id) => {
           const meta = ACHIEVEMENT_META[id] || { emoji: "🏅", label: id.replace(/_/g, " ") };
           return (
             <div key={id} title={meta.label}
-              className="flex items-center gap-1 px-2 py-1 rounded-full bg-[#FFD166]/20 border border-[#FFD166] text-xs font-bold text-[#b8860b]"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FEF3C7] border border-[#D97706] text-xs font-bold text-[#92400E]"
             >
               {meta.emoji} {meta.label}
             </div>
@@ -192,9 +194,9 @@ function AchievementsCard({ achievements, isJunior, headingFont }) {
 
 function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, onToggle, isSenior, dueIds }) {
   return (
-    <div className={`overflow-hidden ${ isSenior ? "rounded-xl border border-[#E5E7EB] bg-white" : "rounded-2xl border-2 border-[#e2e8f0] bg-white"}`} data-testid={`subject-group-${subject}`}>
+    <div className={`overflow-hidden ${ isSenior ? "rounded-xl border border-[#E2E8F0] bg-white" : "rounded-2xl border-2 border-[#E2E8F0] bg-white"}`} data-testid={`subject-group-${subject}`}>
       <button
-        className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#f8fafc] transition-colors"
+        className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-[#F8F9FB] transition-colors"
         onClick={() => onToggle(subject)}
         aria-expanded={isExpanded}
         aria-controls={`subject-panel-${subject}`}
@@ -205,36 +207,36 @@ function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, o
           <span className={`text-xs font-semibold px-3 py-1 rounded-full ${
             isSenior
               ? `${colors.bg} ${colors.text} border ${colors.border}`
-              : `font-black border-2 border-[#1A1A2E] ${colors.bg} ${colors.text}`
+              : `font-black border-2 border-[#1E293B] ${colors.bg} ${colors.text}`
           }`}>
             {colors.label}
           </span>
-          <span className="text-sm text-[#6B7280]">
+          <span className="text-sm text-[#64748B]">
             {lessons.length} lesson{lessons.length !== 1 ? "s" : ""}
           </span>
         </div>
-        <ChevronDown className={`w-4 h-4 text-[#9CA3AF] shrink-0 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
+        <ChevronDown className={`w-4 h-4 text-[#64748B] shrink-0 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`} />
       </button>
       {isExpanded && (
         <div
           id={`subject-panel-${subject}`}
-          className="px-4 pb-4 border-t border-[#f1f5f9] pt-3"
+          className="px-4 pb-4 border-t border-[#EEF2FF] pt-3"
         >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto">
             {lessons.map((lesson) => (
               <Link key={lesson.id} to={`/lesson/${lesson.id}`} data-testid={`lesson-card-${lesson.id}`}>
                 <div className={`p-3 h-full flex flex-col gap-1 transition-all cursor-pointer relative ${
                   isSenior
-                    ? "rounded-lg border border-[#E5E7EB] hover:border-[#118AB2] hover:shadow-sm bg-[#FAFAFA] hover:bg-white"
-                    : "rounded-xl border-2 border-[#e2e8f0] hover:border-[#118AB2] bg-[#FAFAFA] hover:bg-white"
+                    ? "rounded-lg border border-[#E2E8F0] hover:border-[#4F46E5] hover:shadow-sm bg-[#F8F9FB] hover:bg-white"
+                    : "rounded-xl border-2 border-[#E2E8F0] hover:border-[#4F46E5] bg-[#FDFAF5] hover:bg-white"
                 }`}>
                   {dueIds?.has(lesson.id) && (
-                    <span className="absolute top-2 right-2 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#FFD166] text-[#1A1A2E] border border-[#b8860b]">DUE</span>
+                    <span className="absolute top-2 right-2 text-[9px] font-black px-1.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#D97706]">DUE</span>
                   )}
                   <p className={`text-[#0F172A] leading-snug ${ isSenior ? "text-sm font-medium" : "font-bold text-sm"}`} style={headingFont}>
                     {lesson.title}
                   </p>
-                  <p className="text-xs text-[#6B7280] line-clamp-1 mt-auto">{lesson.quiz?.length || 0} questions</p>
+                  <p className="text-xs text-[#64748B] line-clamp-1 mt-auto">{lesson.quiz?.length || 0} questions</p>
                 </div>
               </Link>
             ))}
@@ -256,8 +258,12 @@ export default function DashboardPage() {
   const { enrolledClass, teacher, fetchEnrolledClass } = useClassStore();
   const { assignments, fetchStudentAssignments } = useAssignmentStore();
 
-  // Declare early so useEffects below can safely reference it
+  // Declare early so hooks below can safely reference them
   const disability = user?.disability_type || "prefer_not_to_say";
+  const xp = user?.xp || 0;
+  const level = user?.level || 1;
+  const streak = user?.streak || 0;
+  const xpProgress = Math.min(xp % 100, 100);
 
   const [loading, setLoading] = useState(true);
   const [showCompanion, setShowCompanion] = useState(false);
@@ -423,11 +429,6 @@ export default function DashboardPage() {
     }
   }, [isJunior]);
 
-  const xp = user?.xp || 0;
-  const level = user?.level || 1;
-  const streak = user?.streak || 0;
-  const xpProgress = Math.min(xp % 100, 100);
-  
   const subjectColors = isJunior ? SUBJECT_COLORS_JR : SUBJECT_COLORS_SR;
   
   // Safety check for lessons being an array
@@ -437,15 +438,15 @@ export default function DashboardPage() {
     "min-h-screen",
     disability === "visual" ? "disability-visual" : "",
     disability === "dyslexia" ? "disability-dyslexia" : "",
-    isSenior ? "bg-[#FAFAFA]" : "bg-[#FAFAFA]"
+    isJunior ? "bg-[#FDFAF5]" : "bg-[#F8F9FB]"
   ].filter(Boolean).join(" ");
 
   if (loading) {
     return (
-      <div className={`min-h-screen flex flex-col ${isSenior ? "bg-[#FAFAFA]" : "bg-[#FAFAFA]"}`}>
+      <div className={`min-h-screen flex flex-col ${isJunior ? "bg-[#FDFAF5]" : "bg-[#F8F9FB]"}`}>
         {isJunior ? <JuniorNav user={user} onLogout={handleLogout} /> : <SeniorNav user={user} onLogout={handleLogout} />}
         <div className="flex-1 flex items-center justify-center">
-          <div className={`w-12 h-12 border-4 border-t-transparent rounded-full animate-spin ${"border-[#118AB2]"}`} />
+          <div className="w-12 h-12 border-4 border-t-transparent rounded-full animate-spin border-[#4F46E5]" />
         </div>
       </div>
     );
@@ -463,27 +464,27 @@ export default function DashboardPage() {
             role="status"
             aria-label={`${disability.replace(/_/g, " ")} accessibility mode active`}
             style={{
-              background: disability === "visual"    ? "#EFF8FF" :
-                          disability === "hearing"   ? "#ECFDF5" :
-                          disability === "motor"     ? "#FFFBEB" :
-                          disability === "cognitive" ? "#F5F3FF" :
-                          disability === "speech"    ? "#FFF1F2" :
-                          disability === "multiple"  ? "#F0F4FF" : "#F8FAFC",
-              borderColor: disability === "visual"    ? "#118AB2" :
-                           disability === "hearing"   ? "#06D6A0" :
-                           disability === "motor"     ? "#FFD166" :
-                           disability === "cognitive" ? "#C8B6FF" :
-                           disability === "speech"    ? "#EF476F" :
-                           disability === "multiple"  ? "#6366F1" : "#E2E8F0",
+              background: disability === "visual"    ? "#EEF2FF" :
+                          disability === "hearing"   ? "#CCFBF1" :
+                          disability === "motor"     ? "#FEF3C7" :
+                          disability === "cognitive" ? "#EDE9FE" :
+                          disability === "speech"    ? "#FFE4E6" :
+                          disability === "multiple"  ? "#EEF2FF" : "#F8F9FB",
+              borderColor: disability === "visual"    ? "#4F46E5" :
+                           disability === "hearing"   ? "#0D9488" :
+                           disability === "motor"     ? "#D97706" :
+                           disability === "cognitive" ? "#7C3AED" :
+                           disability === "speech"    ? "#E11D48" :
+                           disability === "multiple"  ? "#4F46E5" : "#E2E8F0",
             }}>
             <span className="text-xl" aria-hidden="true">
               {disability === "visual" ? "👁️" : disability === "hearing" ? "👂" : disability === "motor" ? "🖐️" : disability === "cognitive" ? "🧠" : disability === "speech" ? "💬" : disability === "multiple" ? "♿" : "♿"}
             </span>
             <div className="flex-1">
-              <p className="font-bold text-sm capitalize text-[#1A1A2E]">
+              <p className="font-bold text-sm capitalize text-[#0F172A]">
                 {disability.replace(/_/g, " ")} Mode Active
               </p>
-              <p className="text-xs text-[#374151]">
+              <p className="text-xs text-[#334155]">
                 {disability === "visual"    ? "Auto read-aloud on. Use R to read, voice commands enabled." :
                  disability === "hearing"   ? "Visual-only mode. No audio required. Icons guide each step." :
                  disability === "motor"     ? "Large tap targets active. Press 1-4 to answer quiz questions." :
@@ -501,13 +502,13 @@ export default function DashboardPage() {
             Auto-dismiss toasts are inaccessible for hearing-impaired students.
             This panel shows the last 20 notifications persistently. */}
         {disability === "hearing" && notificationLog.length > 0 && (
-          <div className="mb-4 rounded-2xl border-2 border-[#06D6A0] bg-[#ECFDF5] p-4" role="log" aria-label="Notification history" aria-live="polite">
-            <p className="font-bold text-sm text-[#065f46] mb-2">📋 Notifications</p>
+          <div className="mb-4 rounded-2xl border-2 border-[#0D9488] bg-[#CCFBF1] p-4" role="log" aria-label="Notification history" aria-live="polite">
+            <p className="font-bold text-sm text-[#0F766E] mb-2">📋 Notifications</p>
             <ul className="space-y-1.5 max-h-32 overflow-y-auto">
               {notificationLog.map(n => (
-                <li key={n.id} className="text-xs text-[#374151] flex items-start gap-2">
-                  <span className="text-[#06D6A0] shrink-0">●</span>
-                  <span><span className="font-semibold">{n.from ? `${n.from}: ` : ""}</span>{n.text} <span className="text-[#9CA3AF]">({n.time})</span></span>
+                <li key={n.id} className="text-xs text-[#0F172A] flex items-start gap-2">
+                  <span className="text-[#0D9488] shrink-0">●</span>
+                  <span><span className="font-semibold">{n.from ? `${n.from}: ` : ""}</span>{n.text} <span className="text-[#64748B]">({n.time})</span></span>
                 </li>
               ))}
             </ul>
@@ -524,43 +525,41 @@ export default function DashboardPage() {
 
         {/* ── Welcome Card ──────────────────────────────────────────── */}
         <div data-testid="welcome-card" className={`mb-5 overflow-hidden ${
-          isSenior ? "rounded-xl border border-[#E5E7EB]" : "rounded-2xl border border-[#1A1A2E]/30"
+          isSenior ? "rounded-xl border border-[#E2E8F0]" : "rounded-2xl border-2 border-[#1E293B]"
         }`} style={{
-          boxShadow: "0 1px 4px rgba(0,0,0,0.06)",
+          boxShadow: isSenior ? "0 2px 10px rgba(15,23,42,0.06)" : "4px 4px 0px #1E293B",
           background: isSenior
-            ? "linear-gradient(135deg, #f8faff 0%, #ffffff 60%, #f0fff8 100%)"
-            : isJunior
-            ? "linear-gradient(135deg, #e0f7ff 0%, #fff9e6 50%, #e6fff5 100%)"
-            : "linear-gradient(135deg, #f0f4ff 0%, #fafafa 60%, #f0fff8 100%)"
+            ? "linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 55%, #CCFBF1 100%)"
+            : "linear-gradient(135deg, #FEF3C7 0%, #FFFFFF 55%, #EEF2FF 100%)"
         }}>
           <div className="p-6 flex flex-col sm:flex-row items-center gap-5">
             <div className="relative shrink-0">
-              <div className={`flex items-center justify-center text-4xl border ${
-                isSenior ? "w-14 h-14 rounded-xl border-[#E5E7EB]" : "w-20 h-20 rounded-2xl border-[#1A1A2E]/30"
-              }`} style={{ background: "linear-gradient(135deg, #118AB2 0%, #06D6A0 100%)", boxShadow: "0 2px 8px rgba(17,138,178,0.2)" }}>
-                {AVATARS[user?.avatar] || "🦩"}
+              <div className={`flex items-center justify-center text-4xl border-2 ${
+                isSenior ? "w-14 h-14 rounded-xl border-[#E2E8F0]" : "w-20 h-20 rounded-2xl border-[#1E293B]"
+              }`} style={{ background: "linear-gradient(135deg, #4F46E5 0%, #0D9488 100%)", boxShadow: "0 4px 12px rgba(79,70,229,0.25)" }}>
+                {AVATARS[user?.avatar] || "🦉"}
               </div>
-              <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#06D6A0] border-2 border-white flex items-center justify-center text-[10px]">✓</span>
+              <span className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#0D9488] text-white border-2 border-white flex items-center justify-center text-[10px]">✓</span>
             </div>
             <div className="flex-1 text-center sm:text-left">
-              <h1 className={`text-[#1A1A2E] mb-1 ${ isSenior ? "text-lg font-semibold" : "text-xl font-black"}`} style={headingFont}>
+              <h1 className={`text-[#0F172A] mb-1 ${ isSenior ? "text-lg font-semibold" : "text-xl font-black"}`} style={headingFont}>
                 {isSenior ? `Welcome back, ${user?.name?.split(" ")[0] || "there"}` : `Hey ${user?.name?.split(" ")[0] || "Superstar"}! 🌟`}
               </h1>
-              <p className="text-sm text-[#6B7280] mb-3">
+              <p className="text-sm text-[#64748B] mb-3">
                 {isJunior ? "Ready for today's learning adventure? 🚀" : "Your personalised learning session awaits."}
               </p>
               <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
                 {isSenior ? (
                   <>
-                    <span className="text-xs font-medium px-2.5 py-1 rounded border border-indigo-200 bg-indigo-50 text-indigo-700">{user?.learning_profile?.learning_style || "Visual"} learner</span>
-                    <span className="text-xs font-medium px-2.5 py-1 rounded border border-slate-200 bg-slate-50 text-slate-600">{user?.disability_type?.replace(/_/g, " ") || "Standard"} mode</span>
-                    <span className="text-xs font-medium px-2.5 py-1 rounded border border-emerald-200 bg-emerald-50 text-emerald-700">{user?.learning_profile?.content_complexity || "Medium"} complexity</span>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded border border-[#C7D2FE] bg-[#EEF2FF] text-[#4F46E5]">{user?.learning_profile?.learning_style || "Visual"} learner</span>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded border border-slate-200 bg-slate-50 text-slate-700">{user?.disability_type?.replace(/_/g, " ") || "Standard"} mode</span>
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded border border-teal-200 bg-teal-50 text-teal-800">{user?.learning_profile?.content_complexity || "Medium"} complexity</span>
                   </>
                 ) : (
                   <>
-                    <span className="text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#118AB2] bg-[#118AB2] text-white uppercase tracking-wide">{user?.learning_profile?.learning_style || "Visual"} Learner</span>
-                    <span className="text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#EF476F] bg-[#EF476F] text-white uppercase tracking-wide">{user?.disability_type?.replace(/_/g, " ") || "Standard"} Mode</span>
-                    <span className="text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#06D6A0] bg-[#06D6A0] text-white uppercase tracking-wide">{user?.learning_profile?.content_complexity || "Medium"} Level</span>
+                    <span className="text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#1E293B] bg-[#4F46E5] text-white uppercase tracking-wide">{user?.learning_profile?.learning_style || "Visual"} Learner</span>
+                    <span className="text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#1E293B] bg-[#E11D48] text-white uppercase tracking-wide">{user?.disability_type?.replace(/_/g, " ") || "Standard"} Mode</span>
+                    <span className="text-[11px] font-bold px-3 py-1 rounded-full border-2 border-[#1E293B] bg-[#0D9488] text-white uppercase tracking-wide">{user?.learning_profile?.content_complexity || "Medium"} Level</span>
                   </>
                 )}
               </div>
@@ -568,8 +567,8 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2 shrink-0">
               {disability === "visual" && (
                 <button onClick={replayGreeting}
-                  className={`inline-flex flex-col items-center gap-1 font-bold text-[#1A1A2E] transition-all ${
-                    isSenior ? "px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-sm" : "px-5 py-3 rounded-2xl border border-[#1A1A2E]/30 bg-white hover:bg-[#f1f5f9]"
+                  className={`inline-flex flex-col items-center gap-1 font-bold text-[#0F172A] transition-all ${
+                    isSenior ? "px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#EEF2FF] text-sm" : "px-5 py-3 rounded-2xl border-2 border-[#1E293B] bg-white hover:bg-[#EEF2FF]"
                   }`}
                   style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}
                   aria-label="Replay welcome greeting"
@@ -580,56 +579,56 @@ export default function DashboardPage() {
                 </button>
               )}
               <button onClick={() => setBreathingActive(true)}
-              className={`shrink-0 inline-flex flex-col items-center gap-1 font-bold text-[#1A1A2E] transition-all ${
-                isSenior ? "px-4 py-2.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-sm" : "px-5 py-3 rounded-2xl border border-[#1A1A2E]/30 bg-white hover:bg-[#f1f5f9]"
-              }`} style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }} data-testid="breathing-btn">
-              <Wind className="w-5 h-5 text-[#118AB2]" />
-              <span className="text-xs">Breathe</span>
-            </button>
+                className={`shrink-0 inline-flex flex-col items-center gap-1 font-bold text-[#0F172A] transition-all ${
+                  isSenior ? "px-4 py-2.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#EEF2FF] text-sm" : "px-5 py-3 rounded-2xl border-2 border-[#1E293B] bg-white hover:bg-[#EEF2FF]"
+                }`} style={{ boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }} data-testid="breathing-btn">
+                <Wind className="w-5 h-5 text-[#4F46E5]" aria-hidden="true" />
+                <span className="text-xs">Breathe</span>
+              </button>
             </div>
           </div>
-          <div className="h-0.5 w-full" style={{ background: "linear-gradient(90deg, #118AB2, #06D6A0, #FFD166, #EF476F)" }} />
+          <div className="h-1 w-full" style={{ background: "linear-gradient(90deg, #4F46E5, #0D9488, #D97706, #E11D48)" }} />
         </div>
 
         {/* ── Stats Grid ───────────────────────────────────────────── */}
-        {/* M7: aria-label on the value <p> caused double-reading. Use aria-label on the
-            container div instead and mark inner elements aria-hidden. */}
-        <div className="grid grid-cols-4 gap-3 mb-5" data-testid="stats-grid" role="region" aria-label="Learning statistics">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5" data-testid="stats-grid" role="region" aria-label="Learning statistics">
           {[
-            { icon: Zap,    label: "XP",      value: xp,                color: "text-[#118AB2]", srColor: "text-indigo-600" },
-            { icon: Flame,  label: "Streak",  value: `${streak}d`,      color: "text-[#EF476F]", srColor: "text-rose-500" },
-            { icon: Trophy, label: "Level",   value: level,             color: "text-[#b8860b]", srColor: "text-amber-600" },
-            { icon: Target, label: "Reviews", value: dueReviews.length, color: "text-[#06D6A0]", srColor: "text-emerald-600" },
+            { icon: Zap,    label: "XP",      value: xp,                color: "text-[#4F46E5]", bg: "bg-[#EEF2FF]", border: "border-[#C7D2FE]" },
+            { icon: Flame,  label: "Streak",  value: `${streak}d`,      color: "text-[#E11D48]", bg: "bg-[#FFE4E6]", border: "border-[#FECDD3]" },
+            { icon: Trophy, label: "Level",   value: level,             color: "text-[#D97706]", bg: "bg-[#FEF3C7]", border: "border-[#FDE68A]" },
+            { icon: Target, label: "Reviews", value: dueReviews.length, color: "text-[#0D9488]", bg: "bg-[#CCFBF1]", border: "border-[#99F6E4]" },
           ].map((stat) => (
             <div key={stat.label} className={`p-4 flex flex-col gap-1.5 ${
-              isSenior ? "rounded-xl border border-[#E5E7EB] bg-white" : "neura-card bg-white"
+              isSenior
+                ? `rounded-xl border ${stat.border} ${stat.bg}`
+                : `neura-card bg-white`
             }`} aria-label={`${stat.label}: ${stat.value}`}>
-              <stat.icon className={`w-5 h-5 ${ isSenior ? stat.srColor : stat.color}`} aria-hidden="true" />
-              <p className={`text-2xl font-bold ${ isSenior ? stat.srColor : stat.color}`} style={headingFont} aria-hidden="true">{stat.value}</p>
-              <p className={`text-xs uppercase tracking-wider ${ isSenior ? "text-[#9CA3AF] font-medium" : "text-[#64748B] font-semibold"}`} aria-hidden="true">{stat.label}</p>
+              <stat.icon className={`w-5 h-5 ${stat.color}`} aria-hidden="true" />
+              <p className={`text-2xl font-bold ${stat.color}`} style={headingFont} aria-hidden="true">{stat.value}</p>
+              <p className={`text-xs uppercase tracking-wider ${ isSenior ? "text-[#64748B] font-semibold" : "text-[#64748B] font-bold"}`} aria-hidden="true">{stat.label}</p>
             </div>
           ))}
         </div>
 
         {/* ── XP Progress ───────────────────────────────────────────── */}
         <div className={`mb-5 p-5 ${
-          isSenior ? "rounded-xl border border-[#E5E7EB] bg-white" : "rounded-2xl border border-[#1A1A2E]/20 bg-white"
-        }`} style={{ boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
+          isSenior ? "rounded-xl border border-[#E2E8F0] bg-white" : "rounded-2xl border-2 border-[#1E293B] bg-white"
+        }`} style={{ boxShadow: isSenior ? "0 1px 4px rgba(0,0,0,0.04)" : "3px 3px 0px #1E293B" }}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
-              <div className={`flex items-center justify-center ${ isSenior ? "w-7 h-7 rounded-md bg-amber-100 border border-amber-200" : "w-8 h-8 rounded-lg bg-[#FFD166] border border-[#1A1A2E]/20"}`}>
-                <Zap className={`w-4 h-4 ${ isSenior ? "text-amber-600" : "text-[#1A1A2E]"}`} />
+              <div className={`flex items-center justify-center ${ isSenior ? "w-7 h-7 rounded-md bg-[#FEF3C7] border border-[#FDE68A]" : "w-8 h-8 rounded-lg bg-[#FEF3C7] border-2 border-[#1E293B]"}`}>
+                <Zap className="w-4 h-4 text-[#D97706]" />
               </div>
-              <span className={`${ isSenior ? "text-sm font-medium text-[#374151]" : "text-base font-black text-[#1A1A2E]"}`}>Level {level} Progress</span>
+              <span className={`${ isSenior ? "text-sm font-semibold text-[#334155]" : "text-base font-black text-[#0F172A]"}`}>Level {level} Progress</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className={`font-bold ${ isSenior ? "text-sm text-indigo-600" : "text-base text-[#118AB2]"}`}>{xp % 100}</span>
-              <span className="text-sm text-[#9CA3AF]">/ 100 XP</span>
-              {xpProgress >= 80 && <span>🔥</span>}
+              <span className="font-bold text-base text-[#4F46E5]">{xp % 100}</span>
+              <span className="text-sm text-[#64748B]">/ 100 XP</span>
+              {xpProgress >= 80 && <span aria-hidden="true">🔥</span>}
             </div>
           </div>
           <div
-            className={`w-full rounded-full overflow-hidden bg-[#f1f5f9] ${ isSenior ? "h-2" : "h-4 border border-[#e2e8f0]"}`}
+            className={`w-full rounded-full overflow-hidden bg-[#F1F5F9] ${ isSenior ? "h-2.5" : "h-4 border border-[#E2E8F0]"}`}
             role="progressbar"
             aria-valuenow={xpProgress}
             aria-valuemin={0}
@@ -638,25 +637,26 @@ export default function DashboardPage() {
           >
             <div className="h-full rounded-full transition-all duration-700" style={{
               width: `${xpProgress}%`,
-              background: xpProgress >= 80 ? "linear-gradient(90deg,#FFD166,#EF476F)" : xpProgress >= 50 ? "linear-gradient(90deg,#118AB2,#06D6A0)" : "linear-gradient(90deg,#118AB2,#C8B6FF)",
+              background: xpProgress >= 80
+                ? "linear-gradient(90deg, #D97706, #E11D48)"
+                : xpProgress >= 50
+                ? "linear-gradient(90deg, #4F46E5, #0D9488)"
+                : "linear-gradient(90deg, #4F46E5, #7C3AED)",
               minWidth: xpProgress > 0 ? "0.5rem" : "0",
             }} />
           </div>
           <div className="flex justify-between mt-2">
-            <span className="text-xs text-[#9CA3AF]">Lvl {level}</span>
-            <span className="text-xs text-[#9CA3AF]">Lvl {level + 1}</span>
+            <span className="text-xs text-[#64748B]">Lvl {level}</span>
+            <span className="text-xs text-[#64748B]">Lvl {level + 1}</span>
           </div>
         </div>
 
         {/* ── AI Tools Row ───────────────────────────────────────────── */}
-        {/* Cognitive mode: show only essential tools to reduce overload (M5) */}
         <div className="flex flex-wrap gap-2 mb-5">
           {[
             { label: "Neura",      icon: Sparkles, active: showCompanion, onClick: () => setShowCompanion(v => !v), testid: "companion-toggle-btn", hide: false },
             { label: "AI Tutor",   icon: Bot,      active: showTutor,     onClick: () => setShowTutor(v => !v),     testid: "tutor-toggle-btn",     hide: false },
-            // Mood Cam: hidden for hearing (visual-only) and motor (hard to position camera)
             { label: "Mood Cam",   icon: Camera,   active: showEmotion,   onClick: () => setShowEmotion(v => !v),   testid: "emotion-toggle-btn",   hide: disability === "hearing" || disability === "cognitive" },
-            // Sounds: hidden for hearing users — no benefit; hidden for cognitive — distraction
             { label: "Sounds",     icon: Music,    active: showSoundscape, onClick: () => setShowSoundscape(v => !v), testid: "soundscape-toggle-btn", hide: disability === "hearing" || disability === "cognitive" },
             { label: "Roadmap",    icon: Map,      active: showRoadmap,   onClick: () => setShowRoadmap(v => !v),   testid: "roadmap-toggle-btn",   hide: false },
             { label: isJunior ? "Ranks" : "Leaderboard",   icon: Trophy, active: false, onClick: () => setShowLeaderboard(true),  testid: "leaderboard-btn",  hide: disability === "cognitive" },
@@ -665,14 +665,14 @@ export default function DashboardPage() {
             <button key={label} onClick={onClick} data-testid={testid}
               aria-pressed={active}
               aria-label={`${label}${active ? ' (active, click to close)' : ''}`}
-              className={`inline-flex items-center gap-2 text-sm font-medium h-9 px-4 transition-all ${
+              className={`inline-flex items-center gap-2 text-sm font-medium h-10 px-4 transition-all ${
                 isSenior
                   ? active
-                    ? "rounded-lg border border-indigo-600 bg-indigo-600 text-white"
-                    : "rounded-lg border border-[#E5E7EB] bg-white text-[#374151] hover:border-indigo-300 hover:text-indigo-600"
+                    ? "rounded-lg border border-[#4F46E5] bg-[#4F46E5] text-white shadow-sm"
+                    : "rounded-lg border border-[#E2E8F0] bg-white text-[#334155] hover:border-[#4F46E5] hover:text-[#4F46E5]"
                   : active
-                    ? "rounded-full border-2 border-[#1A1A2E] bg-[#1A1A2E] text-white font-semibold"
-                    : "rounded-full border-2 border-[#1A1A2E] bg-white text-[#374151] hover:bg-[#f1f5f9] font-semibold"
+                    ? "rounded-full border-2 border-[#1E293B] bg-[#4F46E5] text-white font-semibold shadow-[2px_2px_0px_#1E293B]"
+                    : "rounded-full border-2 border-[#1E293B] bg-white text-[#334155] hover:bg-[#EEF2FF] hover:text-[#4F46E5] font-semibold"
               }`}>
               <Icon className="w-4 h-4" /> {label}
             </button>
@@ -690,22 +690,22 @@ export default function DashboardPage() {
             {dueReviews.length > 0 && (
               <div className={`p-4 flex items-center gap-3 ${
                 isSenior
-                  ? "rounded-xl border border-amber-200 bg-amber-50"
-                  : "neura-card bg-[#FFD166]/10 border-[#FFD166]"
+                  ? "rounded-xl border border-amber-200 bg-[#FEF3C7]"
+                  : "rounded-2xl border-2 border-[#1E293B] bg-[#FEF3C7] shadow-[3px_3px_0px_#1E293B]"
               }`}>
-                <RefreshCw className="w-5 h-5 text-[#b8860b] shrink-0" />
+                <RefreshCw className="w-5 h-5 text-[#92400E] shrink-0" />
                 <div className="flex-1">
-                  <p className={`font-bold text-base text-[#b8860b] ${isSenior ? "" : ""}`}>
+                  <p className="font-bold text-base text-[#92400E]">
                     {isSenior ? `${dueReviews.length} lessons due for review` : `🔁 ${dueReviews.length} ready for review!`}
                   </p>
-                  <p className="text-sm text-[#6B7280]">{dueReviews[0]?.lesson?.title}</p>
+                  <p className="text-sm text-[#64748B]">{dueReviews[0]?.lesson?.title}</p>
                 </div>
                 {dueReviews[0]?.lesson_id && (
                   <Link to={`/lesson/${dueReviews[0].lesson_id}`}>
                     <button className={`text-sm font-semibold h-9 px-4 ${
                       isSenior
-                        ? "rounded-lg border border-amber-300 bg-white text-amber-700 hover:bg-amber-50 transition-colors"
-                        : "rounded-full bg-[#FFD166] text-[#1A1A2E] border-2 border-[#1A1A2E] font-bold"
+                        ? "rounded-lg border border-[#D97706] bg-white text-[#92400E] hover:bg-amber-50 transition-colors"
+                        : "rounded-full bg-[#D97706] text-white border-2 border-[#1E293B] font-bold"
                     }`}>Review →</button>
                   </Link>
                 )}
@@ -717,15 +717,15 @@ export default function DashboardPage() {
 
             {/* Lessons Section */}
             <div data-testid="lessons-section" className={`rounded-2xl p-4 ${
-              isSenior ? "bg-white border border-[#E5E7EB]" : "bg-white border border-[#e2e8f0] neura-card"
+              isSenior ? "bg-white border border-[#E2E8F0]" : "bg-white border border-[#E2E8F0] neura-card"
             }`}>
-              <h2 className={`mb-4 ${isSenior ? "text-base font-semibold text-[#1A1A2E] tracking-tight" : "font-bold text-lg text-[#1A1A2E]"}`} style={headingFont}>
+              <h2 className={`mb-4 ${isSenior ? "text-base font-semibold text-[#0F172A] tracking-tight" : "font-bold text-lg text-[#0F172A]"}`} style={headingFont}>
                 {isSenior ? "Your Subjects" : "📚 Your Subjects"}
               </h2>
               {safeLessons.length === 0 ? (
                 <div className="p-10 text-center">
                   <BookOpen className="w-10 h-10 text-[#64748B] mx-auto mb-2" />
-                  <p className="text-base text-[#6B7280]">No lessons yet! Check back soon 🌟</p>
+                  <p className="text-base text-[#64748B]">No lessons yet! Check back soon 🌟</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">
@@ -737,7 +737,7 @@ export default function DashboardPage() {
                       return acc;
                     }, {})
                   ).map(([subject, subjectLessons]) => {
-                    const sc = subjectColors[subject] || { bg: "bg-[#f1f5f9]", border: "border-[#e2e8f0]", text: "text-[#374151]", label: subject };
+                    const sc = subjectColors[subject] || { bg: "bg-[#EEF2FF]", border: "border-[#E2E8F0]", text: "text-[#334155]", label: subject };
                     const dueIds = new Set(dueReviews.map(r => r.lesson_id));
                     return (
                       <SubjectGroupCard
@@ -769,26 +769,25 @@ export default function DashboardPage() {
             {recommendations.length > 0 && (
               <div className={`p-4 ${
                 isSenior
-                  ? "rounded-xl border border-indigo-200 bg-indigo-50/60"
-                  : "neura-card bg-[#C8B6FF]/10 border-[#C8B6FF]"
+                  ? "rounded-xl border border-[#C7D2FE] bg-[#EEF2FF]/70"
+                  : "neura-card bg-[#EDE9FE]/60 border-2 border-[#7C3AED]"
               }`}>
                 <div className="flex items-center gap-2 mb-1">
-                  <Lightbulb className={`w-4 h-4 ${isSenior ? "text-indigo-500" : "text-[#7c3aed]"}`} />
-                  <p className={`font-semibold text-sm ${isSenior ? "text-indigo-700" : "font-bold text-base text-[#7c3aed]"}`}>
+                  <Lightbulb className={`w-4 h-4 ${isSenior ? "text-[#4F46E5]" : "text-[#7C3AED]"}`} />
+                  <p className={`font-semibold text-sm ${isSenior ? "text-[#4F46E5]" : "font-bold text-base text-[#7C3AED]"}`}>
                     {isJunior ? "✨ Neura suggests!" : "Recommended for you"}
                   </p>
                 </div>
-                {/* Show why — based on weak subjects from DNA */}
                 {recoReason.length > 0 && (
-                  <p className="text-[10px] text-[#6B7280] mb-3 leading-relaxed">
+                  <p className="text-[11px] text-[#64748B] mb-3 leading-relaxed">
                     🧬 Based on your Learning Twin: weak in{" "}
-                    <span className="font-semibold text-[#EF476F]">
+                    <span className="font-semibold text-[#E11D48]">
                       {recoReason.map(s => s.replace(/_/g, " ")).join(", ")}
                     </span>
                   </p>
                 )}
                 {recoReason.length === 0 && (
-                  <p className="text-[10px] text-[#6B7280] mb-3">
+                  <p className="text-[11px] text-[#64748B] mb-3">
                     {isJunior ? "🌟 Lessons you haven't tried yet!" : "Unattempted lessons for your grade"}
                   </p>
                 )}
@@ -797,14 +796,12 @@ export default function DashboardPage() {
                     <Link key={r.id} to={`/lesson/${r.id}`}
                       className={`text-sm px-3 py-2 block transition-all ${
                         isSenior
-                          ? "rounded-lg border border-indigo-200 bg-white text-indigo-700 font-medium hover:border-indigo-400 hover:shadow-sm"
-                          : "font-bold rounded-xl border-2 bg-white border-[#C8B6FF] text-[#7c3aed] hover:shadow-sm"
+                          ? "rounded-lg border border-[#C7D2FE] bg-white text-[#4F46E5] font-medium hover:border-[#4F46E5] hover:shadow-sm"
+                          : "font-bold rounded-xl border-2 bg-white border-[#7C3AED]/40 text-[#7C3AED] hover:shadow-sm"
                       }`}>
                       <span className="block">{isSenior ? r.title : `📚 ${r.title}`}</span>
                       {r.subject && (
-                        <span className={`text-[10px] font-normal mt-0.5 block ${
-                          isSenior ? "text-indigo-400" : "text-[#9CA3AF]"
-                        }`}>
+                        <span className="text-[11px] font-normal mt-0.5 block text-[#64748B]">
                           {r.subject.replace(/_/g, " ")}
                         </span>
                       )}
@@ -818,34 +815,34 @@ export default function DashboardPage() {
             {user?.learning_profile && (
               <div data-testid="dna-card" className={`p-4 ${
                 isSenior
-                  ? "rounded-xl border border-[#E5E7EB] bg-white"
-                  : "neura-card border border-[#C8B6FF]/60"
+                  ? "rounded-xl border border-[#E2E8F0] bg-white"
+                  : "neura-card border-2 border-[#7C3AED]/40"
               }`}
-                style={isSenior ? {} : { background: "linear-gradient(135deg, #f5f0ff 0%, #eef9f6 100%)" }}>
+                style={isSenior ? {} : { background: "linear-gradient(135deg, #EDE9FE 0%, #CCFBF1 100%)" }}>
                 <div className="flex items-center gap-2 mb-3">
-                  <span className="text-base">🧬</span>
-                  <p className={`font-semibold text-sm ${ isSenior ? "text-[#1A1A2E]" : "font-bold text-[#5b21b6]"}`} style={headingFont}>Learning Twin DNA</p>
-                  <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full animate-pulse" style={{ background: "rgba(6,214,160,0.15)", color: "#047857", border: "1px solid rgba(6,214,160,0.4)" }}>● LIVE</span>
+                  <span className="text-base" aria-hidden="true">🧬</span>
+                  <p className={`font-semibold text-sm ${ isSenior ? "text-[#0F172A]" : "font-bold text-[#7C3AED]"}`} style={headingFont}>Learning Twin DNA</p>
+                  <span className="ml-auto text-[10px] font-semibold px-2 py-0.5 rounded-full animate-pulse" style={{ background: "#CCFBF1", color: "#0F766E", border: "1px solid #0D9488" }}>● LIVE</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { label: "Style",      value: user.learning_profile.learning_style || "visual",               bg: isSenior ? "bg-slate-50"   : "bg-violet-50",  border: isSenior ? "border-slate-200"   : "border-violet-200",  text: isSenior ? "text-slate-700"   : "text-violet-700" },
-                    { label: "Accuracy",  value: `${Math.round(user.learning_profile.avg_quiz_accuracy || 0)}%`, bg: isSenior ? "bg-emerald-50" : "bg-emerald-50", border: isSenior ? "border-emerald-200" : "border-emerald-200", text: isSenior ? "text-emerald-700" : "text-emerald-700" },
-                    { label: "Complexity",value: user.learning_profile.content_complexity || "medium",            bg: isSenior ? "bg-amber-50"   : "bg-amber-50",   border: isSenior ? "border-amber-200"   : "border-amber-200",   text: isSenior ? "text-amber-700"   : "text-amber-700" },
-                    { label: "Confidence",value: user.learning_profile.confidence_level || "medium",              bg: isSenior ? "bg-blue-50"    : "bg-sky-50",     border: isSenior ? "border-blue-200"    : "border-sky-200",     text: isSenior ? "text-blue-700"    : "text-sky-700" },
+                    { label: "Style",      value: user.learning_profile.learning_style || "visual",               bg: isSenior ? "bg-slate-50"     : "bg-violet-50",  border: isSenior ? "border-slate-200"     : "border-violet-200",  text: isSenior ? "text-slate-800"     : "text-violet-900" },
+                    { label: "Accuracy",   value: `${Math.round(user.learning_profile.avg_quiz_accuracy || 0)}%`, bg: "bg-teal-50",    border: "border-teal-200",    text: "text-teal-900" },
+                    { label: "Complexity", value: user.learning_profile.content_complexity || "medium",           bg: "bg-amber-50",   border: "border-amber-200",   text: "text-amber-900" },
+                    { label: "Confidence", value: user.learning_profile.confidence_level || "medium",             bg: "bg-sky-50",     border: "border-sky-200",     text: "text-sky-900" },
                   ].map(stat => (
                     <div key={stat.label} className={`rounded-lg p-3 text-center border ${stat.bg} ${stat.border}`}>
                       <p className={`font-bold text-sm capitalize ${stat.text}`}>{stat.value}</p>
-                      <p className="text-[10px] uppercase tracking-wider mt-0.5 text-[#6B7280]">{stat.label}</p>
+                      <p className="text-[10px] uppercase tracking-wider mt-0.5 text-[#64748B]">{stat.label}</p>
                     </div>
                   ))}
                 </div>
-              <div className={`mt-3 px-3 py-2 rounded-lg text-xs ${
+                <div className={`mt-3 px-3 py-2 rounded-lg text-xs ${
                   isSenior
-                    ? "bg-[#F8FAFC] border border-[#E5E7EB] text-[#374151]"
-                    : "border border-[#C8B6FF]/40 text-[#374151]"
-                }`} style={isSenior ? {} : { background: "rgba(200,182,255,0.12)" }}>
-                  🤖 <span className={`font-semibold ${ isSenior ? "text-indigo-600" : "text-[#5b21b6]"}`}>Adapting:</span>{" "}
+                    ? "bg-[#F8F9FB] border border-[#E2E8F0] text-[#334155]"
+                    : "border border-[#7C3AED]/25 text-[#334155]"
+                }`} style={isSenior ? {} : { background: "rgba(255,255,255,0.7)" }}>
+                  🤖 <span className={`font-semibold ${ isSenior ? "text-[#4F46E5]" : "text-[#7C3AED]"}`}>Adapting:</span>{" "}
                   {(() => {
                     const lp = user.learning_profile;
                     const complexity = lp.content_complexity || "medium";

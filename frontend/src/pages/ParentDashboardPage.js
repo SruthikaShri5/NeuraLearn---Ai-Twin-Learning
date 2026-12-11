@@ -52,7 +52,7 @@ export default function ParentDashboardPage() {
         setPtmConnections(ptmRes.data.connections || []);
         if (kids.length > 0) setSelectedChild(kids[0]);
       } catch (e) {
-        console.error(e);
+        // silently fail — parent dashboard shows empty state
       } finally {
         setLoading(false);
       }
@@ -127,33 +127,33 @@ export default function ParentDashboardPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-[#FFD166] border-t-transparent rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#F8F9FB] flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-[#FCD34D] border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA]" data-testid="parent-dashboard">
+    <div className="min-h-screen bg-[#F8F9FB]" data-testid="parent-dashboard">
       {/* Nav */}
-      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#0F172A]">
+      <nav className="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b-2 border-[#E2E8F0]">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFD166] flex items-center justify-center border-2 border-[#0F172A]">
+            <div className="w-10 h-10 rounded-xl bg-[#FCD34D] flex items-center justify-center border-2 border-[#E2E8F0]">
               <Heart className="w-5 h-5 text-[#0F172A]" />
             </div>
             <div>
               <span className="text-lg font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>NeuraLearn</span>
-              <span className="ml-2 text-xs font-bold text-[#b8860b] bg-[#FFD166]/30 px-2 py-0.5 rounded-full border border-[#FFD166]">Parent</span>
+              <span className="ml-2 text-xs font-bold text-[#b8860b] bg-[#FCD34D]/30 px-2 py-0.5 rounded-full border border-[#FCD34D]">Parent</span>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border-2 border-[#0F172A] bg-white">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border-2 border-[#E2E8F0] bg-white">
               <span className="text-lg">{AVATARS[user?.avatar] || "🦉"}</span>
               <span className="font-bold text-sm text-[#0F172A]">{user?.name?.split(" ")[0]}</span>
             </div>
             <NotificationsDropdown />
-            <button onClick={handleLogout} className="p-2 rounded-xl hover:bg-[#EF476F]/10 text-[#64748B] hover:text-[#EF476F]" aria-label="Logout">
+            <button onClick={handleLogout} className="p-2 rounded-xl hover:bg-[#E11D48]/10 text-[#64748B] hover:text-[#E11D48]" aria-label="Logout">
               <LogOut className="w-5 h-5" />
             </button>
           </div>
@@ -162,7 +162,7 @@ export default function ParentDashboardPage() {
 
       <main id="main-content" className="max-w-7xl mx-auto px-6 py-8">
         {/* Welcome */}
-        <div className="neura-card p-6 mb-6 bg-gradient-to-r from-[#FFD166]/20 to-[#FFD6BA]/20">
+        <div className="neura-card p-6 mb-6 bg-gradient-to-r from-[#FCD34D]/20 to-[#FFD6BA]/20">
           <h1 className="text-2xl font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
             Hello, {user?.name?.split(" ")[0]}! 💛
           </h1>
@@ -173,7 +173,7 @@ export default function ParentDashboardPage() {
 
         {/* Tip of the Day */}
         {tip && (
-          <div className="neura-card p-5 mb-6 flex items-start gap-4 bg-[#FFFBEB] border-[#FFD166]">
+          <div className="neura-card p-5 mb-6 flex items-start gap-4 bg-[#FFFBEB] border-[#FCD34D]">
             <span className="text-3xl shrink-0">{tip.icon}</span>
             <div>
               <p className="font-bold text-[#b8860b] text-sm mb-0.5">💡 Tip of the Day</p>
@@ -196,14 +196,14 @@ export default function ParentDashboardPage() {
 
         {children.length === 0 ? (
           <div className="neura-card p-16 text-center">
-            <Users className="w-16 h-16 text-[#94a3b8] mx-auto mb-4" />
+            <Users className="w-16 h-16 text-[#94A3B8] mx-auto mb-4" />
             <h2 className="text-xl font-bold text-[#0F172A] mb-2" style={{ fontFamily: 'Fredoka, sans-serif' }}>
               No linked children yet
             </h2>
             <p className="text-[#64748B] max-w-md mx-auto mb-4">
               Use the panel above to link your child's account using their 6-character code.
             </p>
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#06D6A0]/10 border border-[#06D6A0] text-sm font-semibold text-[#065f46]">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0D9488]/10 border border-[#0D9488] text-sm font-semibold text-[#0F766E]">
               👀 Ask your child to open <strong>Settings → Your Parent Link Code</strong> and share the code with you
             </div>
           </div>
@@ -219,19 +219,19 @@ export default function ParentDashboardPage() {
                   key={child.id}
                   onClick={() => setSelectedChild(child)}
                   className={`w-full neura-card p-4 flex items-center gap-3 text-left transition-all ${
-                    selectedChild?.id === child.id ? 'border-[#FFD166] shadow-[4px_4px_0px_#FFD166]' : ''
+                    selectedChild?.id === child.id ? 'border-[#FCD34D] shadow-[4px_4px_0px_#FCD34D]' : ''
                   }`}
                   data-testid={`child-card-${child.id}`}
                 >
-                  <div className="w-12 h-12 rounded-full bg-[#FFD166]/20 border-2 border-[#0F172A] flex items-center justify-center text-2xl shrink-0">
+                  <div className="w-12 h-12 rounded-full bg-[#FCD34D]/20 border-2 border-[#E2E8F0] flex items-center justify-center text-2xl shrink-0">
                     {AVATARS[child.avatar] || "🦉"}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-bold text-[#0F172A] truncate">{child.name}</p>
                     <p className="text-xs text-[#64748B]">{child.grade_level?.replace("_", " ")}</p>
                     <div className="flex items-center gap-3 mt-1">
-                      <span className="text-xs font-bold text-[#118AB2]">⚡ {child.xp || 0} XP</span>
-                      <span className="text-xs font-bold text-[#EF476F]">🔥 {child.streak || 0}</span>
+                      <span className="text-xs font-bold text-[#4F46E5]">⚡ {child.xp || 0} XP</span>
+                      <span className="text-xs font-bold text-[#E11D48]">🔥 {child.streak || 0}</span>
                     </div>
                   </div>
                   <ChevronRight className="w-4 h-4 text-[#64748B] shrink-0" />
@@ -243,9 +243,9 @@ export default function ParentDashboardPage() {
             {selectedChild && (
               <div className="lg:col-span-2 space-y-6">
                 {/* Child header */}
-                <div className="neura-card p-6 bg-[#FFD166]/10">
+                <div className="neura-card p-6 bg-[#FCD34D]/10">
                   <div className="flex items-center gap-4 mb-4">
-                    <div className="w-16 h-16 rounded-full bg-white border-2 border-[#0F172A] flex items-center justify-center text-3xl">
+                    <div className="w-16 h-16 rounded-full bg-white border-2 border-[#E2E8F0] flex items-center justify-center text-3xl">
                       {AVATARS[selectedChild.avatar] || "🦉"}
                     </div>
                     <div>
@@ -259,10 +259,10 @@ export default function ParentDashboardPage() {
                   {/* Stats row */}
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                     {[
-                      { icon: Star, label: "XP", value: selectedChild.xp || 0, color: "text-[#118AB2]" },
-                      { icon: Flame, label: "Streak", value: `${selectedChild.streak || 0}d`, color: "text-[#EF476F]" },
-                      { icon: Award, label: "Concepts", value: selectedChild.concepts_mastered || 0, color: "text-[#06D6A0]" },
-                      { icon: Clock, label: "Time", value: `${selectedChild.total_time_minutes || 0}m`, color: "text-[#C8B6FF]" },
+                      { icon: Star, label: "XP", value: selectedChild.xp || 0, color: "text-[#4F46E5]" },
+                      { icon: Flame, label: "Streak", value: `${selectedChild.streak || 0}d`, color: "text-[#E11D48]" },
+                      { icon: Award, label: "Concepts", value: selectedChild.concepts_mastered || 0, color: "text-[#0D9488]" },
+                      { icon: Clock, label: "Time", value: `${selectedChild.total_time_minutes || 0}m`, color: "text-[#DDD6FE]" },
                     ].map((stat) => (
                       <div key={stat.label} className="bg-white rounded-xl p-3 border-2 border-[#e2e8f0] text-center">
                         <stat.icon className={`w-5 h-5 ${stat.color} mx-auto mb-1`} />
@@ -279,7 +279,7 @@ export default function ParentDashboardPage() {
                     <h3 className="font-bold text-[#0F172A]" style={{ fontFamily: 'Fredoka, sans-serif' }}>
                       Level {selectedChild.level || 1} Progress
                     </h3>
-                    <span className="text-sm font-bold text-[#118AB2]">{selectedChild.xp || 0} / {(selectedChild.level || 1) * 100} XP</span>
+                    <span className="text-sm font-bold text-[#4F46E5]">{selectedChild.xp || 0} / {(selectedChild.level || 1) * 100} XP</span>
                   </div>
                   <Progress value={Math.min((selectedChild.xp || 0) % 100, 100)} className="h-3" />
                   <p className="text-xs text-[#64748B] mt-2">
@@ -299,8 +299,8 @@ export default function ParentDashboardPage() {
                         <XAxis dataKey="date" tick={{ fontSize: 10, fill: '#64748B' }} />
                         <YAxis domain={[0, 100]} tick={{ fontSize: 10, fill: '#64748B' }} />
                         <Tooltip contentStyle={{ borderRadius: '12px', border: '2px solid #0F172A' }} />
-                        <Line type="monotone" dataKey="avg_score" stroke="#FFD166" strokeWidth={3}
-                          dot={{ r: 5, fill: '#FFD166', stroke: '#0F172A', strokeWidth: 2 }} />
+                        <Line type="monotone" dataKey="avg_score" stroke="#FCD34D" strokeWidth={3}
+                          dot={{ r: 5, fill: '#FCD34D', stroke: '#0F172A', strokeWidth: 2 }} />
                       </LineChart>
                     </ResponsiveContainer>
                   </div>
@@ -314,7 +314,7 @@ export default function ParentDashboardPage() {
                     </h3>
                     <div className="flex flex-wrap gap-2">
                       {selectedChild.achievements.map((a) => (
-                        <span key={a} className="px-3 py-1.5 rounded-full bg-[#FFD166]/20 border-2 border-[#FFD166] text-sm font-bold text-[#b8860b]">
+                        <span key={a} className="px-3 py-1.5 rounded-full bg-[#FCD34D]/20 border-2 border-[#FCD34D] text-sm font-bold text-[#b8860b]">
                           🏅 {a.replace(/_/g, " ")}
                         </span>
                       ))}
@@ -334,8 +334,8 @@ export default function ParentDashboardPage() {
                       .slice(0, 5)
                       .map((lesson) => (
                         <div key={lesson.id} className="flex items-center gap-3 p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0]">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm border-2 border-[#0F172A] ${
-                            lesson.subject === 'mathematics' ? 'bg-[#FFD166]' : 'bg-[#06D6A0]/30'
+                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm border-2 border-[#E2E8F0] ${
+                            lesson.subject === 'mathematics' ? 'bg-[#FCD34D]' : 'bg-[#0D9488]/30'
                           }`}>
                             {lesson.subject === 'mathematics' ? '📐' : '🔬'}
                           </div>

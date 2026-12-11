@@ -64,7 +64,7 @@ export default function BroadcastMessage({ classId, onSent }) {
     <div
       className={`rounded-2xl overflow-hidden ${
         isJunior
-          ? "border-[3px] border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]"
+          ? "border-[3px] border-[#E2E8F0] shadow-[4px_4px_0px_#0F172A]"
           : "border border-[#E5E7EB]"
       }`}
       data-testid="broadcast-message"
@@ -73,7 +73,7 @@ export default function BroadcastMessage({ classId, onSent }) {
       <div
         className={`px-5 py-3 flex items-center gap-3 ${
           isJunior
-            ? "bg-[#EF476F] border-b-2 border-[#1A1A2E]"
+            ? "bg-[#E11D48] border-b-2 border-[#E2E8F0]"
             : "bg-red-500/10 border-b border-red-500/20"
         }`}
       >
@@ -89,11 +89,11 @@ export default function BroadcastMessage({ classId, onSent }) {
       </div>
 
       {/* Body */}
-      <div className={`p-5 space-y-4 ${isJunior ? "bg-white" : "bg-[#FAFAFA]"}`}>
+      <div className={`p-5 space-y-4 ${isJunior ? "bg-white" : "bg-[#F8F9FB]"}`}>
         {sent ? (
           <div
             className={`flex flex-col items-center py-6 gap-3 ${
-              isJunior ? "text-[#06D6A0]" : "text-emerald-500"
+              isJunior ? "text-[#0D9488]" : "text-emerald-500"
             }`}
           >
             <CheckCircle className="w-10 h-10" />
@@ -118,10 +118,10 @@ export default function BroadcastMessage({ classId, onSent }) {
                     className={`text-xs font-bold px-3 py-1.5 rounded-full border-2 transition-all ${
                       type === t.value
                         ? isJunior
-                          ? "border-[#EF476F] bg-[#EF476F]/10 text-[#EF476F]"
+                          ? "border-[#E11D48] bg-[#E11D48]/10 text-[#E11D48]"
                           : "border-red-500 bg-red-500/10 text-red-500"
                         : isJunior
-                        ? "border-[#e2e8f0] text-[#374151] hover:border-[#0F172A]"
+                        ? "border-[#e2e8f0] text-[#374151] hover:border-[#E2E8F0]"
                         : "border-[#E5E7EB] text-[#6B7280] hover:border-[#D1D5DB]"
                     }`}
                   >
@@ -150,8 +150,8 @@ export default function BroadcastMessage({ classId, onSent }) {
                 maxLength={100}
                 className={`w-full px-3 py-2.5 rounded-xl text-sm focus:outline-none focus:ring-2 ${
                   isJunior
-                    ? "border-2 border-[#e2e8f0] focus:border-[#EF476F] focus:ring-[#EF476F]/20 text-[#0F172A]"
-                    : "border border-[#D1D5DB] focus:border-red-500 focus:ring-red-500/20 text-[#1A1A2E]"
+                    ? "border-2 border-[#e2e8f0] focus:border-[#E11D48] focus:ring-[#E11D48]/20 text-[#0F172A]"
+                    : "border border-[#D1D5DB] focus:border-red-500 focus:ring-red-500/20 text-[#0F172A]"
                 }`}
               />
             </div>
@@ -175,8 +175,8 @@ export default function BroadcastMessage({ classId, onSent }) {
                 maxLength={500}
                 className={`w-full px-3 py-2.5 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 ${
                   isJunior
-                    ? "border-2 border-[#e2e8f0] focus:border-[#EF476F] focus:ring-[#EF476F]/20 text-[#0F172A]"
-                    : "border border-[#D1D5DB] focus:border-red-500 focus:ring-red-500/20 text-[#1A1A2E]"
+                    ? "border-2 border-[#e2e8f0] focus:border-[#E11D48] focus:ring-[#E11D48]/20 text-[#0F172A]"
+                    : "border border-[#D1D5DB] focus:border-red-500 focus:ring-red-500/20 text-[#0F172A]"
                 }`}
               />
               <p className={`text-xs mt-1 text-right ${textMuted}`}>
@@ -190,7 +190,7 @@ export default function BroadcastMessage({ classId, onSent }) {
               disabled={sending || !title.trim() || !message.trim()}
               className={`w-full h-12 flex items-center justify-center gap-2 font-bold rounded-xl transition-all disabled:opacity-50 ${
                 isJunior
-                  ? "bg-[#EF476F] text-white border-2 border-[#1A1A2E] hover:shadow-[3px_3px_0px_#1A1A2E]"
+                  ? "bg-[#E11D48] text-white border-2 border-[#E2E8F0] hover:shadow-[3px_3px_0px_#0F172A]"
                   : "bg-red-500 text-white hover:bg-red-600"
               }`}
               data-testid="broadcast-send-btn"

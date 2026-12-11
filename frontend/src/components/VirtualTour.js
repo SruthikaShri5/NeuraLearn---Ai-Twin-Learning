@@ -132,7 +132,7 @@ function TooltipBox({ step, stepIndex, totalSteps, onNext, onPrev, onSkip, isJun
             height: elRect.height + spotPad * 2,
             borderRadius: isJunior ? "16px" : "8px",
             boxShadow: isJunior
-              ? "0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 3px #FFD166, 0 0 0 6px rgba(255,209,102,0.3)"
+              ? "0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 3px #FCD34D, 0 0 0 6px rgba(255,209,102,0.3)"
               : "0 0 0 9999px rgba(0,0,0,0.6), 0 0 0 2px rgba(99,102,241,0.9), 0 0 20px rgba(99,102,241,0.4)",
             transition: "all 0.3s ease",
           }}
@@ -146,8 +146,8 @@ function TooltipBox({ step, stepIndex, totalSteps, onNext, onPrev, onSkip, isJun
       >
         <div className={`p-5 rounded-2xl shadow-2xl ${
           isJunior
-            ? "bg-white border-[2.5px] border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E]"
-            : "bg-white border border-indigo-500/40 shadow-xl"
+            ? "bg-white border-[2.5px] border-[#E2E8F0] shadow-[5px_5px_0px_#0F172A]"
+            : "bg-white border border-[#4338CA]/40 shadow-xl"
         }`}>
           {/* Progress dots */}
           <div className="flex items-center justify-between mb-3">
@@ -155,9 +155,9 @@ function TooltipBox({ step, stepIndex, totalSteps, onNext, onPrev, onSkip, isJun
               {Array.from({ length: Math.min(totalSteps, 10) }).map((_, i) => (
                 <div key={i} className={`h-1.5 rounded-full transition-all ${
                   i === stepIndex
-                    ? isJunior ? "w-4 bg-[#FF6B35]" : "w-4 bg-indigo-500"
+                    ? isJunior ? "w-4 bg-[#FF6B35]" : "w-4 bg-[#4F46E5]"
                     : i < stepIndex
-                      ? isJunior ? "w-2 bg-[#06D6A0]" : "w-2 bg-indigo-400"
+                      ? isJunior ? "w-2 bg-[#0D9488]" : "w-2 bg-indigo-400"
                       : "w-2 bg-gray-200"
                 }`} />
               ))}
@@ -170,7 +170,7 @@ function TooltipBox({ step, stepIndex, totalSteps, onNext, onPrev, onSkip, isJun
             </div>
           </div>
 
-          <h3 className={`font-bold mb-1.5 ${isJunior ? "text-[#1A1A2E] text-base" : "text-[#1A1A2E] text-sm"}`}
+          <h3 className={`font-bold mb-1.5 ${isJunior ? "text-[#0F172A] text-base" : "text-[#0F172A] text-sm"}`}
             style={{ fontFamily: isJunior ? "Fredoka, sans-serif" : "Space Grotesk, sans-serif" }}>
             {step.title}
           </h3>
@@ -186,15 +186,15 @@ function TooltipBox({ step, stepIndex, totalSteps, onNext, onPrev, onSkip, isJun
             <div className="flex gap-2">
               {stepIndex > 0 && (
                 <button onClick={onPrev} className={`flex items-center gap-1 text-sm font-bold px-3 py-1.5 rounded-lg border ${
-                  isJunior ? "border-[#e5e7eb] text-[#374151] hover:border-[#1A1A2E]" : "border-[#E5E7EB] text-[#6B7280] hover:border-indigo-500"
+                  isJunior ? "border-[#e5e7eb] text-[#374151] hover:border-[#E2E8F0]" : "border-[#E5E7EB] text-[#6B7280] hover:border-[#4338CA]"
                 }`}>
                   <ChevronLeft className="w-4 h-4" /> Back
                 </button>
               )}
               <button onClick={onNext} className={`flex items-center gap-1 text-sm font-bold px-4 py-1.5 rounded-lg ${
                 isJunior
-                  ? "bg-[#FF6B35] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]"
-                  : "bg-indigo-600 text-white border border-indigo-500 hover:bg-indigo-700"
+                  ? "bg-[#FF6B35] text-white border-2 border-[#E2E8F0] shadow-[2px_2px_0px_#0F172A]"
+                  : "bg-[#4F46E5] text-white border border-[#4338CA] hover:bg-indigo-700"
               }`}>
                 {stepIndex === totalSteps - 1
                   ? (isJunior ? "🎉 Done!" : "Finish")

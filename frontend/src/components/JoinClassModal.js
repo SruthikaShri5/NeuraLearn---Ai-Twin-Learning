@@ -43,8 +43,8 @@ export default function JoinClassModal({ onClose, onJoined }) {
 
   const overlayBg = isJunior ? "bg-black/40" : "bg-black/60 backdrop-blur-sm";
   const modalBg = isJunior
-    ? "bg-white border-[3px] border-[#1A1A2E] rounded-2xl shadow-[8px_8px_0px_#1A1A2E]"
-    : "bg-[#0D1117] border border-indigo-500/30 rounded-2xl shadow-2xl";
+    ? "bg-white border-[3px] border-[#E2E8F0] rounded-2xl shadow-[8px_8px_0px_#0F172A]"
+    : "bg-[#0D1117] border border-[#4338CA]/30 rounded-2xl shadow-2xl";
 
   return (
     <div className={`fixed inset-0 z-50 flex items-center justify-center p-4 ${overlayBg}`} onClick={onClose}>
@@ -53,7 +53,7 @@ export default function JoinClassModal({ onClose, onJoined }) {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-3">
             <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${
-              isJunior ? "bg-[#118AB2] border-2 border-[#1A1A2E]" : "bg-indigo-600/20 border border-indigo-500/40"
+              isJunior ? "bg-[#4F46E5] border-2 border-[#E2E8F0]" : "bg-[#4F46E5]/20 border border-[#4338CA]/40"
             }`}>
               <Hash className={`w-5 h-5 ${isJunior ? "text-white" : "text-[#4F46E5]"}`} />
             </div>
@@ -85,7 +85,7 @@ export default function JoinClassModal({ onClose, onJoined }) {
                 placeholder={isJunior ? "e.g. ABC12345" : "e.g. ABC12345"}
                 maxLength={8}
                 className={`w-full px-4 py-3 text-center text-2xl font-bold tracking-widest uppercase ${input} focus:outline-none focus:ring-2 ${
-                  isJunior ? "focus:ring-[#118AB2]" : "focus:ring-indigo-500"
+                  isJunior ? "focus:ring-[#4F46E5]" : "focus:ring-indigo-500"
                 }`}
                 autoFocus
               />
@@ -109,10 +109,10 @@ export default function JoinClassModal({ onClose, onJoined }) {
 
         {step === "success" && preview && (
           <div className="space-y-4">
-            <div className={`p-4 rounded-xl ${isJunior ? "bg-[#06D6A0]/10 border-2 border-[#06D6A0]" : "bg-emerald-500/10 border border-emerald-500/30"}`}>
+            <div className={`p-4 rounded-xl ${isJunior ? "bg-[#0D9488]/10 border-2 border-[#0D9488]" : "bg-emerald-500/10 border border-emerald-500/30"}`}>
               <div className="flex items-center gap-3 mb-3">
-                <CheckCircle className={`w-6 h-6 ${isJunior ? "text-[#06D6A0]" : "text-emerald-400"}`} />
-                <span className={`font-bold ${isJunior ? "text-[#065f46]" : "text-emerald-400"}`}>
+                <CheckCircle className={`w-6 h-6 ${isJunior ? "text-[#0D9488]" : "text-emerald-400"}`} />
+                <span className={`font-bold ${isJunior ? "text-[#0F766E]" : "text-emerald-400"}`}>
                   {isJunior ? "You're in! 🎉" : "Joined successfully!"}
                 </span>
               </div>

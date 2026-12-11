@@ -8,19 +8,19 @@ const STATUS_CONFIG = {
   pending: {
     label: "Pending",
     emoji: "⏳",
-    colorJr: "bg-[#FFD166]/20 text-[#b8860b] border-[#FFD166]",
+    colorJr: "bg-[#FCD34D]/20 text-[#b8860b] border-[#FCD34D]",
     colorSr: "bg-amber-500/10 text-amber-400 border-amber-500/30",
   },
   approved: {
     label: "Connected",
     emoji: "✅",
-    colorJr: "bg-[#06D6A0]/20 text-[#065f46] border-[#06D6A0]",
+    colorJr: "bg-[#0D9488]/20 text-[#0F766E] border-[#0D9488]",
     colorSr: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30",
   },
   rejected: {
     label: "Declined",
     emoji: "❌",
-    colorJr: "bg-[#EF476F]/10 text-[#EF476F] border-[#EF476F]/30",
+    colorJr: "bg-[#E11D48]/10 text-[#E11D48] border-[#E11D48]/30",
     colorSr: "bg-red-500/10 text-red-400 border-red-500/30",
   },
 };
@@ -86,12 +86,12 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
   return (
     <div className={`rounded-2xl overflow-hidden mb-6 ${
       isJunior
-        ? "border-[3px] border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]"
-        : "border border-indigo-500/20"
+        ? "border-[3px] border-[#E2E8F0] shadow-[4px_4px_0px_#0F172A]"
+        : "border border-[#4338CA]/20"
     }`}>
       {/* Header */}
       <div className={`px-5 py-3 flex items-center gap-3 ${
-        isJunior ? "bg-[#FFD166] border-b-2 border-[#1A1A2E]" : "bg-amber-500/10 border-b border-amber-500/20"
+        isJunior ? "bg-[#FCD34D] border-b-2 border-[#E2E8F0]" : "bg-amber-500/10 border-b border-amber-500/20"
       }`}>
         <Heart className={`w-4 h-4 ${isJunior ? "text-[#0F172A]" : "text-amber-400"}`} />
         <span className={`font-bold text-sm ${isJunior ? "text-[#0F172A]" : "text-amber-400"}`}>
@@ -111,7 +111,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
           /* No connection yet */
           <div className="text-center py-4">
             <div className={`w-14 h-14 rounded-full mx-auto mb-3 flex items-center justify-center ${
-              isJunior ? "bg-[#FFD166]/20 border-2 border-[#FFD166]" : "bg-amber-500/10 border border-amber-500/30"
+              isJunior ? "bg-[#FCD34D]/20 border-2 border-[#FCD34D]" : "bg-amber-500/10 border border-amber-500/30"
             }`}>
               <UserPlus className={`w-6 h-6 ${isJunior ? "text-[#b8860b]" : "text-amber-400"}`} />
             </div>
@@ -128,7 +128,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
               disabled={loading || !studentId}
               className={`flex items-center gap-2 mx-auto px-5 py-2.5 rounded-xl font-bold text-sm disabled:opacity-50 ${
                 isJunior
-                  ? "bg-[#FFD166] text-[#0F172A] border-2 border-[#1A1A2E]"
+                  ? "bg-[#FCD34D] text-[#0F172A] border-2 border-[#E2E8F0]"
                   : "bg-amber-500/20 text-amber-400 border border-amber-500/30"
               }`}
             >
@@ -145,7 +145,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
                 isJunior ? "bg-[#f8fafc] border-2 border-[#e5e7eb]" : "bg-white/50 border border-[#E5E7EB]"
               }`}>
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center font-bold text-lg ${
-                  isJunior ? "bg-[#FFD166]/30 border-2 border-[#FFD166]" : "bg-amber-500/10 border border-amber-500/30"
+                  isJunior ? "bg-[#FCD34D]/30 border-2 border-[#FCD34D]" : "bg-amber-500/10 border border-amber-500/30"
                 }`}>
                   {connection.teacherName[0]?.toUpperCase()}
                 </div>
@@ -156,7 +156,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
                   )}
                 </div>
                 {connection.status === "approved" && (
-                  <CheckCircle className={`w-5 h-5 ml-auto ${isJunior ? "text-[#06D6A0]" : "text-emerald-400"}`} />
+                  <CheckCircle className={`w-5 h-5 ml-auto ${isJunior ? "text-[#0D9488]" : "text-emerald-400"}`} />
                 )}
               </div>
             )}
@@ -176,7 +176,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
                     onClick={() => onMessage && onMessage(connection.teacherId, connection.teacherName)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold ${
                       isJunior
-                        ? "bg-[#06D6A0]/10 text-[#065f46] border-2 border-[#06D6A0]/40 hover:bg-[#06D6A0]/20"
+                        ? "bg-[#0D9488]/10 text-[#0F766E] border-2 border-[#0D9488]/40 hover:bg-[#0D9488]/20"
                         : "bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20"
                     }`}
                   >
@@ -187,7 +187,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
                     onClick={() => setShowSchedule((v) => !v)}
                     className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-bold ${
                       isJunior
-                        ? "bg-[#C8B6FF]/20 text-[#5b21b6] border-2 border-[#C8B6FF]/40 hover:bg-[#C8B6FF]/30"
+                        ? "bg-[#DDD6FE]/20 text-[#7C3AED] border-2 border-[#DDD6FE]/40 hover:bg-[#DDD6FE]/30"
                         : "bg-violet-500/10 text-violet-400 border border-violet-500/30 hover:bg-violet-500/20"
                     }`}
                   >
@@ -198,7 +198,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
               )}
               {connection.status === "pending" && (
                 <div className={`flex items-center gap-2 px-4 py-2 rounded-xl text-sm ${
-                  isJunior ? "bg-[#FFD166]/10 text-[#b8860b]" : "bg-amber-500/10 text-amber-400"
+                  isJunior ? "bg-[#FCD34D]/10 text-[#b8860b]" : "bg-amber-500/10 text-amber-400"
                 }`}>
                   <Clock className="w-4 h-4" />
                   {isJunior ? "Waiting for teacher approval..." : "Awaiting teacher approval"}
@@ -233,7 +233,7 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
                     disabled={schedulingMeeting || !meetingDate}
                     className={`flex-1 h-10 flex items-center justify-center gap-2 font-bold rounded-xl text-sm disabled:opacity-50 ${
                       isJunior
-                        ? "bg-[#C8B6FF] text-[#0F172A] border-2 border-[#1A1A2E]"
+                        ? "bg-[#DDD6FE] text-[#0F172A] border-2 border-[#E2E8F0]"
                         : "bg-violet-600 text-white border border-violet-500"
                     }`}
                   >
@@ -260,9 +260,9 @@ export default function ParentConnectionPanel({ connection, studentId, onConnect
                 </p>
                 {connection.meetings.slice(-3).map((m, i) => (
                   <div key={i} className={`flex items-center gap-2 p-2 rounded-lg mb-1 ${
-                    isJunior ? "bg-[#C8B6FF]/10" : "bg-violet-500/5"
+                    isJunior ? "bg-[#DDD6FE]/10" : "bg-violet-500/5"
                   }`}>
-                    <Calendar className={`w-3.5 h-3.5 ${isJunior ? "text-[#5b21b6]" : "text-violet-400"}`} />
+                    <Calendar className={`w-3.5 h-3.5 ${isJunior ? "text-[#7C3AED]" : "text-violet-400"}`} />
                     <span className={`text-xs ${textSecondary}`}>
                       {new Date(m.scheduledAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
                     </span>

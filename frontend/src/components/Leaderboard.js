@@ -26,8 +26,8 @@ export default function Leaderboard({ onClose }) {
       .finally(() => setLoading(false));
   }, []);
 
-  const rankColors = ["text-[#FFD166]", "text-[#94a3b8]", "text-[#b8860b]"];
-  const rankBg = ["bg-[#FFD166]/20 border-[#FFD166]", "bg-[#94a3b8]/10 border-[#94a3b8]", "bg-[#b8860b]/10 border-[#b8860b]"];
+  const rankColors = ["text-[#FCD34D]", "text-[#94A3B8]", "text-[#b8860b]"];
+  const rankBg = ["bg-[#FCD34D]/20 border-[#FCD34D]", "bg-[#94A3B8]/10 border-[#94A3B8]", "bg-[#b8860b]/10 border-[#b8860b]"];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" onClick={onClose}>
@@ -36,17 +36,17 @@ export default function Leaderboard({ onClose }) {
         initial={{ opacity: 0, scale: 0.9, y: 20 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.9, y: 20 }}
-        className="w-full max-w-md bg-white border-[3px] border-[#1A1A2E] rounded-2xl shadow-[8px_8px_0px_#1A1A2E] overflow-hidden max-h-[85vh] flex flex-col"
+        className="w-full max-w-md bg-white border-[3px] border-[#E2E8F0] rounded-2xl shadow-[8px_8px_0px_#0F172A] overflow-hidden max-h-[85vh] flex flex-col"
         onClick={e => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
         aria-label="Leaderboard"
       >
         {/* Header */}
-        <div className={`p-5 flex items-center justify-between ${isJunior ? "bg-[#FFD166]/20" : "bg-indigo-500/10"}`}>
+        <div className={`p-5 flex items-center justify-between ${isJunior ? "bg-[#FCD34D]/20" : "bg-[#4F46E5]/10"}`}>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-[#FFD166] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Trophy className="w-5 h-5 text-[#1A1A2E]" />
+            <div className="w-10 h-10 rounded-xl bg-[#FCD34D] border-2 border-[#E2E8F0] flex items-center justify-center">
+              <Trophy className="w-5 h-5 text-[#0F172A]" />
             </div>
             <div>
               <h2 className="font-bold text-[#0F172A]" style={headingFont}>
@@ -64,7 +64,7 @@ export default function Leaderboard({ onClose }) {
 
         {/* My rank banner */}
         {data?.my_rank && (
-          <div className={`px-5 py-2.5 text-sm font-bold text-center ${isJunior ? "bg-[#118AB2] text-white" : "bg-indigo-600 text-white"}`}>
+          <div className={`px-5 py-2.5 text-sm font-bold text-center ${isJunior ? "bg-[#4F46E5] text-white" : "bg-[#4F46E5] text-white"}`}>
             🎯 Your Rank: #{data.my_rank} in {data?.grade?.replace("_", " ")}
           </div>
         )}
@@ -73,7 +73,7 @@ export default function Leaderboard({ onClose }) {
         <div className="overflow-y-auto flex-1 p-4 space-y-2">
           {loading ? (
             <div className="flex items-center justify-center py-12">
-              <div className="w-8 h-8 border-4 border-[#118AB2] border-t-transparent rounded-full animate-spin" />
+              <div className="w-8 h-8 border-4 border-[#4F46E5] border-t-transparent rounded-full animate-spin" />
             </div>
           ) : data?.leaderboard?.length === 0 ? (
             <div className="text-center py-10 text-[#64748B]">
@@ -90,8 +90,8 @@ export default function Leaderboard({ onClose }) {
                 className={`flex items-center gap-3 p-3 rounded-xl border-2 transition-all ${
                   entry.is_me
                     ? isJunior
-                      ? "border-[#118AB2] bg-[#118AB2]/10 shadow-[3px_3px_0px_#118AB2]"
-                      : "border-indigo-500 bg-indigo-500/10"
+                      ? "border-[#4F46E5] bg-[#4F46E5]/10 shadow-[3px_3px_0px_#4F46E5]"
+                      : "border-[#4338CA] bg-[#4F46E5]/10"
                     : i < 3
                     ? rankBg[i]
                     : "border-[#e2e8f0] bg-white"
@@ -100,7 +100,7 @@ export default function Leaderboard({ onClose }) {
                 {/* Rank */}
                 <div className="w-8 text-center shrink-0">
                   {i === 0 ? (
-                    <Crown className="w-5 h-5 text-[#FFD166] mx-auto" />
+                    <Crown className="w-5 h-5 text-[#FCD34D] mx-auto" />
                   ) : (
                     <span className={`text-sm font-black ${rankColors[i] || "text-[#64748B]"}`}>
                       #{entry.rank}
@@ -113,17 +113,17 @@ export default function Leaderboard({ onClose }) {
                 </div>
                 {/* Name */}
                 <div className="flex-1 min-w-0">
-                  <p className={`font-bold text-sm truncate ${entry.is_me ? "text-[#118AB2]" : "text-[#0F172A]"}`}>
+                  <p className={`font-bold text-sm truncate ${entry.is_me ? "text-[#4F46E5]" : "text-[#0F172A]"}`}>
                     {entry.name} {entry.is_me && <span className="text-xs">(You)</span>}
                   </p>
                   <p className="text-xs text-[#64748B]">Level {entry.level} · 🔥 {entry.streak}d</p>
                 </div>
                 {/* XP */}
                 <div className="text-right shrink-0">
-                  <p className={`font-black text-sm ${isJunior ? "text-[#118AB2]" : "text-indigo-600"}`}>
+                  <p className={`font-black text-sm ${isJunior ? "text-[#4F46E5]" : "text-indigo-600"}`}>
                     ⚡ {entry.xp}
                   </p>
-                  <p className="text-[10px] text-[#94a3b8]">XP</p>
+                  <p className="text-[10px] text-[#94A3B8]">XP</p>
                 </div>
               </motion.div>
             ))
