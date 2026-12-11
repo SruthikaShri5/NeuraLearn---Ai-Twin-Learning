@@ -238,11 +238,6 @@ export default function VoiceNav({ onCommand, disability = "prefer_not_to_say" }
     </div>
   );
 
-  const isMotor = typeof window !== "undefined" && (
-    document.body.dataset.disability === "motor" ||
-    window.__neuraDisability === "motor"
-  );
-
   const isMotor = disability === "motor" || disability === "multiple";
 
   return (
