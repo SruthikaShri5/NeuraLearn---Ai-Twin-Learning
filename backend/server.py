@@ -714,9 +714,23 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
     if not lesson:
         raise HTTPException(status_code=404, detail="Lesson not found")
     quiz = lesson.get("quiz", [])
+
+    # Score ONLY against the questions the student was actually shown.
+    # The lesson GET endpoint may trim the quiz (e.g. 3 questions for foundation),
+    # so we score against whichever questions the student answered, not the full 5.
+    answered_ids = set(req.answers.keys())
+    if answered_ids:
+        # Filter quiz to only the questions the student saw
+        scored_quiz = [q for q in quiz if q["id"] in answered_ids]
+        # Fallback: if no IDs match (old format), score all
+        if not scored_quiz:
+            scored_quiz = quiz
+    else:
+        scored_quiz = quiz
+
     correct = 0
-    total = len(quiz)
-    for q in quiz:
+    total = len(scored_quiz)
+    for q in scored_quiz:
         if req.answers.get(q["id"]) == q["correct_answer"]:
             correct += 1
     score = round((correct / total) * 100) if total > 0 else 0

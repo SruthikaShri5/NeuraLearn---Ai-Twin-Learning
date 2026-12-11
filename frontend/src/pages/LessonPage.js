@@ -469,7 +469,9 @@ export default function LessonPage() {
       }
       // Still show results with local calculation so the student isn't stuck
       const quizList = lesson?.quiz || [];
-      const totalQs = quizList.length;
+      // Only score questions the student actually answered (matches server behaviour)
+      const answeredQuiz = quizList.filter(q => answers[q.id] !== undefined);
+      const totalQs = answeredQuiz.length || quizList.length;
       const correctCount = quizList.filter((q) => answers[q.id] === q.correct_answer).length;
       setResult({ score: totalQs > 0 ? Math.round((correctCount / totalQs) * 100) : 0, correct: correctCount, total: totalQs, xp_gained: 0, streak: 0, new_achievements: [] });
       setPhase("results");
@@ -1083,7 +1085,8 @@ export default function LessonPage() {
               <h3 className={`font-bold text-[#0F172A] ${isJunior ? "text-xl" : "text-lg"}`} style={headingFont}>
                 Review Your Answers
               </h3>
-              {quiz.map((q, i) => {
+              {/* Only show questions the student was actually asked (may be 3 for foundation, 5 for advanced) */}
+              {quiz.filter(q => answers[q.id] !== undefined).map((q, i) => {
                 const userAns = answers[q.id];
                 const isCorrect = userAns === q.correct_answer;
                 return (
