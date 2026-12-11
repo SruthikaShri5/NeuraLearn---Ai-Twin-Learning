@@ -6,10 +6,16 @@
  *  2. Continuously analyzes facial landmarks using MediaPipe Face Mesh
  *  3. Falls back to brightness heuristics if MediaPipe unavailable
  *  4. Falls back to simulated detection if no camera permission
- *  5. Auto-triggers BreathingInterface when student is frustrated/confused/tired
- *     for 8+ consecutive seconds
- *  6. Respects disability settings — does NOT start for hearing/speech modes
- *     (students who can't respond to audio-visual breathing cues)
+ *  5. Auto-triggers disability-aware responses when frustrated/confused/tired
+ *     for 8+ consecutive seconds:
+ *     - Visual: TTS announcement + breathing
+ *     - Hearing: bold visual toast only (no audio)
+ *     - Cognitive: gentle toast with one-step instruction + breathing
+ *     - Motor: auto-opens breathing (no interaction needed)
+ *     - Speech: text-only toast + breathing (no voice prompts)
+ *     - Dyslexia: short-word toast + breathing
+ *     - Default: breathing opens silently
+ *  6. Runs for ALL student disabilities — camera stops on logout
  *
  * Renders nothing visible. All state goes into Zustand store.
  */
