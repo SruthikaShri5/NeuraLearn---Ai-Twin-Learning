@@ -1,9 +1,9 @@
 import axios from "axios";
 
-// Use local backend in development, production URL in production
-const API_URL = process.env.NODE_ENV === "development" 
-  ? (process.env.REACT_APP_BACKEND_URL || "http://localhost:8000")
-  : (process.env.REACT_APP_BACKEND_URL || "https://neuralearn-backend.onrender.com");
+// Use REACT_APP_BACKEND_URL env var (must be set in Render frontend environment variables)
+// Development fallback: localhost:8000
+const API_URL = process.env.REACT_APP_BACKEND_URL ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:8000" : "https://neuralearn-backend.onrender.com");
 
 const api = axios.create({
   baseURL: `${API_URL}/api`,
