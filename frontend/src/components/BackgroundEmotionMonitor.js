@@ -254,7 +254,8 @@ export default function BackgroundEmotionMonitor() {
   useEffect(() => {
     // Only run for students — never for teacher/parent/admin
     if (user?.role !== "student") return;
-    if (disability === "hearing" || disability === "speech") return;
+    // Speech disability opted out of camera
+    if (disability === "speech") return;
     // Delay camera init so login redirect and initial dashboard render complete first
     const timer = setTimeout(() => { startCamera(); }, 2000);
     return () => { clearTimeout(timer); stopAll(); };
