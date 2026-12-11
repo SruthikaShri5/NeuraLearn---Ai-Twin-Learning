@@ -19,6 +19,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth-context";
 import { useAppStore } from "@/lib/store";
 import { speak, stopSpeaking } from "@/lib/tts";
+import api from "@/lib/api";
 import { Mic, MicOff } from "lucide-react";
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -31,6 +32,19 @@ const COMMANDS = [
   { patterns: ["knowledge graph","graph","my graph"],                     action: "nav_graph" },
   { patterns: ["analytics","my progress","my analytics"],                 action: "nav_analytics" },
   { patterns: ["open lessons","my lessons","go to lessons"],              action: "nav_dashboard" },
+
+  // Lesson navigation by subject — handled specially via subject search
+  { patterns: ["open mathematics","open math","math lesson","mathematics lesson","start math"], action: "lesson_mathematics" },
+  { patterns: ["open science","science lesson","start science"],          action: "lesson_science" },
+  { patterns: ["open english","english lesson","start english"],          action: "lesson_english" },
+  { patterns: ["open physics","physics lesson","start physics"],          action: "lesson_physics" },
+  { patterns: ["open chemistry","chemistry lesson","start chemistry"],    action: "lesson_chemistry" },
+  { patterns: ["open biology","biology lesson","start biology"],          action: "lesson_biology" },
+  { patterns: ["open computer","computer science","start computer"],      action: "lesson_computer_science" },
+  { patterns: ["open social","social studies","start social"],            action: "lesson_social_studies" },
+  { patterns: ["open evs","environment","evs lesson"],                    action: "lesson_evs" },
+  // Generic "open lesson" / "start lesson" — goes to first recommended lesson
+  { patterns: ["open lesson","start lesson","open a lesson","next lesson","first lesson"], action: "lesson_any" },
 
   // Reading
   { patterns: ["read the page","read page","read this","read aloud","read"],    action: "read_page" },
@@ -71,6 +85,7 @@ function matchCommand(text) {
 
 const HELP_TEXT = `Here is what I can do. 
   For navigation say: dashboard, settings, knowledge graph, or analytics. 
+  To open a lesson say: open math lesson, open science lesson, open english lesson, or just say open lesson for any lesson. 
   For reading say: read the page, read my score, read my streak, or stop reading. 
   During a quiz say: option one, option two, option three, or option four. Then say next question. 
   For tools say: open tutor, breathing, or open roadmap. 
@@ -109,6 +124,35 @@ export default function VisualAssistant({ onCommand }) {
       case "nav_settings":    navigate("/settings");        announce("Opening settings."); break;
       case "nav_graph":       navigate("/knowledge-graph"); announce("Opening knowledge graph."); break;
       case "nav_analytics":   navigate("/analytics");       announce("Opening analytics."); break;
+
+      // ── Lesson navigation by subject ──────────────────────────────────
+      case "lesson_any":
+      case "lesson_mathematics":
+      case "lesson_science":
+      case "lesson_english":
+      case "lesson_physics":
+      case "lesson_chemistry":
+      case "lesson_biology":
+      case "lesson_computer_science":
+      case "lesson_social_studies":
+      case "lesson_evs": {
+        const subject = action === "lesson_any" ? null : action.replace("lesson_", "");
+        const grade   = user?.grade_level || "class_8";
+        announce(subject ? `Finding a ${subject.replace(/_/g, " ")} lesson for you.` : "Finding a lesson for you.");
+        api.get(`/lessons?grade=${grade}${subject ? `&subject=${subject}` : ""}`)
+          .then(r => {
+            const lessons = r.data.lessons || [];
+            if (lessons.length === 0) {
+              announce("No lessons found. Please check your grade in settings.");
+              return;
+            }
+            const lesson = lessons[0];
+            announce(`Opening ${lesson.title}.`);
+            navigate(`/lesson/${lesson.id}`);
+          })
+          .catch(() => announce("Could not load lessons. Please check your internet connection."));
+        break;
+      }
 
       case "read_page": {
         const main = document.getElementById("main-content");
@@ -312,6 +356,7 @@ export default function VisualAssistant({ onCommand }) {
           <p className="font-black text-[#4F46E5] uppercase tracking-wider mb-3 text-[11px]">Voice Commands</p>
           {[
             ["Navigation", '"dashboard", "settings", "knowledge graph", "analytics"'],
+            ["Lessons",    '"open math lesson", "open science lesson", "open english lesson", "open lesson"'],
             ["Reading",    '"read the page", "read my score", "read my streak", "stop"'],
             ["Quiz",       '"option 1–4", "next question", "start quiz", "submit"'],
             ["Tools",      '"open tutor", "breathing", "open roadmap"'],
