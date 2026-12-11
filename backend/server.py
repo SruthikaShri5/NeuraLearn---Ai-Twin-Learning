@@ -767,21 +767,48 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
             profile["learning_style"] = "interactive"
             profile["explanation_style"] = "practical"
 
-    # Update subject strengths/weaknesses
+    # Update subject strengths/weaknesses — recalculate from all sessions for this subject
     subject = lesson.get("subject", "")
     if subject:
-        if score >= 70:
-            strong = profile.get("strong_subjects", [])
+        # Get all recent scores for this subject to compute running average
+        subject_sessions = await db.sessions.find(
+            {"user_id": user["_id"]},
+            {"_id": 0, "lesson_id": 1, "score": 1}
+        ).sort("completed_at", -1).to_list(30)
+
+        # Find lessons for this subject
+        subj_lesson_ids = {s["lesson_id"] for s in subject_sessions}
+        subj_lessons = await db.lessons.find(
+            {"id": {"$in": list(subj_lesson_ids)}, "subject": subject},
+            {"_id": 0, "id": 1}
+        ).to_list(50)
+        subj_ids = {l["id"] for l in subj_lessons}
+
+        subj_scores = [s["score"] for s in subject_sessions if s["lesson_id"] in subj_ids]
+        # Include current score
+        subj_scores.append(score)
+        subject_avg = sum(subj_scores) / len(subj_scores) if subj_scores else score
+
+        strong = profile.get("strong_subjects", [])
+        weak = profile.get("weak_subjects", [])
+
+        if subject_avg >= 65:
+            # Subject average is good — mark strong, remove from weak
             if subject not in strong:
                 strong.append(subject)
-                profile["strong_subjects"] = strong
-            weak = [s for s in profile.get("weak_subjects", []) if s != subject]
-            profile["weak_subjects"] = weak
-        elif score < 50:
-            weak = profile.get("weak_subjects", [])
+            weak = [s for s in weak if s != subject]
+        elif subject_avg < 50:
+            # Consistently weak — add to weak, may remove from strong
             if subject not in weak:
                 weak.append(subject)
-                profile["weak_subjects"] = weak
+            if subject_avg < 40:
+                strong = [s for s in strong if s != subject]
+        else:
+            # 50-64%: improving — remove from weak but not yet strong
+            weak = [s for s in weak if s != subject]
+
+        profile["strong_subjects"] = strong
+        profile["weak_subjects"] = weak
 
     # Update completion_rate
     total_sessions = await db.sessions.count_documents({"user_id": user["_id"]})
@@ -940,28 +967,73 @@ async def get_schedule(user: dict = Depends(get_current_user)):
 
 @api_router.get("/recommendations")
 async def get_recommendations(user: dict = Depends(get_current_user)):
-    """Proactive next-lesson recommendations based on weak_subjects and completion."""
+    """Proactive next-lesson recommendations based on actual recent performance."""
     profile = user.get("learning_profile", {})
-    weak_subjects = profile.get("weak_subjects", [])
     grade = user.get("grade_level", "class_1")
 
-    # Get lessons the user has already attempted
-    sessions = await db.sessions.find({"user_id": user["_id"]}, {"_id": 0, "lesson_id": 1}).to_list(200)
-    attempted_ids = {s["lesson_id"] for s in sessions}
+    # ── Recalculate weak subjects from recent sessions (last 20) ──────────
+    # This prevents stale weak_subjects from permanently dominating suggestions
+    recent_sessions = await db.sessions.find(
+        {"user_id": user["_id"]},
+        {"_id": 0, "lesson_id": 1, "score": 1}
+    ).sort("completed_at", -1).to_list(20)
 
-    # Priority: weak subject lessons not yet attempted
-    query = {"grade": grade, "id": {"$nin": list(attempted_ids)}}
-    if weak_subjects:
-        query["subject"] = {"$in": weak_subjects}
+    attempted_ids = {s["lesson_id"] for s in recent_sessions}
 
-    recommendations = await db.lessons.find(query, {"_id": 0, "id": 1, "title": 1, "subject": 1, "grade": 1, "introduction": 1}).to_list(5)
+    # Build per-subject average score from recent sessions
+    if recent_sessions:
+        lesson_ids = list(attempted_ids)
+        lessons_meta = await db.lessons.find(
+            {"id": {"$in": lesson_ids}},
+            {"_id": 0, "id": 1, "subject": 1}
+        ).to_list(len(lesson_ids))
+        id_to_subject = {l["id"]: l["subject"] for l in lessons_meta}
 
-    # Fallback: any not-attempted lesson
-    if not recommendations:
-        fallback_query = {"grade": grade, "id": {"$nin": list(attempted_ids)}}
-        recommendations = await db.lessons.find(fallback_query, {"_id": 0, "id": 1, "title": 1, "subject": 1, "grade": 1, "introduction": 1}).to_list(5)
+        subject_scores = {}
+        subject_counts = {}
+        for s in recent_sessions:
+            subj = id_to_subject.get(s["lesson_id"])
+            if subj:
+                subject_scores[subj] = subject_scores.get(subj, 0) + s.get("score", 0)
+                subject_counts[subj] = subject_counts.get(subj, 0) + 1
 
-    return {"recommendations": recommendations, "based_on_weak": weak_subjects}
+        # Recalculate dynamic weak subjects: avg < 60% in recent attempts
+        dynamic_weak = [
+            subj for subj, total in subject_scores.items()
+            if subject_counts[subj] > 0 and (total / subject_counts[subj]) < 60
+        ]
+    else:
+        # No sessions yet — use stored weak_subjects from DNA
+        dynamic_weak = profile.get("weak_subjects", [])
+
+    # ── Build recommendations ──────────────────────────────────────────────
+    # Priority 1: unattempted lessons in weak subjects
+    reco = []
+    if dynamic_weak:
+        query = {"grade": grade, "id": {"$nin": list(attempted_ids)}, "subject": {"$in": dynamic_weak}}
+        reco = await db.lessons.find(
+            query, {"_id": 0, "id": 1, "title": 1, "subject": 1, "grade": 1}
+        ).to_list(5)
+
+    # Priority 2: if not enough from weak subjects, add any unattempted lesson
+    if len(reco) < 3:
+        exclude_ids = list(attempted_ids) + [r["id"] for r in reco]
+        fallback = await db.lessons.find(
+            {"grade": grade, "id": {"$nin": exclude_ids}},
+            {"_id": 0, "id": 1, "title": 1, "subject": 1, "grade": 1}
+        ).to_list(5 - len(reco))
+        reco.extend(fallback)
+
+    # Priority 3: if student has attempted all lessons, suggest lowest-scored ones
+    if not reco and recent_sessions:
+        low_score_sessions = sorted(recent_sessions, key=lambda s: s.get("score", 100))[:5]
+        low_ids = [s["lesson_id"] for s in low_score_sessions]
+        reco = await db.lessons.find(
+            {"id": {"$in": low_ids}},
+            {"_id": 0, "id": 1, "title": 1, "subject": 1, "grade": 1}
+        ).to_list(5)
+
+    return {"recommendations": reco, "based_on_weak": dynamic_weak}
 
 
 # ============ KNOWLEDGE GRAPH ============
