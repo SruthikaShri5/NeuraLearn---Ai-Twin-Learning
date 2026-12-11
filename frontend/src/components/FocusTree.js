@@ -29,7 +29,7 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
     canvas.width  = size;
     canvas.height = size;
 
-    const progress = Math.min(minutes / 25, 1);
+    const progress = Math.max(0.1, Math.min(minutes / 25, 1)); // min 10% so seed is always visible
 
     // ── Shared animation clock ──────────────────────────────────────────────
     let frame = 0;

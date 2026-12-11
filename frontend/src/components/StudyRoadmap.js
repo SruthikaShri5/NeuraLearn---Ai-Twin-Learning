@@ -263,15 +263,20 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
 
   return (
     <div
-      className={`fixed z-[100] bg-white neura-card flex flex-col ${
-        fullscreen ? "inset-4" : "bottom-4 left-4 w-[540px] max-w-[95vw]"
-      }`}
-      style={{ maxHeight: fullscreen ? "calc(100vh - 32px)" : "520px" }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Study Roadmap"
-      aria-labelledby="roadmap-title"
+      className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/50"
+      onClick={onClose}
     >
+      <div
+        className={`relative bg-white neura-card flex flex-col overflow-hidden ${
+          fullscreen ? "w-full h-full" : "w-[540px] max-w-[95vw] rounded-2xl"
+        }`}
+        style={{ maxHeight: fullscreen ? "calc(100vh - 32px)" : "min(85vh, 600px)" }}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Study Roadmap"
+        aria-labelledby="roadmap-title"
+        onClick={e => e.stopPropagation()}
+      >
       {/* Header */}
       <div className="flex items-center justify-between p-3 border-b border-[#E5E7EB] shrink-0">
         <div className="flex items-center gap-2">

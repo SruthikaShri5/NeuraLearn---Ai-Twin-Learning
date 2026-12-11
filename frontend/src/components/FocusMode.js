@@ -174,35 +174,42 @@ export function FocusModeOverlay() {
         <X className="w-3 h-3" /> Exit
       </button>
 
-      {/* Tree popup — fixed so it doesn't get clipped by the banner */}
+      {/* Tree popup — fixed centered modal like badges */}
       {showTree && (
         <div
-          className={`fixed top-12 left-1/2 -translate-x-1/2 mt-1 p-5 rounded-2xl border-2 shadow-2xl z-[200] flex flex-col items-center gap-3 ${
-            isJunior
-              ? "bg-white border-[#FCD34D]"
-              : "bg-white border-[#4338CA]/40"
-          }`}
-          style={{ minWidth: 180 }}
+          className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/50"
+          onClick={() => setShowTree(false)}
         >
-          <FocusTree minutes={focusTreeMinutes} size={150} />
-          <p className={`text-xs font-bold text-center ${isJunior ? "text-[#374151]" : "text-[#6B7280]"}`}>
-            {isJunior
-              ? `🌿 ${focusTreeMinutes} min focused!`
-              : `${focusTreeMinutes} / 25 min · ${Math.round(Math.min(focusTreeMinutes / 25, 1) * 100)}% grown`}
-          </p>
-          {focusTreeMinutes >= 25 && (
-            <div className={`text-xs font-bold px-3 py-1 rounded-full ${
-              isJunior ? "bg-[#FCD34D] text-[#0F172A]" : "bg-[#4F46E5] text-white"
-            }`}>
-              {isJunior ? "🏆 +50 XP earned!" : "+50 XP — Focus Master"}
-            </div>
-          )}
-          <button
-            onClick={() => setShowTree(false)}
-            className="text-xs text-[#94A3B8] hover:text-[#0F172A] mt-1"
+          <div
+            className={`p-6 rounded-2xl border-2 shadow-2xl flex flex-col items-center gap-4 bg-white ${
+              isJunior ? "border-[#FCD34D]" : "border-[#4338CA]/40"
+            }`}
+            style={{ minWidth: 220 }}
+            onClick={e => e.stopPropagation()}
           >
-            close ✕
-          </button>
+            <p className={`font-bold text-sm ${isJunior ? "text-[#b8860b]" : "text-[#4F46E5]"}`}>
+              {isJunior ? "🌿 Your Focus Tree" : "Focus Crystal"}
+            </p>
+            <FocusTree minutes={focusTreeMinutes} size={180} />
+            <p className={`text-xs font-bold text-center ${isJunior ? "text-[#374151]" : "text-[#6B7280]"}`}>
+              {isJunior
+                ? `${focusTreeMinutes} min focused! Keep going 🌱`
+                : `${focusTreeMinutes} / 25 min · ${Math.round(Math.min(focusTreeMinutes / 25, 1) * 100)}% grown`}
+            </p>
+            {focusTreeMinutes >= 25 && (
+              <div className={`text-xs font-bold px-3 py-1 rounded-full ${
+                isJunior ? "bg-[#FCD34D] text-[#0F172A]" : "bg-[#4F46E5] text-white"
+              }`}>
+                {isJunior ? "🏆 +50 XP earned!" : "+50 XP — Focus Master"}
+              </div>
+            )}
+            <button
+              onClick={() => setShowTree(false)}
+              className="text-xs text-[#94A3B8] hover:text-[#0F172A] mt-1"
+            >
+              close ✕
+            </button>
+          </div>
         </div>
       )}
     </div>
