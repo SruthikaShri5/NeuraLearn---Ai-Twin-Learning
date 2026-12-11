@@ -264,6 +264,24 @@ async def remove_student(studentId: str, req: RemoveStudentReq, user: dict = Dep
     await _db.classes.update_one({"_id": oid(req.classId)}, {"$inc": {"studentCount": -1}})
     return {"message": "Student removed"}
 
+
+@conn_router.post("/enroll/leave")
+async def leave_class(user: dict = Depends(get_current_user)):
+    """Student leaves their enrolled class."""
+    if user.get("role") not in ("student",):
+        raise HTTPException(403, "Student access required")
+    enrollment = await _db.enrollments.find_one({"studentId": user["_id"], "status": "active"})
+    if not enrollment:
+        raise HTTPException(404, "Not enrolled in any class")
+    class_id = enrollment.get("classId")
+    await _db.enrollments.update_one(
+        {"_id": enrollment["_id"]},
+        {"$set": {"status": "left", "leftAt": now_iso()}}
+    )
+    if class_id:
+        await _db.classes.update_one({"_id": oid(class_id)}, {"$inc": {"studentCount": -1}})
+    return {"message": "Left class successfully"}
+
 @conn_router.put("/enroll/approve/{studentId}")
 async def approve_enrollment(studentId: str, user: dict = Depends(get_current_user)):
     if user.get("role") not in ("teacher", "admin"):

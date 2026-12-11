@@ -28,6 +28,7 @@ import AssignmentsList from "@/components/AssignmentsList";
 import JoinClassModal from "@/components/JoinClassModal";
 import NotificationsDropdown from "@/components/NotificationsDropdown";
 import MessageChat from "@/components/MessageChat";
+import ClassmatesModal from "@/components/ClassmatesModal";
 import { useClassStore } from "@/lib/classStore";
 import { useAssignmentStore } from "@/lib/assignmentStore";
 import { cacheLessons, getCachedLessons } from "@/lib/offlineDB";
@@ -257,7 +258,7 @@ export default function DashboardPage() {
     tourCompleted, setTourActive, quizCountSinceReport, teacherMessages,
   } = useAppStore();
   const { isJunior, isSenior, headingFont, bodyFont } = useGradeTheme();
-  const { enrolledClass, teacher, fetchEnrolledClass } = useClassStore();
+  const { enrolledClass, teacher, fetchEnrolledClass, leaveClass } = useClassStore();
   const { assignments, fetchStudentAssignments } = useAssignmentStore();
 
   // Declare early so hooks below can safely reference them
@@ -280,6 +281,7 @@ export default function DashboardPage() {
   const [showChat, setShowChat] = useState(false);
   const [chatUserId, setChatUserId] = useState(null);
   const [chatUserName, setChatUserName] = useState("");
+  const [showClassmates, setShowClassmates] = useState(false);
   const [showLeaderboard, setShowLeaderboard] = useState(false);
   const [showAchievements, setShowAchievements] = useState(false);
   const [recommendations, setRecommendations] = useState([]);
@@ -520,9 +522,14 @@ export default function DashboardPage() {
         {/* Class Info Banner */}
         <ClassInfoBanner
           enrolledClass={enrolledClass} teacher={teacher}
-          onJoinClick={() => setShowJoinModal(true)} onLeave={() => {}}
+          onJoinClick={() => setShowJoinModal(true)}
+          onLeave={async () => {
+            if (!window.confirm("Leave this class? You can re-join with the class code.")) return;
+            await leaveClass();
+            toast.success("Left class successfully.");
+          }}
           onMessageTeacher={(id, name) => { setChatUserId(id); setChatUserName(name); setShowChat(true); }}
-          onViewClassmates={() => {}}
+          onViewClassmates={() => setShowClassmates(true)}
         />
 
         {/* ── Welcome Card ──────────────────────────────────────────── */}
@@ -885,6 +892,9 @@ export default function DashboardPage() {
       {/* ── Modals ─────────────────────────────────────────────────────────── */}
       {showMoodPicker && <MoodPicker onClose={handleMoodClose} />}
       {showJoinModal  && <JoinClassModal onClose={() => setShowJoinModal(false)} onJoined={() => { setShowJoinModal(false); fetchEnrolledClass(); }} />}
+      {showClassmates && enrolledClass && (
+        <ClassmatesModal enrolledClass={enrolledClass} onClose={() => setShowClassmates(false)} />
+      )}
       {showChat && chatUserId && (
         <MessageChat
           toUserId={chatUserId}

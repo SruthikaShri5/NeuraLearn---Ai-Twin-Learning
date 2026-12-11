@@ -64,7 +64,11 @@ export const useClassStore = create((set, get) => ({
   },
 
   leaveClass: async () => {
-    // Students can be removed by teacher; this clears local state
+    try {
+      await api.post("/enroll/leave");
+    } catch {
+      // Even if API fails, clear local state
+    }
     set({ enrolledClass: null, teacher: null });
   },
 
