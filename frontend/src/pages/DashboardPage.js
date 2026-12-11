@@ -225,7 +225,7 @@ function SubjectGroupCard({ subject, lessons, colors, headingFont, isExpanded, o
           id={`subject-panel-${subject}`}
           className="px-4 pb-4 border-t border-[#EEF2FF] pt-3"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {lessons.map((lesson) => (
               <Link key={lesson.id} to={`/lesson/${lesson.id}`} data-testid={`lesson-card-${lesson.id}`}>
                 <div className={`p-3 h-full flex flex-col gap-1 transition-all cursor-pointer relative ${
@@ -461,7 +461,7 @@ export default function DashboardPage() {
     <div className={dashboardContainerClass} data-testid="dashboard-page">
       {isJunior ? <JuniorNav user={user} onLogout={handleLogout} /> : <SeniorNav user={user} onLogout={handleLogout} />}
 
-      <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+      <main id="main-content" className="max-w-7xl mx-auto px-4 sm:px-6 py-6 pb-10">
 
         {/* ── Disability Mode Banner ─────────────────────────────────── */}
         {disability && disability !== "prefer_not_to_say" && (
@@ -691,11 +691,10 @@ export default function DashboardPage() {
         </div>
 
         {/* ── Two-column layout: main left, sidebar right ──────────────── */}
-        <div className="flex flex-col lg:flex-row gap-6 lg:items-stretch">
+        <div className="flex flex-col lg:flex-row gap-6 lg:items-start">
 
           {/* ── LEFT ──────────────────────────────────────────────── */}
           <div className="flex-1 min-w-0 flex flex-col gap-4">
-
             {/* Spaced Review Alert */}
             {dueReviews.length > 0 && (
               <div className={`p-4 flex items-center gap-3 ${
