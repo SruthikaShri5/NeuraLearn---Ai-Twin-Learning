@@ -387,10 +387,16 @@ export default function EmotionDetector({ onClose }) {
 
   return (
     <div
-      className="fixed bottom-4 right-4 w-72 z-50 rounded-2xl overflow-hidden shadow-2xl border-2 border-[#E2E8F0] bg-white"
+      className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/60"
+      role="dialog"
+      aria-modal="true"
+      onClick={onClose}
+    >
+    <div
+      className="w-full max-w-sm rounded-2xl overflow-hidden shadow-2xl border-2 border-[#E2E8F0] bg-white"
       data-testid="emotion-detector"
-      role="complementary"
       aria-label="Emotion detection panel"
+      onClick={e => e.stopPropagation()}
     >
       {/* Header */}
       <div className="flex items-center justify-between px-4 py-3 bg-[#0F172A]">
@@ -417,7 +423,7 @@ export default function EmotionDetector({ onClose }) {
       </div>
 
       {/* Camera feed */}
-      <div className="relative w-full bg-[#0F172A]" style={{ height: "160px" }}>
+      <div className="relative w-full bg-[#0F172A]" style={{ height: "220px" }}>
         <video
           ref={videoRef}
           className="w-full h-full object-cover"
@@ -520,6 +526,7 @@ export default function EmotionDetector({ onClose }) {
           </p>
         </div>
       </div>
+    </div>
     </div>
   );
 }

@@ -12,23 +12,23 @@ import { stopSoundscape } from "@/lib/soundscape";
  * Focus Mode Toggle Button
  */
 export function FocusModeToggle() {
-  const { focusMode, setFocusMode } = useAppStore();
+  const { focusMode, setFocusMode, focusTreeMinutes } = useAppStore();
   const { isJunior } = useGradeTheme();
 
   return (
     <button
       onClick={() => setFocusMode(!focusMode)}
-      className={`neura-btn text-sm h-10 px-4 ${
+      className={`neura-btn text-sm h-10 px-4 flex items-center gap-2 ${
         focusMode
           ? isJunior ? "bg-[#0F172A] text-white" : "bg-[#4F46E5] text-white border-[#4338CA]"
           : isJunior ? "bg-white text-[#0F172A]" : "bg-[#F3F4F6] text-[#0F172A] border-[#D1D5DB]"
       }`}
       aria-pressed={focusMode}
-      title="Focus Mode - hide distractions"
+      title="Focus Mode - grow your tree while studying"
       data-testid="focus-mode-toggle"
     >
       <Focus className="w-4 h-4" />
-      {focusMode ? "Exit Focus" : "Focus Mode"}
+      {focusMode ? `Exit Focus · ${focusTreeMinutes}m 🌿` : "Focus Mode"}
     </button>
   );
 }

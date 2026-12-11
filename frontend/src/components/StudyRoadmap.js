@@ -401,5 +401,6 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
         </div>
       )}
     </div>
+    </div>
   );
 }
