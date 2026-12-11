@@ -666,7 +666,7 @@ export default function DashboardPage() {
           {[
             { label: "Neura",      icon: Sparkles, active: false, onClick: () => setShowCompanion(true),  testid: "companion-toggle-btn", hide: false },
             { label: "AI Tutor",   icon: Bot,      active: false, onClick: () => setShowTutor(true),     testid: "tutor-toggle-btn",     hide: false },
-            { label: "Mood Cam",   icon: Camera,   active: false, onClick: () => setShowEmotion(true),   testid: "emotion-toggle-btn",   hide: disability === "hearing" || disability === "cognitive" },
+            { label: "Mood Cam",   icon: Camera,   active: false, onClick: () => setShowEmotion(true),   testid: "emotion-toggle-btn",   hide: disability === "hearing" || disability === "cognitive" || user?.role !== "student" },
             { label: "Sounds",     icon: Music,    active: false, onClick: () => setShowSoundscape(true), testid: "soundscape-toggle-btn", hide: disability === "hearing" || disability === "cognitive" },
             { label: "Roadmap",    icon: Map,      active: false, onClick: () => setShowRoadmap(true),   testid: "roadmap-toggle-btn",   hide: false },
             { label: isJunior ? "Ranks" : "Leaderboard",   icon: Trophy, active: false, onClick: () => setShowLeaderboard(true),  testid: "leaderboard-btn",  hide: disability === "cognitive" },
@@ -908,7 +908,7 @@ export default function DashboardPage() {
         </div>
       )}
       {showRoadmap && <StudyRoadmap onClose={() => setShowRoadmap(false)} userGrade={user?.grade_level} />}
-      {showEmotion   && (
+      {showEmotion && user?.role === "student" && (
         <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50" onClick={() => setShowEmotion(false)}>
           <div onClick={e => e.stopPropagation()} className="w-full max-w-sm">
             <EmotionDetector onClose={() => setShowEmotion(false)} />
@@ -959,9 +959,9 @@ export default function DashboardPage() {
       <VirtualTour disability={disability} />
       <AccessibilityBot disability={disability} />
 
-      {/* ── Background emotion monitor — always on, invisible ─────────────── */}
-      {/* Runs camera silently from login onwards, auto-triggers breathing */}
-      {disability !== "hearing" && disability !== "speech" && (
+      {/* ── Background emotion monitor — students only, invisible ────────────── */}
+      {user?.role === "student" &&
+       disability !== "hearing" && disability !== "speech" && (
         <BackgroundEmotionMonitor />
       )}
     </div>

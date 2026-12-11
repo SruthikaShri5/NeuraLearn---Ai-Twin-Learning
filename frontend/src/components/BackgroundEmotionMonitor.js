@@ -252,6 +252,8 @@ export default function BackgroundEmotionMonitor() {
 
   // ── Mount: start after a short delay so dashboard renders first ─────────
   useEffect(() => {
+    // Only run for students — never for teacher/parent/admin
+    if (user?.role !== "student") return;
     if (disability === "hearing" || disability === "speech") return;
     // Delay camera init so login redirect and initial dashboard render complete first
     const timer = setTimeout(() => { startCamera(); }, 2000);
