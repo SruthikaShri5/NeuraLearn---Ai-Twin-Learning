@@ -16,8 +16,9 @@ const COMMANDS = [
   { patterns: ["normal contrast", "contrast off", "light mode"], action: "contrast_off", label: "High Contrast OFF" },
   { patterns: ["reduce motion", "stop animation", "no animation"], action: "motion_off", label: "Reduce Motion ON" },
   { patterns: ["enable motion", "animations on", "motion on"], action: "motion_on", label: "Reduce Motion OFF" },
-  { patterns: ["read", "read aloud", "speak", "read this"], action: "read_page", label: "Reading page..." },
+  // stop_read MUST come before read_page so "stop reading" doesn't match "read"
   { patterns: ["stop reading", "stop speaking", "quiet", "silence"], action: "stop_read", label: "Stopped reading" },
+  { patterns: ["read aloud", "read this", "read the page", "speak", "read"], action: "read_page", label: "Reading page..." },
   { patterns: ["help", "what can you do", "commands"], action: "help", label: "Showing commands" },
 ];
 
@@ -117,29 +118,45 @@ export default function AccessibilityBot() {
     setInput("");
   };
 
+  const listeningRef = useRef(false);
+
   const toggleVoice = () => {
     if (!("webkitSpeechRecognition" in window || "SpeechRecognition" in window)) {
       alert("Voice not supported in this browser.");
       return;
     }
-    if (listening) {
+    if (listeningRef.current) {
       recognitionRef.current?.stop();
+      listeningRef.current = false;
       setListening(false);
       return;
     }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const r = new SR();
     r.lang = "en-IN";
-    r.continuous = false;
+    r.continuous = true;
+    r.interimResults = false;
     r.onresult = (e) => {
-      const t = e.results[0][0].transcript;
-      setInput(t);
-      processInput(t);
-      setListening(false);
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) {
+          const t = e.results[i][0].transcript;
+          setInput(t);
+          processInput(t);
+        }
+      }
     };
-    r.onerror = () => setListening(false);
-    r.onend = () => setListening(false);
+    r.onerror = (e) => {
+      if (e.error !== "no-speech") { listeningRef.current = false; setListening(false); }
+    };
+    r.onend = () => {
+      if (listeningRef.current) {
+        try { r.start(); } catch (_) {}
+      } else {
+        setListening(false);
+      }
+    };
     recognitionRef.current = r;
+    listeningRef.current = true;
     r.start();
     setListening(true);
   };

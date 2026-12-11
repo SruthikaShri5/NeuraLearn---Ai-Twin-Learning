@@ -6,20 +6,28 @@ import { Mic, MicOff } from "lucide-react";
 import { getAdaptiveRate } from "@/lib/tts";
 
 const COMMANDS = [
-  { patterns: ["next question", "next", "continue"],        action: "next_question" },
-  { patterns: ["previous", "back", "go back"],              action: "prev_question" },
-  { patterns: ["hint", "give me a hint", "help"],           action: "hint" },
-  { patterns: ["focus mode", "focus", "concentrate"],       action: "focus_mode" },
-  { patterns: ["breathe", "breathing", "calm down"],        action: "breathe" },
-  { patterns: ["open tour", "start tour", "tour"],          action: "open_tour" },
-  { patterns: ["open tutor", "tutor", "ask neura"],         action: "open_tutor" },
-  { patterns: ["dashboard", "go home", "home"],             action: "go_dashboard" },
-  { patterns: ["read aloud", "read this", "read"],          action: "read_aloud" },
-  { patterns: ["stop reading", "stop", "quiet"],            action: "stop_reading" },
-  { patterns: ["knowledge graph", "graph", "map"],          action: "go_graph" },
-  { patterns: ["analytics", "progress", "stats"],           action: "go_analytics" },
-  { patterns: ["settings"],                                  action: "go_settings" },
-  { patterns: ["submit", "submit quiz", "done", "finish"],  action: "submit" },
+  // Quiz options FIRST — must match before "next" / "back" patterns
+  { patterns: ["option a", "option one", "option 1", "first option", "answer a", "answer 1", "answer one", "choose first", "select first"], action: "quiz_opt_1" },
+  { patterns: ["option b", "option two", "option 2", "second option", "answer b", "answer 2", "answer two", "choose second", "select second"], action: "quiz_opt_2" },
+  { patterns: ["option c", "option three", "option 3", "third option", "answer c", "answer 3", "answer three", "choose third", "select third"], action: "quiz_opt_3" },
+  { patterns: ["option d", "option four", "option 4", "fourth option", "answer d", "answer 4", "answer four", "choose fourth", "select fourth"], action: "quiz_opt_4" },
+  { patterns: ["start quiz", "begin quiz", "take quiz"],                action: "start_quiz" },
+  { patterns: ["submit quiz", "finish quiz", "submit answer"],          action: "submit" },
+  // Navigation commands AFTER options to avoid false matches
+  { patterns: ["next question", "next question please"],                action: "next_question" },
+  { patterns: ["continue", "go on", "move on"],                        action: "next_question" },
+  { patterns: ["previous question", "previous", "go back"],            action: "prev_question" },
+  { patterns: ["hint", "give me a hint", "show hint"],                 action: "hint" },
+  { patterns: ["focus mode", "focus", "concentrate"],                  action: "focus_mode" },
+  { patterns: ["breathe", "breathing", "calm down"],                   action: "breathe" },
+  { patterns: ["open tour", "start tour", "tour"],                     action: "open_tour" },
+  { patterns: ["open tutor", "tutor", "ask neura"],                    action: "open_tutor" },
+  { patterns: ["go home", "home", "go to dashboard", "dashboard"],     action: "go_dashboard" },
+  { patterns: ["read aloud", "read this", "read the page"],            action: "read_aloud" },
+  { patterns: ["stop reading", "stop", "quiet"],                       action: "stop_reading" },
+  { patterns: ["knowledge graph", "graph", "map"],                     action: "go_graph" },
+  { patterns: ["analytics", "progress", "stats"],                      action: "go_analytics" },
+  { patterns: ["settings"],                                             action: "go_settings" },
 ];
 
 function matchCommand(text) {
@@ -71,6 +79,27 @@ export default function VoiceNav({ onCommand }) {
     setTimeout(() => setLastCommand(null), 3000);
 
     switch (cmd.action) {
+      // ── Quiz option selection ──────────────────────────────────────────
+      case "quiz_opt_1":
+        document.querySelectorAll("[data-testid^='quiz-option-']")[0]?.click();
+        announce("Selected option A");
+        break;
+      case "quiz_opt_2":
+        document.querySelectorAll("[data-testid^='quiz-option-']")[1]?.click();
+        announce("Selected option B");
+        break;
+      case "quiz_opt_3":
+        document.querySelectorAll("[data-testid^='quiz-option-']")[2]?.click();
+        announce("Selected option C");
+        break;
+      case "quiz_opt_4":
+        document.querySelectorAll("[data-testid^='quiz-option-']")[3]?.click();
+        announce("Selected option D");
+        break;
+      case "start_quiz":
+        document.querySelector("[data-testid='start-quiz-btn']")?.click();
+        announce("Starting quiz");
+        break;
       case "next_question":
         document.querySelector("[data-testid='quiz-next-btn']")?.click();
         announce("Next question");
