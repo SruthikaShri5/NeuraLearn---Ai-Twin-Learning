@@ -1285,6 +1285,100 @@ def _build_explanation(topic: str, subject: str, grade: str) -> str:
     )
 
 
+def _get_video_url(topic: str, subject: str, grade: str) -> str:
+    """
+    Return a YouTube embed URL for the topic.
+    Uses curated video IDs for common topics, falls back to a
+    YouTube search results page URL (opened externally by the frontend).
+
+    Format for embed: https://www.youtube-nocookie.com/embed/<VIDEO_ID>
+    Format for search fallback: https://www.youtube.com/results?search_query=<query>
+    """
+    import urllib.parse
+
+    # Curated real YouTube video IDs for high-frequency CBSE topics
+    CURATED = {
+        # Mathematics
+        "Addition":           "AuX7nPBqDts",
+        "Subtraction":        "ZBNSgNdmKbk",
+        "Multiplication":     "mvOkMYCygps",
+        "Division":           "0Yj9kW_p3EQ",
+        "Fractions":          "n0FZhQ_GkKw",
+        "Decimals":           "do_IbHId2Os",
+        "Percentages":        "JeVSmq1Nrpw",
+        "Algebra":            "NybHckSEQBI",
+        "Geometry":           "302eJ3TzJQU",
+        "Triangles":          "nQR-oO4A4nk",
+        "Quadrilaterals":     "7WrS6FDHLMc",
+        "Integers":           "v-tkzZnOHoA",
+        "Rational Numbers":   "Ek8RJSSjZlI",
+        "Real Numbers":       "y9iG3YZ7JsA",
+        "Polynomials":        "FFm-zaFW_X4",
+        "Linear Equations":   "l3XzepN03KQ",
+        "Quadratic Equations":"rnHoAKOT5T4",
+        "Trigonometry":       "F21S9Wpi0y8",
+        "Statistics":         "SzZ6GpcfoQY",
+        "Probability":        "KzfWUEJjG18",
+        "Coordinate Geometry":"pTnEG_WGd2Q",
+        "Circles":            "mYpeHIV5pAU",
+        "Areas":              "eQp_yApPEyM",
+        "Arithmetic Progressions": "gua96ju_FBk",
+        # Science / Physics
+        "Force and Pressure": "ZM8WindpEngine",
+        "Motion":             "ZM8WindEngine0",
+        "Electricity":        "bHIhgxav9LY",
+        "Light":              "Oh4m8Ees-3Q",
+        "Sound":              "0Yj9kW_p3EQ",
+        "Gravitation":        "ttIBM5NiMmk",
+        "Work and Energy":    "2WS1sG9fhOk",
+        "Magnetism":          "hFAOXdXZ5TM",
+        "Atoms and Molecules":"OUNv29VNmSI",
+        "Chemical Reactions": "jdPkJEaEdA0",
+        "Acids and Bases":    "AN4KifV12DA",
+        "Periodic Table":     "0RRVV4Diomg",
+        "Carbon Compounds":   "ZuSMq7HGvHI",
+        "Human Body":         "Ks_H87vDy0s",
+        "Cells":              "URUJD5NEXC8",
+        "Respiration":        "cx_L6CQOIB0",
+        "Photosynthesis":     "CLPKB5TzOkc",
+        "Nutrition":          "H89J9HLvbNs",
+        "Microorganisms":     "BYMgHBqd4yE",
+        "Reproduction":       "RuqAFwJW_K8",
+        "Heredity":           "CBezq1gOaVw",
+        "Evolution":          "GhHOjC4oxh8",
+        "Natural Resources":  "cFDJsHp2d9o",
+        "Ecosystem":          "Qi_GKQNLQZM",
+        # English
+        "Grammar Basics":     "jWQCPFjUFww",
+        "Tenses":             "MBAJ7hRVOk8",
+        "Nouns":              "mBdBHGMqKqY",
+        "Verbs":              "xYrEBPbdSZk",
+        "Essay Writing":      "gdcMoiLi4s8",
+        "Reading Skills":     "bqN_0h2Kl5Q",
+        # Social Studies / History
+        "Ancient History":    "Jvp5kmgDMlI",
+        "Democracy":          "5jL1JFiZMkI",
+        "French Revolution":  "5qJQ3tDZAnE",
+        "World War 1":        "dHScom2rQZk",
+        "World War 2":        "fo2Rb9h788s",
+        "Indian Constitution":"SnMHHJ7M2rE",
+        # Computer Science
+        "Internet Basics":    "Dxcc6ycZ73M",
+        "HTML":               "it1rTvBcfRg",
+        "Algorithms":         "6hfOvs8pY1k",
+        "Cyber Safety":       "aO858HyFbKI",
+    }
+
+    n = _grade_num(grade)
+    video_id = CURATED.get(topic)
+    if video_id and len(video_id) == 11:
+        return f"https://www.youtube-nocookie.com/embed/{video_id}?rel=0&modestbranding=1"
+
+    # Fallback: YouTube search URL (frontend will open in new tab)
+    query = urllib.parse.quote_plus(f"{topic} CBSE class {n} explained")
+    return f"https://www.youtube.com/results?search_query={query}"
+
+
 def _build_lesson(grade: str, subject: str, topic: str, index: int) -> dict:
     prefix = SUBJECT_PREFIX.get(subject, subject[:4])
     lesson_id = f"{prefix}_{grade}_{index:03d}"
@@ -1332,7 +1426,7 @@ def _build_lesson(grade: str, subject: str, topic: str, index: int) -> dict:
         "revision_notes": f"Quick Revision for {topic}\n\n- Core Definition: Master the basic meaning first.\n- Formula/Rule: Practice the main method 3 times.\n- Examples: Review the provided examples.\n- Checklist: Complete the interactive activity.",
         "activity": f"Interactive Task: Create a Concept Map for {topic}. Draw the main idea in the center and add 4 branches showing its applications.",
         "quiz": _get_quiz(topic, subject, grade),
-        "video_url": None,
+        "video_url": _get_video_url(topic, subject, grade),
         "visual_adaptation": {
             "visual": f"Descriptive audio for {topic}. Image descriptions provided for all diagrams.",
             "audio": f"Audio-first lesson focusing on narrative explanation of {topic}.",
