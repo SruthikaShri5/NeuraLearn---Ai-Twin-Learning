@@ -250,15 +250,12 @@ export default function BackgroundEmotionMonitor() {
     if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
   }, []);
 
-  // ── Mount: start immediately on login ────────────────────────────────────
+  // ── Mount: start after a short delay so dashboard renders first ─────────
   useEffect(() => {
-    // Don't run for disabilities where camera feedback isn't appropriate
-    // Hearing: they can't hear breathing instructions
-    // Speech: text-only mode, camera may be intrusive
     if (disability === "hearing" || disability === "speech") return;
-
-    startCamera();
-    return () => stopAll();
+    // Delay camera init so login redirect and initial dashboard render complete first
+    const timer = setTimeout(() => { startCamera(); }, 2000);
+    return () => { clearTimeout(timer); stopAll(); };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Hidden video + canvas for processing

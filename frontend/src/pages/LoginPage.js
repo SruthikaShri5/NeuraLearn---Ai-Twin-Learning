@@ -47,7 +47,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       const u = await login(email, password);
-      navigate(getRoleRedirect(u), { replace: true });
+      // Navigate immediately — don't wait for any secondary effects
+      const dest = getRoleRedirect(u);
+      navigate(dest, { replace: true });
     } catch (err) {
       setError(formatApiError(err.response?.data?.detail) || err.message);
     } finally {

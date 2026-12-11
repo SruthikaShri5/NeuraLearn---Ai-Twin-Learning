@@ -257,7 +257,7 @@ export default function VisualAssistant({ onCommand }) {
           `Say "start quiz" when you are ready to begin. ` +
           `I am always listening.`
         );
-      }, 1200);
+      }, 2500); // delayed so page transition completes first
     }
 
     startListening();

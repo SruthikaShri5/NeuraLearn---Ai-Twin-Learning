@@ -95,16 +95,14 @@ export function AuthProvider({ children }) {
   }, [checkAuth]);
 
   const login = async (email, password) => {
-    // Clear any stale token before attempting login
     localStorage.removeItem("access_token");
-
     const { data } = await api.post("/auth/login", { email, password });
-
     if (data.access_token) {
       localStorage.setItem("access_token", data.access_token);
     }
     setUser(data.user);
-    applyUserSettings(data.user);
+    // Apply settings asynchronously so navigate() fires without delay
+    setTimeout(() => applyUserSettings(data.user), 0);
     return data.user;
   };
 
@@ -113,12 +111,12 @@ export function AuthProvider({ children }) {
     if (data.access_token) {
       localStorage.setItem("access_token", data.access_token);
     }
-    // L2: persist disability type so login page can simplify itself for cognitive users
     if (formData.disability_type && formData.disability_type !== "prefer_not_to_say") {
       localStorage.setItem("neuralearn_disability", formData.disability_type);
     }
     setUser(data.user);
-    applyUserSettings(data.user);
+    // Apply settings asynchronously so navigate() fires without delay
+    setTimeout(() => applyUserSettings(data.user), 0);
     return data.user;
   };
 

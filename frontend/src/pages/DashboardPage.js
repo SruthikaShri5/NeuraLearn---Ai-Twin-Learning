@@ -308,6 +308,14 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchData = async () => {
+      // Try cached lessons first so dashboard shows instantly
+      try {
+        const cached = await getCachedLessons();
+        if (cached.length > 0) setLessons(cached);
+      } catch {}
+      // Show dashboard immediately (no full-screen spinner)
+      setLoading(false);
+      // Then fetch fresh data in background
       try {
         const [lessonsRes, reviewsRes] = await Promise.all([
           api.get("/lessons"),
@@ -316,10 +324,7 @@ export default function DashboardPage() {
         const fetchedLessons = lessonsRes.data.lessons || [];
         setLessons(fetchedLessons);
         setDueReviews(reviewsRes.data.due_reviews || []);
-        // Cache lessons for offline use
-        if (fetchedLessons.length > 0) {
-          cacheLessons(fetchedLessons).catch(() => {});
-        }
+        if (fetchedLessons.length > 0) cacheLessons(fetchedLessons).catch(() => {});
         fetchEnrolledClass().catch(() => {});
         fetchStudentAssignments().catch(() => {});
         api.get("/recommendations").then(r => {
@@ -327,15 +332,13 @@ export default function DashboardPage() {
           setRecoReason(r.data.based_on_weak || []);
         }).catch(() => {});
       } catch {
-        // Network failed — try cached lessons
-        try {
-          const cached = await getCachedLessons();
-          if (cached.length > 0) {
-            setLessons(cached);
-            toast("📶 Offline — showing cached lessons", { duration: 3000 });
-          }
-        } catch {}
-      } finally { setLoading(false); }
+        // Network failed — already showing cached, just notify
+        const cached = await getCachedLessons().catch(() => []);
+        if (cached.length > 0) {
+          setLessons(cached);
+          toast("📶 Offline — showing cached lessons", { duration: 3000 });
+        }
+      }
     };
     fetchData();
   }, [setLessons, fetchEnrolledClass, fetchStudentAssignments]);
@@ -454,9 +457,7 @@ export default function DashboardPage() {
         </div>
       </div>
     );
-  }
-
-  return (
+  }  return (
     <div className={dashboardContainerClass} data-testid="dashboard-page">
       {isJunior ? <JuniorNav user={user} onLogout={handleLogout} /> : <SeniorNav user={user} onLogout={handleLogout} />}
 
@@ -733,8 +734,20 @@ export default function DashboardPage() {
               </h2>
               {safeLessons.length === 0 ? (
                 <div className="p-10 text-center">
-                  <BookOpen className="w-10 h-10 text-[#64748B] mx-auto mb-2" />
-                  <p className="text-base text-[#64748B]">No lessons yet! Check back soon 🌟</p>
+                  {loading ? (
+                    /* Skeleton loader — shows while lessons fetch in background */
+                    <div className="space-y-3 animate-pulse">
+                      {[1,2,3].map(i => (
+                        <div key={i} className="h-14 rounded-xl bg-[#F1F5F9]" />
+                      ))}
+                      <p className="text-xs text-[#94A3B8] pt-2">Loading your lessons…</p>
+                    </div>
+                  ) : (
+                    <>
+                      <BookOpen className="w-10 h-10 text-[#64748B] mx-auto mb-2" />
+                      <p className="text-base text-[#64748B]">No lessons yet! Check back soon 🌟</p>
+                    </>
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-col gap-2">

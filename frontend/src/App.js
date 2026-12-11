@@ -41,7 +41,7 @@ export function announceAlert(msg) {
 
 function LoadingScreen() {
   const [slow, setSlow] = useState(false);
-  useEffect(() => { const t = setTimeout(() => setSlow(true), 4000); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 3000); return () => clearTimeout(t); }, []);
   return (
     <div
       className="min-h-screen flex items-center justify-center"
@@ -133,11 +133,14 @@ function AppContent() {
   const { user } = useAuth();
 
   // Wake up backend on app start (Render free tier cold start)
+  // Hit /ping first (no DB, instant) then /health to fully warm up
   useEffect(() => {
     const backendUrl = process.env.REACT_APP_BACKEND_URL || "https://neuralearn-backend.onrender.com";
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 30000);
-    fetch(`${backendUrl}/api/health`, { method: "GET", cache: "no-cache", signal: controller.signal })
+    // /ping wakes the dyno immediately with no DB overhead
+    fetch(`${backendUrl}/api/ping`, { method: "GET", cache: "no-cache", signal: controller.signal })
+      .then(() => fetch(`${backendUrl}/api/health`, { method: "GET", cache: "no-cache" }))
       .catch(() => {})
       .finally(() => clearTimeout(timer));
   }, []);

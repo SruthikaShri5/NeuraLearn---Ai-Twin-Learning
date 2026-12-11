@@ -1748,6 +1748,11 @@ async def root_get():
 async def health():
     return {"status": "healthy"}
 
+@api_router.get("/ping")
+async def ping():
+    """Ultra-lightweight endpoint for Render cold-start wakeup. No DB calls."""
+    return {"ok": True}
+
 @api_router.post("/admin/seed-demo-data")
 async def seed_demo_data(user: dict = Depends(get_current_user)):
     """Seed a demo student enrolled in the first teacher class — for judge demos."""
