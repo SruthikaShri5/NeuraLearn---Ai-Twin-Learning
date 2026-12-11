@@ -16,6 +16,7 @@ import { vibrate } from "@/lib/haptics";
 import { playFeedback } from "@/lib/soundscape";
 import VideoPlayer from "@/components/VideoPlayer";
 import VoiceAssistant from "@/components/VoiceAssistant";
+import VisualAssistant from "@/components/VisualAssistant";
 import { speak, stopSpeaking } from "@/lib/tts";
 import { cacheLessons, getCachedLessons } from "@/lib/offlineDB";
 import BackgroundEmotionMonitor from "@/components/BackgroundEmotionMonitor";
@@ -1146,7 +1147,12 @@ export default function LessonPage() {
             : ""
         } />
       )}
-      {(effectiveVisual || isMultiple || user?.learning_profile?.learning_style === 'audio') && (
+      {/* Visual impairment: full conversational assistant */}
+      {effectiveVisual && (
+        <VisualAssistant onCommand={onVoiceCommand} />
+      )}
+      {/* Audio learners (non-visual): simpler VoiceAssistant for quiz only */}
+      {!effectiveVisual && (isMultiple || user?.learning_profile?.learning_style === 'audio') && (
         <VoiceAssistant onCommand={onVoiceCommand} />
       )}
       {/* Background emotion monitor — watches student during lesson */}

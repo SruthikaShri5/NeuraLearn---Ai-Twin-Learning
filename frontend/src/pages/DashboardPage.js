@@ -16,6 +16,7 @@ import VirtualTour from "@/components/VirtualTour";
 import MoodPicker from "@/components/MoodPicker";
 import StudyRoadmap from "@/components/StudyRoadmap";
 import VoiceNav from "@/components/VoiceNav";
+import VisualAssistant from "@/components/VisualAssistant";
 import Leaderboard from "@/components/Leaderboard";
 import AchievementsPanel from "@/components/AchievementsPanel";
 import { FocusModeToggle, FocusModeOverlay } from "@/components/FocusMode";
@@ -893,12 +894,21 @@ export default function DashboardPage() {
       )}
 
       {/* ── Always-on utilities ────────────────────────────────────────────── */}
-      {/* VoiceNav: only for disabilities that benefit from voice control */}
-      {disability !== "hearing" && disability !== "speech" && (
-        <VoiceNav onCommand={(action) => {
+      {/* Visual impairment: full conversational assistant (replaces VoiceNav) */}
+      {disability === "visual" ? (
+        <VisualAssistant onCommand={(action) => {
           if (action === "open_tutor") setShowTutor(true);
           else if (action === "open_companion") setShowCompanion(true);
+          else if (action === "open_roadmap") setShowRoadmap(true);
         }} />
+      ) : (
+        /* Other disabilities that benefit from VoiceNav */
+        disability !== "hearing" && disability !== "speech" && (
+          <VoiceNav onCommand={(action) => {
+            if (action === "open_tutor") setShowTutor(true);
+            else if (action === "open_companion") setShowCompanion(true);
+          }} />
+        )
       )}
       <VirtualTour disability={disability} />
       <AccessibilityBot />
