@@ -427,6 +427,56 @@ export default function SettingsPage() {
             </button>
           </div>
         </div>
+
+        {/* Learning Twin DNA Reset */}
+        {user?.role === "student" && (
+          <div className="neura-card p-5">
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-bold text-[#0F172A]" style={headingFont}>
+                  🧬 {isJunior ? "Reset My Learning Twin" : "Reset Learning Twin DNA"}
+                </p>
+                <p className="text-sm text-[#64748B] mt-0.5">
+                  {isJunior
+                    ? "Start fresh — clears your subject strengths and weaknesses."
+                    : "Clears weak/strong subject labels and accuracy history so recommendations update fresh."}
+                </p>
+              </div>
+              <button
+                onClick={async () => {
+                  if (!window.confirm(
+                    isJunior
+                      ? "Reset your Learning Twin? Your quiz scores stay, but subject labels will start fresh."
+                      : "Reset Learning Twin DNA? Quiz scores are kept but weak/strong subjects and accuracy will reset."
+                  )) return;
+                  setSaving(true);
+                  try {
+                    await api.put("/user/profile", {
+                      learning_profile: {
+                        weak_subjects: [],
+                        strong_subjects: [],
+                        avg_quiz_accuracy: 0,
+                        confidence_level: "medium",
+                        content_complexity: "medium",
+                        hint_usage_rate: 0,
+                      }
+                    });
+                    const { data } = await api.get("/auth/me");
+                    if (data.user) updateUser(data.user);
+                    toast.success(isJunior ? "Learning Twin reset! 🧬✨" : "Learning Twin DNA reset successfully.");
+                  } catch {
+                    toast.error("Failed to reset DNA.");
+                  } finally { setSaving(false); }
+                }}
+                disabled={saving}
+                className="neura-btn bg-white text-[#E11D48] border-[#E11D48] h-10 px-4 text-sm shrink-0 hover:bg-[#FFE4E6] disabled:opacity-40"
+                data-testid="settings-reset-dna-btn"
+              >
+                <RotateCcw className="w-4 h-4" /> Reset DNA
+              </button>
+            </div>
+          </div>
+        )}
       </main>
       <VirtualTour />
     </div>
