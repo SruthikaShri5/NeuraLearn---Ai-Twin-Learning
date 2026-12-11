@@ -870,7 +870,7 @@ export default function LessonPage() {
         {phase === "quiz" && currentQuestion && (
           <div className="space-y-6" data-testid="lesson-quiz-phase">
             <div className="flex items-center justify-between">
-              <h2 className={`font-bold text-[#0F172A] ${isJunior ? "text-xl" : "text-lg"}`} style={headingFont}>
+              <h2 className={`font-bold text-[#0F172A] ${isJunior ? "text-xl" : "text-lg"}`} style={headingFont} data-testid="quiz-progress">
                 Question {currentQ + 1} of {quiz.length}
               </h2>
               <div className="flex items-center gap-2">

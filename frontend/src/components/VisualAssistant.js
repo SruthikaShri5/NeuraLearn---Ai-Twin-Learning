@@ -1,17 +1,22 @@
 /**
- * VisualAssistant — Full conversational voice assistant for Visual Impairment mode
+ * VisualAssistant — Guided conversational voice assistant for Visual Impairment mode
  *
- * Mounts automatically when disability === "visual"
- * Runs always-on speech recognition and speaks proactively.
+ * State machine flow:
+ *   idle → menu → subject_list → lesson_list → lesson_open → quiz_active → quiz_done
  *
- * Capabilities:
- *  NAVIGATION   — "go to dashboard", "open settings", "open lessons", "knowledge graph"
- *  READING      — "read the page", "read my score", "read my streak", "repeat"
- *  LESSONS      — "open [subject]", "start lesson", "next lesson"
- *  QUIZ         — "option 1/2/3/4", "next question", "submit quiz"
- *  TOOLS        — "open tutor", "start breathing", "open roadmap"
- *  HELP         — "what can you do?", "help", "commands"
- *  GREET        — speaks a welcome on first mount
+ * On dashboard login:
+ *   1. Greets student and reads the main menu (what it can do)
+ *   2. Student says "lessons" → reads available subjects for their grade
+ *   3. Student says a subject → reads lessons in that subject (numbered)
+ *   4. Student says a lesson number or title → navigates to that lesson
+ *   5. When student is on a lesson and says "quiz" → clicks start quiz
+ *   6. After quiz starts: reads question + "Option 1: ..., Option 2: ..., Option 3: ..., Option 4: ..."
+ *   7. Student says "option 1/2/3/4" → marks selection, reads confirmation
+ *   8. Student says "next" or "submit" → advances or submits
+ *   9. Reads final score
+ *
+ * Always available commands: dashboard, settings, analytics, knowledge graph,
+ *   read the page, read my score, read my streak, help, stop, breathing, open tutor
  */
 
 import { useEffect, useRef, useState, useCallback } from "react";
@@ -24,88 +29,123 @@ import { Mic, MicOff } from "lucide-react";
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 
-// ── Command patterns ─────────────────────────────────────────────────────────
-const COMMANDS = [
-  // Navigation
-  { patterns: ["go to dashboard","go home","home","dashboard"],           action: "nav_dashboard" },
-  { patterns: ["open settings","go to settings","settings"],              action: "nav_settings" },
-  { patterns: ["knowledge graph","graph","my graph"],                     action: "nav_graph" },
-  { patterns: ["analytics","my progress","my analytics"],                 action: "nav_analytics" },
-  { patterns: ["open lessons","my lessons","go to lessons"],              action: "nav_dashboard" },
+// ─── State machine states ────────────────────────────────────────────────────
+const STATE = {
+  IDLE:         "idle",           // just listening, no guided flow
+  MENU:         "menu",           // read main menu, waiting for choice
+  SUBJECT_LIST: "subject_list",   // listed subjects, waiting for subject choice
+  LESSON_LIST:  "lesson_list",    // listed lessons, waiting for lesson number/name
+  QUIZ_ACTIVE:  "quiz_active",    // reading questions, waiting for option X
+};
 
-  // Lesson navigation by subject — handled specially via subject search
-  { patterns: ["open mathematics","open math","math lesson","mathematics lesson","start math"], action: "lesson_mathematics" },
-  { patterns: ["open science","science lesson","start science"],          action: "lesson_science" },
-  { patterns: ["open english","english lesson","start english"],          action: "lesson_english" },
-  { patterns: ["open physics","physics lesson","start physics"],          action: "lesson_physics" },
-  { patterns: ["open chemistry","chemistry lesson","start chemistry"],    action: "lesson_chemistry" },
-  { patterns: ["open biology","biology lesson","start biology"],          action: "lesson_biology" },
-  { patterns: ["open computer","computer science","start computer"],      action: "lesson_computer_science" },
-  { patterns: ["open social","social studies","start social"],            action: "lesson_social_studies" },
-  { patterns: ["open evs","environment","evs lesson"],                    action: "lesson_evs" },
-  // Generic "open lesson" / "start lesson" — goes to first recommended lesson
-  { patterns: ["open lesson","start lesson","open a lesson","next lesson","first lesson"], action: "lesson_any" },
+// ─── Subject display names ────────────────────────────────────────────────────
+const SUBJECT_NAMES = {
+  mathematics:    "Mathematics",
+  science:        "Science",
+  english:        "English",
+  evs:            "Environmental Studies",
+  social_studies: "Social Studies",
+  computer_science:"Computer Science",
+  physics:        "Physics",
+  chemistry:      "Chemistry",
+  biology:        "Biology",
+  information_tech:"Information Technology",
+};
 
-  // Reading
-  { patterns: ["read the page","read page","read this","read aloud","read"],    action: "read_page" },
-  { patterns: ["repeat","say again","what did you say"],                        action: "repeat" },
-  { patterns: ["read my score","what's my score","my score"],                   action: "read_score" },
-  { patterns: ["read my streak","my streak","my days"],                         action: "read_streak" },
-  { patterns: ["read my level","my level","my xp"],                            action: "read_level" },
-  { patterns: ["stop reading","stop","quiet","silence"],                        action: "stop" },
+// ─── Main menu spoken text ───────────────────────────────────────────────────
+const MAIN_MENU = `Here is what I can do. Say the number or the name.
+  One: Lessons — browse subjects and open a lesson.
+  Two: Quiz — start the quiz on the current lesson.
+  Three: Dashboard — go back to dashboard.
+  Four: Settings — open settings.
+  Five: Analytics — view your progress.
+  Six: Knowledge Graph — see your learning map.
+  Seven: Read the page — hear everything on screen.
+  Eight: Breathing — open a breathing exercise.
+  Nine: Open tutor — chat with Neura AI tutor.
+  Say Help anytime to hear this menu again.`;
 
-  // Quiz
-  { patterns: ["option a","option one","option 1","first option","answer a","answer 1","first"],   action: "quiz_1" },
-  { patterns: ["option b","option two","option 2","second option","answer b","answer 2","second"], action: "quiz_2" },
-  { patterns: ["option c","option three","option 3","third option","answer c","answer 3","third"], action: "quiz_3" },
-  { patterns: ["option d","option four","option 4","fourth option","answer d","answer 4","fourth"],action: "quiz_4" },
-  { patterns: ["next question","next","continue","go on"],                      action: "quiz_next" },
-  { patterns: ["previous question","previous","back","go back"],                action: "quiz_prev" },
-  { patterns: ["submit","submit quiz","finish quiz","done","i'm done"],         action: "quiz_submit" },
-  { patterns: ["start quiz","begin quiz","take quiz","quiz"],                   action: "quiz_start" },
-
-  // Tools
-  { patterns: ["open tutor","ask neura","ai tutor","tutor"],                    action: "open_tutor" },
-  { patterns: ["breathing","breathe","calm down","i'm stressed","relax"],       action: "breathe" },
-  { patterns: ["open roadmap","my roadmap","study plan","roadmap"],             action: "open_roadmap" },
-  { patterns: ["open companion","neura companion","companion"],                 action: "open_companion" },
-
-  // Help
-  { patterns: ["help","what can you do","commands","what do you do"],           action: "help" },
-  { patterns: ["greet","hello neura","hi neura","hello","hi"],                  action: "greet" },
-];
-
-function matchCommand(text) {
+// ─── Utility: ordinal word to number ────────────────────────────────────────
+function wordToNumber(text) {
+  const map = {
+    one: 1, first: 1, "1": 1,
+    two: 2, second: 2, "2": 2,
+    three: 3, third: 3, "3": 3,
+    four: 4, fourth: 4, "4": 4,
+    five: 5, fifth: 5, "5": 5,
+    six: 6, sixth: 6, "6": 6,
+    seven: 7, seventh: 7, "7": 7,
+    eight: 8, eighth: 8, "8": 8,
+    nine: 9, ninth: 9, "9": 9,
+    ten: 10, tenth: 10, "10": 10,
+  };
   const lower = text.toLowerCase().trim();
-  for (const cmd of COMMANDS) {
-    if (cmd.patterns.some(p => lower.includes(p))) return cmd.action;
+  for (const [word, num] of Object.entries(map)) {
+    if (lower.includes(word)) return num;
   }
   return null;
 }
 
-const HELP_TEXT = `Here is what I can do. 
-  For navigation say: dashboard, settings, knowledge graph, or analytics. 
-  To open a lesson say: open math lesson, open science lesson, open english lesson, or just say open lesson for any lesson. 
-  For reading say: read the page, read my score, read my streak, or stop reading. 
-  During a quiz say: option one, option two, option three, or option four. Then say next question. 
-  For tools say: open tutor, breathing, or open roadmap. 
-  Say help anytime to hear this again.`;
+// ─── Read current quiz question from DOM ─────────────────────────────────────
+function readCurrentQuestion() {
+  const qEl = document.querySelector("[data-testid='quiz-question']");
+  if (!qEl) return null;
+  const question = qEl.textContent?.trim();
+  if (!question) return null;
+
+  // Collect option buttons — they have data-testid="quiz-option-{optionText}"
+  const optionBtns = Array.from(document.querySelectorAll("[data-testid^='quiz-option-']"));
+  if (optionBtns.length === 0) return null;
+
+  const options = optionBtns.map((btn, i) => {
+    // Strip data-testid prefix to get option text; fallback to button text
+    const raw = btn.textContent?.trim() || "";
+    // Remove leading checkmark if already selected
+    return raw.replace(/^✓\s*/, "");
+  });
+
+  const optionText = options
+    .map((opt, i) => `Option ${i + 1}: ${opt}`)
+    .join(". ");
+
+  return `Question: ${question}. ${optionText}. Say Option 1, 2, 3, or 4 to select your answer.`;
+}
+
+// ─── Get question number indicator ──────────────────────────────────────────
+function readQuestionProgress() {
+  const progressEl = document.querySelector("[data-testid='quiz-progress']");
+  return progressEl?.textContent?.trim() || "";
+}
 
 export default function VisualAssistant({ onCommand }) {
   const navigate   = useNavigate();
   const location   = useLocation();
   const { user }   = useAuth();
-  const { setBreathingActive, setTourActive } = useAppStore();
+  const { setBreathingActive } = useAppStore();
 
   const [listening,  setListening]  = useState(false);
   const [transcript, setTranscript] = useState("");
   const [lastCmd,    setLastCmd]    = useState("");
   const [showPanel,  setShowPanel]  = useState(false);
 
+  // State machine
+  const [flowState, setFlowState]     = useState(STATE.IDLE);
+  const flowStateRef                   = useRef(STATE.IDLE);
+
+  // Subject / lesson cache for guided flow
+  const subjectsRef  = useRef([]);   // [{key, name}]
+  const lessonsRef   = useRef([]);   // lesson objects from API
+
   const recognitionRef  = useRef(null);
   const shouldListenRef = useRef(false);
   const lastSpokenRef   = useRef("");
   const hasGreetedRef   = useRef(false);
+
+  // Keep flowStateRef in sync
+  const setFlow = useCallback((s) => {
+    flowStateRef.current = s;
+    setFlowState(s);
+  }, []);
 
   // ── Announce helper (deduplicates repeated speech) ───────────────────────
   const announce = useCallback((text) => {
@@ -114,103 +154,338 @@ export default function VisualAssistant({ onCommand }) {
     stopSpeaking();
     speak(text);
     setLastCmd(text);
-    setTimeout(() => setLastCmd(""), 4000);
+    setTimeout(() => setLastCmd(""), 5000);
   }, []);
 
-  // ── Execute a recognised command ─────────────────────────────────────────
-  const execute = useCallback((action) => {
-    switch (action) {
-      case "nav_dashboard":   navigate("/dashboard");       announce("Opening dashboard."); break;
-      case "nav_settings":    navigate("/settings");        announce("Opening settings."); break;
-      case "nav_graph":       navigate("/knowledge-graph"); announce("Opening knowledge graph."); break;
-      case "nav_analytics":   navigate("/analytics");       announce("Opening analytics."); break;
+  // ── Step: read subjects for student's grade ───────────────────────────────
+  const listSubjects = useCallback(async () => {
+    const grade = user?.grade_level || "class_5";
+    announce("Let me find your subjects. One moment.");
+    try {
+      const r = await api.get(`/lessons?grade=${grade}`);
+      const lessons = r.data.lessons || [];
+      // Unique subjects in order
+      const seen = new Set();
+      const subjects = [];
+      for (const l of lessons) {
+        if (l.subject && !seen.has(l.subject)) {
+          seen.add(l.subject);
+          subjects.push({ key: l.subject, name: SUBJECT_NAMES[l.subject] || l.subject.replace(/_/g, " ") });
+        }
+      }
+      subjectsRef.current = subjects;
+      lessonsRef.current  = lessons;
 
-      // ── Lesson navigation by subject ──────────────────────────────────
-      case "lesson_any":
-      case "lesson_mathematics":
-      case "lesson_science":
-      case "lesson_english":
-      case "lesson_physics":
-      case "lesson_chemistry":
-      case "lesson_biology":
-      case "lesson_computer_science":
-      case "lesson_social_studies":
-      case "lesson_evs": {
-        const subject = action === "lesson_any" ? null : action.replace("lesson_", "");
-        const grade   = user?.grade_level || "class_8";
-        announce(subject ? `Finding a ${subject.replace(/_/g, " ")} lesson for you.` : "Finding a lesson for you.");
-        api.get(`/lessons?grade=${grade}${subject ? `&subject=${subject}` : ""}`)
-          .then(r => {
-            const lessons = r.data.lessons || [];
-            if (lessons.length === 0) {
-              announce("No lessons found. Please check your grade in settings.");
-              return;
-            }
-            const lesson = lessons[0];
-            announce(`Opening ${lesson.title}.`);
-            navigate(`/lesson/${lesson.id}`);
-          })
-          .catch(() => announce("Could not load lessons. Please check your internet connection."));
-        break;
+      if (subjects.length === 0) {
+        announce("No subjects found for your grade. Please check your settings.");
+        setFlow(STATE.IDLE);
+        return;
       }
 
-      case "read_page": {
-        const main = document.getElementById("main-content");
-        const text = main?.innerText?.slice(0, 3000) || document.body.innerText.slice(0, 3000);
-        stopSpeaking();
-        speak(text);
-        announce("Reading page.");
-        break;
-      }
-      case "repeat": {
-        const main = document.getElementById("main-content");
-        const text = main?.innerText?.slice(0, 1500) || "";
-        speak(text);
-        break;
-      }
-      case "stop":
-        stopSpeaking();
-        announce("Stopped.");
-        break;
-
-      case "read_score": {
-        const score = document.querySelector("[data-testid='quiz-score']")?.textContent;
-        announce(score ? `Your score is ${score}.` : "No quiz score found on this page.");
-        break;
-      }
-      case "read_streak": {
-        const streak = user?.streak || 0;
-        announce(`Your streak is ${streak} day${streak !== 1 ? "s" : ""}.`);
-        break;
-      }
-      case "read_level": {
-        const xp    = user?.xp    || 0;
-        const level = user?.level || 1;
-        announce(`You are level ${level} with ${xp} XP.`);
-        break;
-      }
-
-      case "quiz_1": document.querySelectorAll("[data-testid^='quiz-option-']")[0]?.click(); announce("Selected option A."); break;
-      case "quiz_2": document.querySelectorAll("[data-testid^='quiz-option-']")[1]?.click(); announce("Selected option B."); break;
-      case "quiz_3": document.querySelectorAll("[data-testid^='quiz-option-']")[2]?.click(); announce("Selected option C."); break;
-      case "quiz_4": document.querySelectorAll("[data-testid^='quiz-option-']")[3]?.click(); announce("Selected option D."); break;
-      case "quiz_next":
-      case "quiz_submit":   document.querySelector("[data-testid='quiz-next-btn']")?.click();    announce("Next question."); break;
-      case "quiz_prev":     document.querySelector("[data-testid='quiz-prev-btn']")?.click();    announce("Previous question."); break;
-      case "quiz_start":    document.querySelector("[data-testid='start-quiz-btn']")?.click();   announce("Starting quiz."); break;
-
-      case "open_tutor":    document.querySelector("[data-testid='tutor-toggle-btn']")?.click(); announce("Opening AI Tutor."); break;
-      case "open_roadmap":  document.querySelector("[data-testid='roadmap-toggle-btn']")?.click(); announce("Opening roadmap."); break;
-      case "open_companion":document.querySelector("[data-testid='companion-toggle-btn']")?.click(); announce("Opening Neura."); break;
-      case "breathe":       setBreathingActive(true); announce("Opening breathing exercise."); break;
-
-      case "help":   announce(HELP_TEXT); break;
-      case "greet":  announce(`Hello ${user?.name?.split(" ")[0] || ""}! I am Neura, your voice assistant. Say help to hear what I can do.`); break;
-
-      default:
-        if (onCommand) onCommand(action);
+      const list = subjects
+        .map((s, i) => `${i + 1}: ${s.name}`)
+        .join(". ");
+      announce(`Here are your subjects. ${list}. Say the number or subject name to hear its lessons.`);
+      setFlow(STATE.SUBJECT_LIST);
+    } catch {
+      announce("Could not load subjects. Please check your internet connection.");
+      setFlow(STATE.IDLE);
     }
-  }, [navigate, user, setBreathingActive, announce, onCommand]);
+  }, [user, announce, setFlow]);
+
+  // ── Step: read lessons for a chosen subject ───────────────────────────────
+  const listLessonsForSubject = useCallback((subjectKey) => {
+    const lessons = lessonsRef.current.filter(l => l.subject === subjectKey);
+    if (lessons.length === 0) {
+      announce(`No lessons found for ${SUBJECT_NAMES[subjectKey] || subjectKey}. Try another subject.`);
+      return;
+    }
+    const subjectName = SUBJECT_NAMES[subjectKey] || subjectKey.replace(/_/g, " ");
+    const list = lessons
+      .slice(0, 9)
+      .map((l, i) => `${i + 1}: ${l.title}`)
+      .join(". ");
+    // Store filtered list for indexed selection
+    subjectsRef.current = subjectsRef.current; // keep
+    lessonsRef.current  = lessons; // replace with subject-filtered
+    announce(`${subjectName} has these lessons. ${list}. Say the number to open a lesson, or say back to hear subjects again.`);
+    setFlow(STATE.LESSON_LIST);
+  }, [announce, setFlow]);
+
+  // ── Step: open a lesson by index ─────────────────────────────────────────
+  const openLessonByIndex = useCallback((n) => {
+    const lesson = lessonsRef.current[n - 1];
+    if (!lesson) {
+      announce(`I could not find lesson number ${n}. Please say a number from the list.`);
+      return;
+    }
+    announce(`Opening ${lesson.title}.`);
+    navigate(`/lesson/${lesson.id}`);
+    setFlow(STATE.IDLE);
+  }, [navigate, announce, setFlow]);
+
+  // ── Step: read quiz question after a short DOM-settle delay ──────────────
+  const readQuestion = useCallback((delay = 600) => {
+    setTimeout(() => {
+      const text = readCurrentQuestion();
+      if (text) {
+        announce(text);
+        setFlow(STATE.QUIZ_ACTIVE);
+      } else {
+        // Might still be loading
+        setTimeout(() => {
+          const text2 = readCurrentQuestion();
+          if (text2) {
+            announce(text2);
+            setFlow(STATE.QUIZ_ACTIVE);
+          } else {
+            announce("I could not find the question on screen. Please try again.");
+          }
+        }, 1200);
+      }
+    }, delay);
+  }, [announce, setFlow]);
+
+  // ── Global always-available command handler ───────────────────────────────
+  const handleAlwaysOn = useCallback((lower) => {
+    if (/\b(dashboard|go home|home)\b/.test(lower)) {
+      navigate("/dashboard"); announce("Opening dashboard."); setFlow(STATE.IDLE); return true;
+    }
+    if (/\bsettings\b/.test(lower)) {
+      navigate("/settings"); announce("Opening settings."); setFlow(STATE.IDLE); return true;
+    }
+    if (/\b(knowledge graph|graph|my graph)\b/.test(lower)) {
+      navigate("/knowledge-graph"); announce("Opening knowledge graph."); setFlow(STATE.IDLE); return true;
+    }
+    if (/\b(analytics|my progress|progress)\b/.test(lower)) {
+      navigate("/analytics"); announce("Opening analytics."); setFlow(STATE.IDLE); return true;
+    }
+    if (/\b(stop|quiet|silence|stop reading)\b/.test(lower)) {
+      stopSpeaking(); announce("Stopped."); return true;
+    }
+    if (/\b(read (the )?page|read (this|aloud))\b/.test(lower)) {
+      const main = document.getElementById("main-content");
+      const text = main?.innerText?.slice(0, 3000) || document.body.innerText.slice(0, 3000);
+      stopSpeaking(); speak(text); return true;
+    }
+    if (/\b(read my score|my score)\b/.test(lower)) {
+      const score = document.querySelector("[data-testid='quiz-score']")?.textContent;
+      announce(score ? `Your score is ${score}.` : "No quiz score found on this page."); return true;
+    }
+    if (/\b(streak|my streak|my days)\b/.test(lower)) {
+      const streak = user?.streak || 0;
+      announce(`Your streak is ${streak} day${streak !== 1 ? "s" : ""}.`); return true;
+    }
+    if (/\b(my level|my xp|level)\b/.test(lower)) {
+      const xp = user?.xp || 0; const level = user?.level || 1;
+      announce(`You are level ${level} with ${xp} experience points.`); return true;
+    }
+    if (/\b(breathing|breathe|calm|relax|stressed)\b/.test(lower)) {
+      setBreathingActive(true); announce("Opening breathing exercise."); return true;
+    }
+    if (/\b(open tutor|ai tutor|tutor|neura)\b/.test(lower)) {
+      document.querySelector("[data-testid='tutor-toggle-btn']")?.click();
+      announce("Opening AI Tutor."); return true;
+    }
+    if (/\b(open roadmap|roadmap|study plan)\b/.test(lower)) {
+      document.querySelector("[data-testid='roadmap-toggle-btn']")?.click();
+      announce("Opening roadmap."); return true;
+    }
+    if (/\b(help|what can you do|commands)\b/.test(lower)) {
+      announce(MAIN_MENU); setFlow(STATE.MENU); return true;
+    }
+    if (/\b(hello|hi|greet)\b/.test(lower)) {
+      announce(`Hello ${user?.name?.split(" ")[0] || ""}! I am Neura, your voice assistant. Say Help to hear what I can do.`); return true;
+    }
+    if (/\brepeat\b/.test(lower)) {
+      speak(lastSpokenRef.current || "Nothing to repeat."); return true;
+    }
+    return false;
+  }, [navigate, user, setBreathingActive, announce, setFlow]);
+
+  // ── Main speech handler ───────────────────────────────────────────────────
+  const handleSpeech = useCallback((text) => {
+    const lower = text.toLowerCase().trim();
+
+    // Always-on commands take priority in every state
+    if (handleAlwaysOn(lower)) return;
+
+    const state = flowStateRef.current;
+
+    // ── IDLE / MENU ──────────────────────────────────────────────────────
+    if (state === STATE.IDLE || state === STATE.MENU) {
+      // "1" or "lessons" → list subjects
+      if (/\b(1|one|lesson(s)?|open lesson(s)?|my lesson(s)?|start lesson)\b/.test(lower)) {
+        listSubjects(); return;
+      }
+      // "quiz" / "start quiz" from lesson page
+      if (/\b(quiz|start quiz|begin quiz|take quiz)\b/.test(lower)) {
+        const startBtn = document.querySelector("[data-testid='start-quiz-btn']");
+        if (startBtn) {
+          startBtn.click();
+          announce("Starting quiz. Get ready.");
+          readQuestion(1200);
+        } else if (document.querySelector("[data-testid='quiz-question']")) {
+          announce("Quiz is already active.");
+          readQuestion(300);
+        } else {
+          announce("Please open a lesson first, then say quiz.");
+        }
+        return;
+      }
+      // menu number shortcuts
+      if (/\b(2|two)\b/.test(lower)) { navigate("/dashboard"); announce("Opening dashboard."); return; }
+      if (/\b(3|three)\b/.test(lower)) { navigate("/dashboard"); announce("Going to dashboard."); return; }
+      if (/\b(4|four)\b/.test(lower)) { navigate("/settings"); announce("Opening settings."); return; }
+      if (/\b(5|five)\b/.test(lower)) { navigate("/analytics"); announce("Opening analytics."); return; }
+      if (/\b(6|six)\b/.test(lower)) { navigate("/knowledge-graph"); announce("Opening knowledge graph."); return; }
+      if (/\b(8|eight)\b/.test(lower)) { setBreathingActive(true); announce("Opening breathing."); return; }
+      if (/\b(9|nine)\b/.test(lower)) { document.querySelector("[data-testid='tutor-toggle-btn']")?.click(); announce("Opening tutor."); return; }
+      announce("I did not understand. Say Help to hear what I can do.");
+      return;
+    }
+
+    // ── SUBJECT_LIST ─────────────────────────────────────────────────────
+    if (state === STATE.SUBJECT_LIST) {
+      const subjects = subjectsRef.current;
+      // Try number
+      const num = wordToNumber(lower);
+      if (num && num <= subjects.length) {
+        listLessonsForSubject(subjects[num - 1].key); return;
+      }
+      // Try subject name keyword
+      for (const s of subjects) {
+        const keywords = s.key.replace(/_/g, " ");
+        if (lower.includes(keywords) || lower.includes(s.name.toLowerCase())) {
+          listLessonsForSubject(s.key); return;
+        }
+      }
+      // Math shorthand
+      if (/\bmath(s)?\b/.test(lower)) { listLessonsForSubject("mathematics"); return; }
+      if (/\bcomputer(s)?\b/.test(lower)) { listLessonsForSubject("computer_science"); return; }
+      if (/\bsocial\b/.test(lower)) { listLessonsForSubject("social_studies"); return; }
+
+      // back / repeat list
+      if (/\b(back|again|repeat|list)\b/.test(lower)) {
+        const list = subjects.map((s, i) => `${i + 1}: ${s.name}`).join(". ");
+        announce(`Your subjects are. ${list}. Say a number or name.`);
+        return;
+      }
+      announce(`I did not catch that subject. ${subjects.map((s, i) => `${i + 1}: ${s.name}`).join(". ")}. Say a number.`);
+      return;
+    }
+
+    // ── LESSON_LIST ───────────────────────────────────────────────────────
+    if (state === STATE.LESSON_LIST) {
+      // "back" → go back to subject list
+      if (/\b(back|subjects|go back|previous)\b/.test(lower)) {
+        const grade = user?.grade_level || "class_5";
+        api.get(`/lessons?grade=${grade}`).then(r => {
+          lessonsRef.current = r.data.lessons || [];
+          const seen = new Set();
+          const subjects = [];
+          for (const l of lessonsRef.current) {
+            if (l.subject && !seen.has(l.subject)) {
+              seen.add(l.subject);
+              subjects.push({ key: l.subject, name: SUBJECT_NAMES[l.subject] || l.subject.replace(/_/g, " ") });
+            }
+          }
+          subjectsRef.current = subjects;
+          const list = subjects.map((s, i) => `${i + 1}: ${s.name}`).join(". ");
+          announce(`Back to subjects. ${list}. Say a number or name.`);
+          setFlow(STATE.SUBJECT_LIST);
+        }).catch(() => { setFlow(STATE.IDLE); });
+        return;
+      }
+      // Try lesson number
+      const num = wordToNumber(lower);
+      if (num) { openLessonByIndex(num); return; }
+      // Try lesson title match
+      const lessons = lessonsRef.current;
+      const match = lessons.find(l => lower.includes(l.title.toLowerCase()));
+      if (match) {
+        announce(`Opening ${match.title}.`);
+        navigate(`/lesson/${match.id}`);
+        setFlow(STATE.IDLE);
+        return;
+      }
+      // repeat list
+      if (/\b(list|again|repeat)\b/.test(lower)) {
+        const list = lessons.slice(0, 9).map((l, i) => `${i + 1}: ${l.title}`).join(". ");
+        announce(`The lessons are. ${list}. Say a number to open one.`);
+        return;
+      }
+      announce("Please say a lesson number, like say one, two, or three. Or say back to hear subjects.");
+      return;
+    }
+
+    // ── QUIZ_ACTIVE ───────────────────────────────────────────────────────
+    if (state === STATE.QUIZ_ACTIVE) {
+      // "read question" / "repeat"
+      if (/\b(read|repeat|again|what (was|is) the question)\b/.test(lower)) {
+        const text = readCurrentQuestion();
+        if (text) announce(text);
+        else announce("Could not find question on screen.");
+        return;
+      }
+      // Option selection
+      const optionMap = {
+        quiz_1: /\b(option (a|one|1)|answer (a|1)|first( option)?|number one|choose one)\b/,
+        quiz_2: /\b(option (b|two|2)|answer (b|2)|second( option)?|number two|choose two)\b/,
+        quiz_3: /\b(option (c|three|3)|answer (c|3)|third( option)?|number three|choose three)\b/,
+        quiz_4: /\b(option (d|four|4)|answer (d|4)|fourth( option)?|number four|choose four)\b/,
+      };
+      for (const [key, pattern] of Object.entries(optionMap)) {
+        if (pattern.test(lower)) {
+          const idx = parseInt(key.replace("quiz_", "")) - 1;
+          const optionBtns = document.querySelectorAll("[data-testid^='quiz-option-']");
+          if (optionBtns[idx]) {
+            optionBtns[idx].click();
+            const optionText = optionBtns[idx].textContent?.replace(/^✓\s*/, "").trim() || `option ${idx + 1}`;
+            announce(`Selected: ${optionText}. Say next to continue, or say another option to change.`);
+          } else {
+            announce(`Option ${idx + 1} not found. There may be fewer options.`);
+          }
+          return;
+        }
+      }
+      // next / submit
+      if (/\b(next( question)?|continue|go on|submit|finish|done|i.?m done)\b/.test(lower)) {
+        const nextBtn = document.querySelector("[data-testid='quiz-next-btn']");
+        if (nextBtn) {
+          nextBtn.click();
+          // Check if it was last question (results appear) or next question
+          setTimeout(() => {
+            const scoreEl = document.querySelector("[data-testid='quiz-score']");
+            if (scoreEl) {
+              const score = scoreEl.textContent?.trim();
+              announce(`Quiz complete! Your score is ${score}. Great work! Say dashboard to go back.`);
+              setFlow(STATE.IDLE);
+            } else {
+              // Next question loaded
+              const progress = readQuestionProgress();
+              const qText = readCurrentQuestion();
+              if (qText) announce(`${progress ? progress + ". " : ""}${qText}`);
+            }
+          }, 800);
+        } else {
+          announce("No next button found. The quiz may already be finished.");
+        }
+        return;
+      }
+      // previous
+      if (/\b(previous|go back|back)\b/.test(lower)) {
+        document.querySelector("[data-testid='quiz-prev-btn']")?.click();
+        setTimeout(() => { const t = readCurrentQuestion(); if (t) announce(t); }, 600);
+        return;
+      }
+      announce("Say an option number to select your answer, or say next to move on.");
+      return;
+    }
+  }, [
+    handleAlwaysOn, listSubjects, listLessonsForSubject, openLessonByIndex,
+    readQuestion, navigate, user, setBreathingActive, announce, setFlow,
+  ]);
 
   // ── Page change — announce new page ──────────────────────────────────────
   useEffect(() => {
@@ -219,14 +494,37 @@ export default function VisualAssistant({ onCommand }) {
       "/settings":        "Settings",
       "/knowledge-graph": "Knowledge Graph",
       "/analytics":       "Analytics",
-      "/lesson":          "Lesson",
     };
     const name = pageNames[location.pathname] ||
-      (location.pathname.startsWith("/lesson/") ? "Lesson" : null);
+      (location.pathname.startsWith("/lesson/") ? "Lesson page" : null);
     if (name) {
       setTimeout(() => speak(`Page changed to ${name}.`), 400);
     }
-  }, [location.pathname]);
+    // Reset quiz state when leaving a lesson
+    if (!location.pathname.startsWith("/lesson/") && flowStateRef.current === STATE.QUIZ_ACTIVE) {
+      setFlow(STATE.IDLE);
+    }
+  }, [location.pathname, setFlow]);
+
+  // ── Auto-read quiz question when quiz phase mounts ────────────────────────
+  // Watches DOM for quiz-question appearing (student clicked Start Quiz button via UI)
+  useEffect(() => {
+    if (!location.pathname.startsWith("/lesson/")) return;
+    const observer = new MutationObserver(() => {
+      if (flowStateRef.current === STATE.QUIZ_ACTIVE) return; // already reading
+      const qEl = document.querySelector("[data-testid='quiz-question']");
+      if (qEl) {
+        // Quiz phase just appeared
+        setFlow(STATE.QUIZ_ACTIVE);
+        const text = readCurrentQuestion();
+        if (text) {
+          setTimeout(() => announce(text), 500);
+        }
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [location.pathname, announce, setFlow]);
 
   // ── Speech recognition core ───────────────────────────────────────────────
   const startListening = useCallback(() => {
@@ -243,14 +541,13 @@ export default function VisualAssistant({ onCommand }) {
         setTranscript(text);
         if (result.isFinal) {
           setTranscript("");
-          const action = matchCommand(text);
-          if (action) execute(action);
+          handleSpeech(text);
         }
       };
 
       r.onerror = (e) => {
         if (e.error === "not-allowed") {
-          announce("Microphone permission denied. Please allow microphone access.");
+          announce("Microphone permission denied. Please allow microphone access in your browser.");
           setListening(false);
         } else if (e.error !== "aborted" && e.error !== "no-speech") {
           setListening(false);
@@ -258,7 +555,6 @@ export default function VisualAssistant({ onCommand }) {
       };
 
       r.onend = () => {
-        // Auto-restart continuous listening
         if (shouldListenRef.current) {
           try { r.start(); } catch (_) {}
         } else {
@@ -273,35 +569,34 @@ export default function VisualAssistant({ onCommand }) {
     } catch {
       setListening(false);
     }
-  }, [execute, announce]);
+  }, [handleSpeech, announce]);
 
   const stopListening = useCallback(() => {
     shouldListenRef.current = false;
     recognitionRef.current?.stop();
     setListening(false);
     setTranscript("");
-    announce("Voice assistant paused. Click the microphone to resume.");
+    announce("Voice assistant paused. Click the microphone button to resume.");
   }, [announce]);
 
   // ── Auto-start + initial greeting ────────────────────────────────────────
   useEffect(() => {
     if (!SR) return;
 
-    // Greet the user on first mount (once per session)
     if (!hasGreetedRef.current) {
       hasGreetedRef.current = true;
       const name = user?.name?.split(" ")[0] || "there";
-      const page = location.pathname.startsWith("/lesson/") ? "lesson" : "dashboard";
+      const page = location.pathname.startsWith("/lesson/") ? "lesson page" : "dashboard";
       setTimeout(() => {
         speak(
-          `Welcome back, ${name}. I am Neura, your voice assistant. ` +
-          `You are on the ${page}. ` +
-          `Say "read the page" to hear the content. ` +
-          `Say "help" to hear all my commands. ` +
-          `Say "start quiz" when you are ready to begin. ` +
+          `Welcome back, ${name}. I am Neura, your voice assistant. You are on the ${page}. ` +
+          `I will guide you through everything. ` +
+          `Say Lessons to browse your subjects and open a lesson. ` +
+          `Say Quiz to start a quiz when you are on a lesson. ` +
+          `Say Help to hear everything I can do. ` +
           `I am always listening.`
         );
-      }, 2500); // delayed so page transition completes first
+      }, 2500);
     }
 
     startListening();
@@ -313,6 +608,15 @@ export default function VisualAssistant({ onCommand }) {
 
   if (!SR) return null;
 
+  // ── UI ────────────────────────────────────────────────────────────────────
+  const stateLabel = {
+    [STATE.IDLE]:         "Listening",
+    [STATE.MENU]:         "Main Menu",
+    [STATE.SUBJECT_LIST]: "Choose Subject",
+    [STATE.LESSON_LIST]:  "Choose Lesson",
+    [STATE.QUIZ_ACTIVE]:  "Quiz Mode",
+  }[flowState] || "Listening";
+
   return (
     <div
       className="fixed bottom-20 right-4 z-[200] flex flex-col items-end gap-2"
@@ -320,19 +624,14 @@ export default function VisualAssistant({ onCommand }) {
       aria-label="Visual assistant controls"
     >
       {/* Screen reader live region */}
-      <div
-        role="status"
-        aria-live="assertive"
-        aria-atomic="true"
-        className="sr-only"
-      >
+      <div role="status" aria-live="assertive" aria-atomic="true" className="sr-only">
         {lastCmd}
       </div>
 
       {/* Transcript bubble */}
       {transcript && (
         <div
-          className="px-4 py-2 rounded-2xl border-2 border-[#4F46E5] bg-white text-[#0F172A] text-sm font-bold max-w-[200px] text-center shadow-lg"
+          className="px-4 py-2 rounded-2xl border-2 border-[#4F46E5] bg-white text-[#0F172A] text-sm font-bold max-w-[220px] text-center shadow-lg"
           aria-live="polite"
         >
           🎤 "{transcript}"
@@ -341,8 +640,8 @@ export default function VisualAssistant({ onCommand }) {
 
       {/* Last command feedback */}
       {lastCmd && !transcript && (
-        <div className="px-4 py-2 rounded-2xl bg-[#CCFBF1] border-2 border-[#0D9488] text-[#0F766E] text-xs font-bold max-w-[200px] text-center shadow">
-          ✓ {lastCmd.length > 50 ? "Command done" : lastCmd}
+        <div className="px-4 py-2 rounded-2xl bg-[#CCFBF1] border-2 border-[#0D9488] text-[#0F766E] text-xs font-bold max-w-[220px] text-center shadow">
+          ✓ {lastCmd.length > 60 ? "Done" : lastCmd}
         </div>
       )}
 
@@ -355,12 +654,13 @@ export default function VisualAssistant({ onCommand }) {
         >
           <p className="font-black text-[#4F46E5] uppercase tracking-wider mb-3 text-[11px]">Voice Commands</p>
           {[
-            ["Navigation", '"dashboard", "settings", "knowledge graph", "analytics"'],
-            ["Lessons",    '"open math lesson", "open science lesson", "open english lesson", "open lesson"'],
-            ["Reading",    '"read the page", "read my score", "read my streak", "stop"'],
-            ["Quiz",       '"option 1–4", "next question", "start quiz", "submit"'],
-            ["Tools",      '"open tutor", "breathing", "open roadmap"'],
-            ["Help",       '"help", "what can you do"'],
+            ["Getting started",   '"Help" — hear this menu. "Lessons" — browse subjects.'],
+            ["Navigation",        '"Dashboard", "Settings", "Knowledge Graph", "Analytics"'],
+            ["Browse lessons",    '"Lessons" → say subject number → say lesson number'],
+            ["Quiz",              '"Quiz" or "Start quiz" → say option 1/2/3/4 → "Next"'],
+            ["Reading",           '"Read the page", "Read my score", "Read my streak"'],
+            ["Tools",             '"Open tutor", "Breathing", "Open roadmap"'],
+            ["Controls",          '"Stop", "Repeat", "Back"'],
           ].map(([cat, cmds]) => (
             <div key={cat} className="mb-2">
               <p className="font-bold text-[#0F172A] mb-0.5">{cat}</p>
@@ -374,7 +674,7 @@ export default function VisualAssistant({ onCommand }) {
       <div className="flex items-center gap-2">
         {/* Help */}
         <button
-          onClick={() => { setShowPanel(v => !v); speak(showPanel ? "Commands panel closed." : HELP_TEXT); }}
+          onClick={() => { setShowPanel(v => !v); speak(showPanel ? "Commands panel closed." : MAIN_MENU); }}
           className="w-10 h-10 rounded-full border-2 border-[#E2E8F0] bg-white text-[#4F46E5] flex items-center justify-center shadow-lg hover:bg-[#EEF2FF] transition-colors"
           aria-label="Voice commands help"
           title="Voice commands"
@@ -398,8 +698,9 @@ export default function VisualAssistant({ onCommand }) {
         </button>
       </div>
 
+      {/* State label */}
       <p className="text-[10px] text-[#64748B] text-center mt-0.5 font-semibold">
-        {listening ? "🔴 Listening…" : "⏸ Paused"}
+        {listening ? `🔴 ${stateLabel}` : "⏸ Paused"}
       </p>
     </div>
   );
