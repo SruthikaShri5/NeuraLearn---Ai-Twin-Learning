@@ -38,7 +38,7 @@ function matchCommand(text) {
   return null;
 }
 
-export default function VoiceNav({ onCommand }) {
+export default function VoiceNav({ onCommand, disability = "prefer_not_to_say" }) {
   const navigate = useNavigate();
   const { setBreathingActive, setFocusMode, focusMode, setTourActive } = useAppStore();
   const { isJunior, isSenior } = useGradeTheme();
@@ -220,7 +220,7 @@ export default function VoiceNav({ onCommand }) {
   if (supported === null) return null;
 
   if (!supported) return (
-    <div className="fixed bottom-20 right-4 z-50">
+    <div className="fixed bottom-28 right-4 z-[150]">
       {/* Announce to screen readers that voice nav is unavailable */}
       <div role="alert" aria-live="assertive" className="sr-only">
         Voice commands are not supported in {browserName}. Please use Chrome or Edge for voice navigation.
@@ -238,8 +238,15 @@ export default function VoiceNav({ onCommand }) {
     </div>
   );
 
+  const isMotor = typeof window !== "undefined" && (
+    document.body.dataset.disability === "motor" ||
+    window.__neuraDisability === "motor"
+  );
+
+  const isMotor = disability === "motor" || disability === "multiple";
+
   return (
-    <div className="fixed bottom-20 right-4 z-50 flex flex-col items-center gap-2">
+    <div className={`fixed right-4 z-[150] flex flex-col items-center gap-2 ${isMotor ? "bottom-28" : "bottom-20"}`}>
       {/* Screen reader live region for voice command feedback (WCAG 4.1.3) */}
       <div
         role="status"
@@ -276,7 +283,9 @@ export default function VoiceNav({ onCommand }) {
       <button
         data-testid="voice-nav-btn"
         onClick={listening ? stopListening : startListening}
-        className={`w-12 h-12 rounded-full border-2 flex items-center justify-center transition-all ${
+        className={`rounded-full border-2 flex items-center justify-center transition-all ${
+          isMotor ? "w-16 h-16" : "w-12 h-12"
+        } ${
           listening
             ? "bg-[#E11D48] border-[#1E293B] text-white animate-pulse shadow-[0_0_20px_rgba(225,29,72,0.4)]"
             : isSenior
@@ -286,7 +295,10 @@ export default function VoiceNav({ onCommand }) {
         aria-label={listening ? "Stop voice navigation" : "Start voice navigation"}
         title={listening ? "Stop voice commands" : "Start voice commands"}
       >
-        {listening ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+        {listening
+          ? <MicOff className={isMotor ? "w-7 h-7" : "w-5 h-5"} />
+          : <Mic    className={isMotor ? "w-7 h-7" : "w-5 h-5"} />
+        }
       </button>
     </div>
   );

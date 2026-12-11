@@ -926,14 +926,14 @@ export default function DashboardPage() {
       ) : (
         /* Other disabilities that benefit from VoiceNav */
         disability !== "hearing" && disability !== "speech" && (
-          <VoiceNav onCommand={(action) => {
+          <VoiceNav disability={disability} onCommand={(action) => {
             if (action === "open_tutor") setShowTutor(true);
             else if (action === "open_companion") setShowCompanion(true);
           }} />
         )
       )}
       <VirtualTour disability={disability} />
-      <AccessibilityBot />
+      <AccessibilityBot disability={disability} />
 
       {/* ── Background emotion monitor — always on, invisible ─────────────── */}
       {/* Runs camera silently from login onwards, auto-triggers breathing */}

@@ -30,7 +30,7 @@ function matchCommand(text) {
   return null;
 }
 
-export default function AccessibilityBot() {
+export default function AccessibilityBot({ disability = "prefer_not_to_say" }) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [feedback, setFeedback] = useState(null);
@@ -161,23 +161,25 @@ export default function AccessibilityBot() {
     setListening(true);
   };
 
+  const isMotor = disability === "motor" || disability === "multiple";
+
   return (
     <>
       {/* Floating button */}
       <button
         onClick={() => setOpen((v) => !v)}
-        className={`fixed bottom-4 left-4 w-12 h-12 rounded-full border-2 border-[#1E293B] shadow-[3px_3px_0px_#1E293B] flex items-center justify-center z-50 transition-all ${
-          open ? "bg-[#4F46E5] text-white" : "bg-white text-[#4F46E5]"
-        }`}
+        className={`fixed left-4 border-2 border-[#1E293B] shadow-[3px_3px_0px_#1E293B] flex items-center justify-center z-[150] transition-all rounded-full ${
+          isMotor ? "bottom-6 w-16 h-16" : "bottom-4 w-12 h-12"
+        } ${open ? "bg-[#4F46E5] text-white" : "bg-white text-[#4F46E5]"}`}
         aria-label="Accessibility Bot"
         title="Accessibility Bot - voice commands"
       >
-        <Accessibility className="w-5 h-5" />
+        <Accessibility className={isMotor ? "w-7 h-7" : "w-5 h-5"} />
       </button>
 
       {/* Feedback toast */}
       {feedback && (
-        <div className="fixed bottom-20 left-4 z-50 bg-[#0F172A] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg">
+        <div className="fixed bottom-24 left-4 z-[150] bg-[#0F172A] text-white px-4 py-2 rounded-xl text-sm font-bold flex items-center gap-2 shadow-lg">
           <Check className="w-4 h-4 text-[#0D9488]" />
           {feedback}
         </div>
@@ -185,7 +187,7 @@ export default function AccessibilityBot() {
 
       {/* Panel */}
       {open && (
-        <div className="fixed bottom-20 left-4 w-72 neura-card p-4 z-50 bg-white" role="dialog" aria-modal="true" aria-label="Accessibility Bot" onClick={(e) => e.stopPropagation()}>
+        <div className="fixed bottom-24 left-4 w-72 neura-card p-4 z-[150] bg-white" role="dialog" aria-modal="true" aria-label="Accessibility Bot" onClick={(e) => e.stopPropagation()}>
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center gap-2">
               <Accessibility className="w-4 h-4 text-[#4F46E5]" />
