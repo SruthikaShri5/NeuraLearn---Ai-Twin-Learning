@@ -135,7 +135,7 @@ export default function AICompanion({ onClose }) {
 
   return (
     <div
-      className="fixed top-20 left-4 w-64 neura-card p-4 z-50 bg-white"
+      className="relative w-full neura-card p-4 bg-white"
       role="complementary"
       aria-label="AI Companion Neura"
       data-testid="ai-companion"

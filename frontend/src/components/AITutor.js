@@ -172,7 +172,7 @@ export default function AITutor({ onClose, lessonContext = "" }) {
   return (
     <div
       ref={dialogRef}
-      className="fixed bottom-4 right-4 w-80 sm:w-96 flex flex-col z-50 neura-card overflow-hidden bg-white"
+      className="relative w-full flex flex-col z-0 neura-card overflow-hidden bg-white"
       style={{ height: "min(520px, calc(100vh - 80px))", maxHeight: "calc(100vh - 80px)" }}
       role="dialog"
       aria-modal="true"

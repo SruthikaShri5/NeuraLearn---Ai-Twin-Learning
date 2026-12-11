@@ -892,12 +892,36 @@ export default function DashboardPage() {
       {/* ── Focus Mode Overlay ─────────────────────────────────────────────── */}
       <FocusModeOverlay />
 
-      {/* ── Floating Panels ────────────────────────────────────────────────── */}
-      {showCompanion && <AICompanion onClose={() => setShowCompanion(false)} />}
-      {showEmotion   && <EmotionDetector onClose={() => setShowEmotion(false)} />}
-      {showSoundscape && <SoundscapePanel onClose={() => setShowSoundscape(false)} />}
-      {showTutor     && <AITutor onClose={() => setShowTutor(false)} />}
-      {showRoadmap      && <StudyRoadmap onClose={() => setShowRoadmap(false)} userGrade={user?.grade_level} />}
+      {/* ── Floating Panels — all open as centered modal overlays ──────────── */}
+      {showCompanion && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50" onClick={() => setShowCompanion(false)}>
+          <div onClick={e => e.stopPropagation()} className="w-full max-w-sm">
+            <AICompanion onClose={() => setShowCompanion(false)} />
+          </div>
+        </div>
+      )}
+      {showTutor && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50" onClick={() => setShowTutor(false)}>
+          <div onClick={e => e.stopPropagation()} className="w-full max-w-sm">
+            <AITutor onClose={() => setShowTutor(false)} />
+          </div>
+        </div>
+      )}
+      {showRoadmap && <StudyRoadmap onClose={() => setShowRoadmap(false)} userGrade={user?.grade_level} />}
+      {showEmotion   && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50" onClick={() => setShowEmotion(false)}>
+          <div onClick={e => e.stopPropagation()} className="w-full max-w-sm">
+            <EmotionDetector onClose={() => setShowEmotion(false)} />
+          </div>
+        </div>
+      )}
+      {showSoundscape && (
+        <div className="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-black/50" onClick={() => setShowSoundscape(false)}>
+          <div onClick={e => e.stopPropagation()} className="w-full max-w-sm">
+            <SoundscapePanel onClose={() => setShowSoundscape(false)} />
+          </div>
+        </div>
+      )}
       {showLeaderboard  && <Leaderboard onClose={() => setShowLeaderboard(false)} />}
       {showAchievements && <AchievementsPanel onClose={() => setShowAchievements(false)} />}
 
