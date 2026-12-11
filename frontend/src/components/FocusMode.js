@@ -174,28 +174,35 @@ export function FocusModeOverlay() {
         <X className="w-3 h-3" /> Exit
       </button>
 
-      {/* Tree popup */}
+      {/* Tree popup — fixed so it doesn't get clipped by the banner */}
       {showTree && (
         <div
-          className={`absolute top-full left-1/2 -translate-x-1/2 mt-2 p-4 rounded-2xl border-2 shadow-xl z-50 flex flex-col items-center gap-2 ${
+          className={`fixed top-12 left-1/2 -translate-x-1/2 mt-1 p-5 rounded-2xl border-2 shadow-2xl z-[200] flex flex-col items-center gap-3 ${
             isJunior
-              ? "bg-white border-[#E2E8F0]"
-              : "bg-white border-[#4338CA]/30"
+              ? "bg-white border-[#FCD34D]"
+              : "bg-white border-[#4338CA]/40"
           }`}
+          style={{ minWidth: 180 }}
         >
-          <FocusTree minutes={focusTreeMinutes} size={100} />
-          <p className={`text-xs font-bold ${isJunior ? "text-[#374151]" : "text-[#6B7280]"}`}>
+          <FocusTree minutes={focusTreeMinutes} size={150} />
+          <p className={`text-xs font-bold text-center ${isJunior ? "text-[#374151]" : "text-[#6B7280]"}`}>
             {isJunior
-              ? `Your tree has grown for ${focusTreeMinutes} min! 🌿`
-              : `${focusTreeMinutes} / 25 min - ${Math.round(Math.min(focusTreeMinutes / 25, 1) * 100)}% complete`}
+              ? `🌿 ${focusTreeMinutes} min focused!`
+              : `${focusTreeMinutes} / 25 min · ${Math.round(Math.min(focusTreeMinutes / 25, 1) * 100)}% grown`}
           </p>
           {focusTreeMinutes >= 25 && (
             <div className={`text-xs font-bold px-3 py-1 rounded-full ${
               isJunior ? "bg-[#FCD34D] text-[#0F172A]" : "bg-[#4F46E5] text-white"
             }`}>
-              {isJunior ? "🏆 +50 XP earned!" : "+50 XP - Focus Master"}
+              {isJunior ? "🏆 +50 XP earned!" : "+50 XP — Focus Master"}
             </div>
           )}
+          <button
+            onClick={() => setShowTree(false)}
+            className="text-xs text-[#94A3B8] hover:text-[#0F172A] mt-1"
+          >
+            close ✕
+          </button>
         </div>
       )}
     </div>
