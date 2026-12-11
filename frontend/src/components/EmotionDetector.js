@@ -148,7 +148,7 @@ export default function EmotionDetector({ onClose }) {
   const prevBright  = useRef(null);
   const latestLandmarksRef = useRef(null);
 
-  const { setEmotionState, setCognitiveLoad, setAttentionScore } = useAppStore();
+  const { setEmotionState, setCognitiveLoad, setAttentionScore, setBreathingActive } = useAppStore();
 
   const [cameraActive,     setCameraActive]     = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -158,6 +158,26 @@ export default function EmotionDetector({ onClose }) {
   const [cogLoad,          setCogLoad]          = useState(30);
   const [attention,        setAttention]        = useState(75);
   const [mode,             setMode]             = useState("loading"); // "mediapipe" | "heuristic" | "simulated"
+  const [breathingTriggered, setBreathingTriggered] = useState(false);
+
+  // ── Auto-trigger breathing when frustrated/tired for 8+ seconds ──────────
+  const negativeCountRef = useRef(0);
+  useEffect(() => {
+    const NEGATIVE = ["frustrated", "confused", "tired"];
+    if (NEGATIVE.includes(detectedEmotion)) {
+      negativeCountRef.current += 1;
+      // 8 consecutive negative readings (~8 seconds at 1 reading/sec) → open breathing
+      if (negativeCountRef.current >= 8 && !breathingTriggered) {
+        setBreathingTriggered(true);
+        setBreathingActive(true);
+        // Reset so it can trigger again after 60s
+        setTimeout(() => setBreathingTriggered(false), 60000);
+      }
+    } else {
+      // Reset counter when emotion returns to positive
+      negativeCountRef.current = 0;
+    }
+  }, [detectedEmotion, breathingTriggered, setBreathingActive]);
 
   // ── Push result to UI + store ─────────────────────────────────────────────
   const pushResult = useCallback((emotion, conf, cog, att) => {
@@ -458,6 +478,24 @@ export default function EmotionDetector({ onClose }) {
             </div>
           </div>
         </div>
+
+        {/* Auto-breathing countdown indicator */}
+        {["frustrated", "confused", "tired"].includes(detectedEmotion) && negativeCountRef.current > 0 && (
+          <div className="mb-3 px-3 py-2 rounded-xl bg-[#FEF3C7] border border-[#D97706] flex items-center gap-2" role="status" aria-live="polite">
+            <span className="text-base" aria-hidden="true">🌬️</span>
+            <div className="flex-1">
+              <p className="text-xs font-bold text-[#92400E]">
+                {negativeCountRef.current >= 8
+                  ? "Opening breathing exercise…"
+                  : `Breathing exercise in ${8 - negativeCountRef.current}s`}
+              </p>
+              <div className="mt-1 h-1 bg-[#FDE68A] rounded-full overflow-hidden">
+                <div className="h-full bg-[#D97706] rounded-full transition-all duration-1000"
+                  style={{ width: `${Math.min(100, (negativeCountRef.current / 8) * 100)}%` }} />
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Metrics */}
         <div className="grid grid-cols-2 gap-2 mb-3">
