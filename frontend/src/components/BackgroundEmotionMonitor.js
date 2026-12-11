@@ -17,6 +17,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useAppStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth-context";
+import { toast } from "sonner";
 
 // ── Landmark indices (MediaPipe Face Mesh 468-point model) ──────────────────
 const LEFT_EYE  = [362, 385, 387, 263, 373, 380];
@@ -121,16 +122,65 @@ export default function BackgroundEmotionMonitor() {
     setCognitiveLoad(cogLoad);
     setAttentionScore(attention);
 
-    // Auto-trigger breathing
+    // Auto-trigger response based on disability
     const NEGATIVE = ["frustrated", "confused", "tired"];
-    if (NEGATIVE.includes(smoothed) && !breathingActive && !cooldownRef.current) {
+    if (NEGATIVE.includes(smoothed) && !cooldownRef.current) {
       negativeCountRef.current += 1;
       if (negativeCountRef.current >= 8) {
         negativeCountRef.current = 0;
         cooldownRef.current = true;
-        setBreathingActive(true);
-        // 60s cooldown
         setTimeout(() => { cooldownRef.current = false; }, 60000);
+
+        // Disability-specific response
+        if (disability === "visual") {
+          // Audio-first: TTS announcement + breathing
+          if (window.speechSynthesis) {
+            const utt = new SpeechSynthesisUtterance(
+              `Neura noticed you seem ${smoothed}. Opening a breathing exercise to help.`
+            );
+            utt.rate = 0.85;
+            window.speechSynthesis.speak(utt);
+          }
+          if (!breathingActive) setBreathingActive(true);
+        } else if (disability === "hearing") {
+          // Visual-only: bold toast, no audio
+          toast(`😕 Neura noticed: you seem ${smoothed}`, {
+            description: "Take a short break or try a different section.",
+            duration: 8000,
+            style: { border: "3px solid #FCD34D", fontWeight: "bold" },
+          });
+        } else if (disability === "cognitive") {
+          // Gentle step prompt, no sudden overlays
+          toast(`💛 Feeling ${smoothed}? That's okay!`, {
+            description: "Try one small step: take 3 deep breaths, then continue.",
+            duration: 10000,
+          });
+          if (!breathingActive) setBreathingActive(true);
+        } else if (disability === "motor") {
+          // Simple notification, no interaction required
+          toast(`🌬️ Neura: you seem ${smoothed}.`, {
+            description: "A breathing exercise has started for you.",
+            duration: 6000,
+          });
+          if (!breathingActive) setBreathingActive(true);
+        } else if (disability === "speech") {
+          // Text-only toast + breathing (no voice prompts)
+          toast(`📋 Mood detected: ${smoothed}`, {
+            description: "Breathing exercise opening — no need to speak.",
+            duration: 8000,
+          });
+          if (!breathingActive) setBreathingActive(true);
+        } else if (disability === "dyslexia") {
+          // Short words, high contrast toast
+          toast(`😤 Feeling ${smoothed}?`, {
+            description: "Take a break. Breathing exercise opening.",
+            duration: 7000,
+          });
+          if (!breathingActive) setBreathingActive(true);
+        } else {
+          // Default: breathing exercise
+          if (!breathingActive) setBreathingActive(true);
+        }
       }
     } else if (!NEGATIVE.includes(smoothed)) {
       negativeCountRef.current = 0;
@@ -254,8 +304,6 @@ export default function BackgroundEmotionMonitor() {
   useEffect(() => {
     // Only run for students — never for teacher/parent/admin
     if (user?.role !== "student") return;
-    // Speech disability opted out of camera
-    if (disability === "speech") return;
     // Delay camera init so login redirect and initial dashboard render complete first
     const timer = setTimeout(() => { startCamera(); }, 2000);
     return () => { clearTimeout(timer); stopAll(); };

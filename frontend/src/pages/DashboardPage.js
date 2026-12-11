@@ -959,8 +959,8 @@ export default function DashboardPage() {
       <VirtualTour disability={disability} />
       <AccessibilityBot disability={disability} />
 
-      {/* ── Background emotion monitor — students only, invisible ────────────── */}
-      {user?.role === "student" && disability !== "speech" && (
+      {/* ── Background emotion monitor — all students, invisible ───────────── */}
+      {user?.role === "student" && (
         <BackgroundEmotionMonitor />
       )}
     </div>
