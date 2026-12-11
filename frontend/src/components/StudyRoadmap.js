@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useCallback } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import * as d3 from "d3";
 import { useAuth } from "@/lib/auth-context";
 import { useGradeTheme } from "@/lib/useGradeTheme";
@@ -92,6 +92,7 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
   const containerRef = useRef(null);
   const { user } = useAuth();
   const { isJunior, isSenior } = useGradeTheme();
+  const navigate = useNavigate();
 
   const userGrade = propGrade || user?.grade_level;
 
@@ -386,10 +387,11 @@ export default function StudyRoadmap({ onClose, userGrade: propGrade }) {
               className="text-xs font-bold px-3 py-1.5 rounded-lg border border-[#e5e7eb] text-[#64748B] hover:bg-[#f1f5f9]">
               Close
             </button>
-            <a href={`/lesson/${selectedNode.lessonId}`}
-              className={`text-xs font-bold px-3 py-1.5 rounded-lg text-white border-2 border-[#1E293B] bg-[#4F46E5]`}>
+            <button
+              onClick={() => { onClose(); navigate(`/lesson/${selectedNode.lessonId}`); }}
+              className="text-xs font-bold px-3 py-1.5 rounded-lg text-white border-2 border-[#1E293B] bg-[#4F46E5]">
               {isJunior ? "Go! 🚀" : "Start Lesson"}
-            </a>
+            </button>
           </div>
         </div>
       )}
