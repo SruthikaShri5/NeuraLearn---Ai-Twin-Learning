@@ -155,7 +155,11 @@ export default function EmotionDetector({ onClose }) {
 
   const { setEmotionState, setCognitiveLoad, setAttentionScore, setBreathingActive } = useAppStore();
 
-  const [cameraActive,     setCameraActive]     = useState(false);
+  const [cameraActive,     setCameraActive]     = useState(() => {
+    // Start as true if background stream is already running — no flash
+    const s = sharedCameraStream.current;
+    return !!(s && s.active);
+  });
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [errorMsg,         setErrorMsg]         = useState(null);
   const [detectedEmotion,  setDetectedEmotion]  = useState("neutral");
@@ -333,22 +337,33 @@ export default function EmotionDetector({ onClose }) {
 
   // ── Start camera — reuse shared stream from BackgroundEmotionMonitor ────────
   const startCamera = useCallback(async () => {
-    stopAll();
     setErrorMsg(null);
-    if (videoRef.current) videoRef.current.srcObject = null;
 
-    // Try to reuse the already-running stream (avoids flicker from double getUserMedia)
+    // ── FAST PATH: reuse already-running background stream ─────────────────
+    // Don't call stopAll — that clears srcObject and causes the black flash
     const existing = sharedCameraStream.current;
     if (existing && existing.active) {
       streamRef.current = existing;
       if (videoRef.current) {
         videoRef.current.srcObject = existing;
-        videoRef.current.play()
-          .then(() => { setCameraActive(true); initMediaPipe(existing); })
-          .catch(() => setCameraActive(true)); // still show video even if initMediaPipe fails
+        // Video is likely already playing — just mark active
+        if (videoRef.current.readyState >= 2) {
+          setCameraActive(true);
+          setMode("heuristic"); // show as live
+        } else {
+          videoRef.current.onloadedmetadata = () => {
+            videoRef.current?.play().catch(() => {});
+            setCameraActive(true);
+            setMode("heuristic");
+          };
+        }
       }
       return;
     }
+
+    // ── SLOW PATH: no background stream yet, request fresh ─────────────────
+    stopAll();
+    if (videoRef.current) videoRef.current.srcObject = null;
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
@@ -361,10 +376,7 @@ export default function EmotionDetector({ onClose }) {
         videoRef.current.srcObject = stream;
         const tryPlay = () => {
           videoRef.current?.play()
-            .then(() => {
-              setCameraActive(true);
-              initMediaPipe(stream);
-            })
+            .then(() => { setCameraActive(true); initMediaPipe(stream); })
             .catch(() => setTimeout(() => {
               videoRef.current?.play()
                 .then(() => { setCameraActive(true); initMediaPipe(stream); })
