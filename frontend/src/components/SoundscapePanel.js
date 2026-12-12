@@ -35,7 +35,7 @@ export default function SoundscapePanel({ onClose }) {
   }, []);
 
   return (
-    <div className="fixed bottom-20 left-4 w-72 neura-card p-4 z-50 bg-white" data-testid="soundscape-panel" role="complementary" aria-label="Soundscape controls">
+    <div className="relative w-full neura-card p-4 bg-white" data-testid="soundscape-panel" role="dialog" aria-modal="true" aria-label="Soundscape controls">
       {/* Header */}
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
