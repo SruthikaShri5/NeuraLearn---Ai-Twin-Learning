@@ -107,7 +107,7 @@ export function FocusModeOverlay() {
     if (focusMode) {
       treeTimerRef.current = setInterval(() => {
         incrementFocusTree();
-      }, 60000); // every 1 minute
+      }, 10000); // grows every 10 seconds (visible for demo; 25 steps = full tree)
     } else {
       if (treeTimerRef.current) {
         clearInterval(treeTimerRef.current);
@@ -151,18 +151,18 @@ export function FocusModeOverlay() {
         <span className={`text-sm font-bold ${isJunior ? "text-[#b8860b]" : "text-[#6366F1]"}`}>
           {isJunior ? "🌿 Focus Mode - distractions hidden!" : "Focus Mode Active"}
         </span>
-        {/* Tree preview */}
+        {/* Tree mini-preview in banner + click to open full view */}
         <button
           onClick={() => setShowTree((v) => !v)}
-          className={`flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-lg ${
+          className={`flex items-center gap-1.5 text-xs font-bold px-2 py-1 rounded-lg ${
             isJunior
               ? "bg-[#FCD34D]/30 text-[#b8860b] hover:bg-[#FCD34D]/50"
               : "bg-[#4F46E5]/10 text-[#4F46E5] hover:bg-[#4F46E5]/20"
           }`}
           title="View your focus tree"
         >
-          {isJunior ? <TreePine className="w-3 h-3" /> : <Zap className="w-3 h-3" />}
-          {focusTreeMinutes}m
+          <FocusTree minutes={focusTreeMinutes} size={32} />
+          <span>{focusTreeMinutes}m</span>
         </button>
       </div>
       <button
