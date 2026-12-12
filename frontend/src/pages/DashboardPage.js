@@ -266,7 +266,17 @@ export default function DashboardPage() {
   const xp = user?.xp || 0;
   const level = user?.level || 1;
   const streak = user?.streak || 0;
-  const xpProgress = Math.min(xp % 100, 100);
+  // Progressive level formula — must match backend xp_to_level()
+  // Level n needs: 100 + (n-1)*50 XP. Cumulative XP for level n start = sum(100..100+(n-2)*50)
+  const xpForLevel = (lvl) => 100 + (lvl - 1) * 50;
+  const xpAtLevelStart = (lvl) => {
+    let total = 0;
+    for (let i = 1; i < lvl; i++) total += xpForLevel(i);
+    return total;
+  };
+  const currentLevelXp = xp - xpAtLevelStart(level);
+  const neededXp = xpForLevel(level);
+  const xpProgress = Math.min(Math.round((currentLevelXp / neededXp) * 100), 100);
 
   const [loading, setLoading] = useState(true);
   const [showCompanion, setShowCompanion] = useState(false);
@@ -632,8 +642,8 @@ export default function DashboardPage() {
               <span className={`${ isSenior ? "text-sm font-semibold text-[#334155]" : "text-base font-black text-[#0F172A]"}`}>Level {level} Progress</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <span className="font-bold text-base text-[#4F46E5]">{xp % 100}</span>
-              <span className="text-sm text-[#64748B]">/ 100 XP</span>
+              <span className="font-bold text-base text-[#4F46E5]">{currentLevelXp}</span>
+              <span className="text-sm text-[#64748B]">/ {neededXp} XP</span>
               {xpProgress >= 80 && <span aria-hidden="true">🔥</span>}
             </div>
           </div>
@@ -643,7 +653,7 @@ export default function DashboardPage() {
             aria-valuenow={xpProgress}
             aria-valuemin={0}
             aria-valuemax={100}
-            aria-label={`Level ${level} progress: ${xp % 100} of 100 XP`}
+            aria-label={`Level ${level} progress: ${currentLevelXp} of ${neededXp} XP`}
           >
             <div className="h-full rounded-full transition-all duration-700" style={{
               width: `${xpProgress}%`,
