@@ -1620,7 +1620,7 @@ async def _call_ollama(prompt: str):
 
 
 async def _call_groq(system_prompt: str, history: list, message: str):
-    """Call Groq API (llama-3.1-8b-instant) — fast and generous free tier."""
+    """Call Groq API (openai/gpt-oss-20b) — current free-tier model (llama-3.1-8b-instant retired Aug 2026)."""
     import httpx
     api_key = os.environ.get("GROQ_API_KEY", "")
     if not api_key or api_key == "your-groq-key-here":
@@ -1638,7 +1638,7 @@ async def _call_groq(system_prompt: str, history: list, message: str):
         r = await client.post(
             "https://api.groq.com/openai/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-            json={"model": "llama-3.1-8b-instant", "messages": messages, "max_tokens": 500, "temperature": 0.7}
+            json={"model": "openai/gpt-oss-20b", "messages": messages, "max_tokens": 500, "temperature": 0.7}
         )
         r.raise_for_status()
         return r.json()["choices"][0]["message"]["content"].strip(), "groq"
@@ -1813,7 +1813,7 @@ async def translate_lesson(req: TranslateLessonRequest, user: dict = Depends(get
             "https://api.groq.com/openai/v1/chat/completions",
             headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
             json={
-                "model": "llama-3.1-8b-instant",
+                "model": "openai/gpt-oss-20b",
                 "messages": [{"role": "user", "content": prompt}],
                 "max_tokens": 1200,
                 "temperature": 0.2,
