@@ -45,6 +45,15 @@ export function FocusModeOverlay() {
   const treeTimerRef = useRef(null);
   const xpAwardedRef = useRef(false);
   const [showTree, setShowTree] = useState(false);
+
+  // Auto-open tree box when focus mode activates
+  useEffect(() => {
+    if (focusMode) {
+      setShowTree(true);
+    } else {
+      setShowTree(false);
+    }
+  }, [focusMode]);
   const [hearingFlash, setHearingFlash] = useState(false);
 
   // Cognitive: trigger faster (10s), Hearing: visual flash instead of auto-focus
@@ -174,42 +183,66 @@ export function FocusModeOverlay() {
         <X className="w-3 h-3" /> Exit
       </button>
 
-      {/* Tree popup — fixed centered modal like badges */}
+      {/* Tree popup — floating card, auto-opens with focus mode */}
       {showTree && (
         <div
-          className="fixed inset-0 z-[300] flex items-center justify-center p-4 bg-black/50"
-          onClick={() => setShowTree(false)}
+          className={`fixed bottom-20 right-4 z-[250] p-5 rounded-2xl border-2 shadow-2xl flex flex-col items-center gap-3 bg-white ${
+            isJunior ? "border-[#FCD34D]" : "border-[#4338CA]/40"
+          }`}
+          style={{ minWidth: 200 }}
         >
-          <div
-            className={`p-6 rounded-2xl border-2 shadow-2xl flex flex-col items-center gap-4 bg-white ${
-              isJunior ? "border-[#FCD34D]" : "border-[#4338CA]/40"
-            }`}
-            style={{ minWidth: 220 }}
-            onClick={e => e.stopPropagation()}
-          >
+          {/* Header with close */}
+          <div className="flex items-center justify-between w-full">
             <p className={`font-bold text-sm ${isJunior ? "text-[#b8860b]" : "text-[#4F46E5]"}`}>
-              {isJunior ? "🌿 Your Focus Tree" : "Focus Crystal"}
+              {isJunior ? "🌿 Your Focus Tree" : "✨ Focus Crystal"}
             </p>
-            <FocusTree minutes={focusTreeMinutes} size={180} />
-            <p className={`text-xs font-bold text-center ${isJunior ? "text-[#374151]" : "text-[#6B7280]"}`}>
-              {isJunior
-                ? `${focusTreeMinutes} min focused! Keep going 🌱`
-                : `${focusTreeMinutes} / 25 min · ${Math.round(Math.min(focusTreeMinutes / 25, 1) * 100)}% grown`}
-            </p>
-            {focusTreeMinutes >= 25 && (
-              <div className={`text-xs font-bold px-3 py-1 rounded-full ${
-                isJunior ? "bg-[#FCD34D] text-[#0F172A]" : "bg-[#4F46E5] text-white"
-              }`}>
-                {isJunior ? "🏆 +50 XP earned!" : "+50 XP — Focus Master"}
-              </div>
-            )}
             <button
               onClick={() => setShowTree(false)}
-              className="text-xs text-[#94A3B8] hover:text-[#0F172A] mt-1"
-            >
-              close ✕
-            </button>
+              className="text-[#94A3B8] hover:text-[#0F172A] text-xs font-bold p-1"
+              aria-label="Close tree"
+            >✕</button>
           </div>
+
+          {/* Animated tree */}
+          <FocusTree minutes={focusTreeMinutes} size={180} />
+
+          {/* Progress info */}
+          <div className="w-full">
+            <div className="flex justify-between text-[11px] font-bold mb-1">
+              <span className={isJunior ? "text-[#b8860b]" : "text-[#4F46E5]"}>
+                {focusTreeMinutes} / 25 min
+              </span>
+              <span className="text-[#64748B]">
+                {Math.round(Math.min(focusTreeMinutes / 25, 1) * 100)}% grown
+              </span>
+            </div>
+            <div className="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-1000 ${isJunior ? "bg-[#FCD34D]" : "bg-[#4F46E5]"}`}
+                style={{ width: `${Math.min(focusTreeMinutes / 25, 1) * 100}%` }}
+              />
+            </div>
+          </div>
+
+          {/* XP badge at 100% */}
+          {focusTreeMinutes >= 25 && (
+            <div className={`text-xs font-bold px-3 py-1.5 rounded-full ${
+              isJunior ? "bg-[#FCD34D] text-[#0F172A]" : "bg-[#4F46E5] text-white"
+            }`}>
+              🏆 {isJunior ? "+50 XP earned!" : "+50 XP — Focus Master"}
+            </div>
+          )}
+
+          {/* Motivational message */}
+          <p className="text-[10px] text-[#64748B] text-center leading-relaxed">
+            {focusTreeMinutes === 0
+              ? isJunior ? "Your tree is waiting to grow! 🌱" : "Start focusing to grow your crystal"
+              : focusTreeMinutes < 5
+              ? isJunior ? "Great start! Keep going! 💪" : "Building momentum…"
+              : focusTreeMinutes < 15
+              ? isJunior ? "Looking good! 🌳" : "Crystal growing nicely"
+              : isJunior ? "Almost there! 🌟" : "Almost fully charged!"}
+          </p>
         </div>
       )}
     </div>
