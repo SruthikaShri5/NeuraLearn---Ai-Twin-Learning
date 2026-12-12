@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { useGradeTheme } from "@/lib/useGradeTheme";
 
 /**
@@ -22,9 +22,20 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
   const rafRef    = useRef(null);
   const { isJunior } = useGradeTheme();
 
-  useEffect(() => {
+  // Set canvas size synchronously before browser paint to avoid blank frame
+  useLayoutEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
+    canvas.width  = size;
+    canvas.height = size;
+  }, [size]);
+
+  useEffect(() => {
+    // Small delay so canvas is fully in DOM (fixes blank tree when modal opens)
+    const startDelay = setTimeout(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    if (rafRef.current) cancelAnimationFrame(rafRef.current);
     const ctx = canvas.getContext("2d");
     canvas.width  = size;
     canvas.height = size;
@@ -77,7 +88,11 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
     };
 
     rafRef.current = requestAnimationFrame(draw);
-    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
+    }, 50); // 50ms delay ensures canvas is in DOM
+    return () => {
+      clearTimeout(startDelay);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
   }, [minutes, size, isJunior]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
