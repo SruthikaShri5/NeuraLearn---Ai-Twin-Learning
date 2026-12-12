@@ -31,14 +31,20 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
   }, [size]);
 
   useEffect(() => {
-    // Small delay so canvas is fully in DOM (fixes blank tree when modal opens)
-    const startDelay = setTimeout(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    const ctx = canvas.getContext("2d");
-    canvas.width  = size;
-    canvas.height = size;
+
+    // Use IntersectionObserver — only start RAF when canvas is actually visible
+    // This fixes blank canvas when component mounts inside a floating panel
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries[0].isIntersecting) return;
+      observer.disconnect();
+
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+      const ctx = canvas.getContext("2d");
+      // Force correct dimensions
+      canvas.width  = size;
+      canvas.height = size;
 
     const progress = Math.max(0.1, Math.min(minutes / 25, 1)); // min 10% so seed is always visible
 
@@ -87,10 +93,13 @@ export default function FocusTree({ minutes = 0, size = 120 }) {
       rafRef.current = requestAnimationFrame(draw);
     };
 
-    rafRef.current = requestAnimationFrame(draw);
-    }, 50); // 50ms delay ensures canvas is in DOM
+      rafRef.current = requestAnimationFrame(draw);
+    }, { threshold: 0.1 });
+
+    observer.observe(canvas);
+
     return () => {
-      clearTimeout(startDelay);
+      observer.disconnect();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
     };
   }, [minutes, size, isJunior]); // eslint-disable-line react-hooks/exhaustive-deps
