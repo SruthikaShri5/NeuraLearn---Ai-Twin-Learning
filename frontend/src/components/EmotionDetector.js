@@ -2,6 +2,11 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { useAppStore } from "@/lib/store";
 import { Camera, CameraOff, X, RefreshCw, Cpu } from "lucide-react";
 
+// ── Shared camera stream registry ───────────────────────────────────────────
+// BackgroundEmotionMonitor stores its stream here so EmotionDetector can reuse it
+// without requesting a second getUserMedia (which causes flicker/conflict)
+export const sharedCameraStream = { current: null };
+
 // ── Landmark indices (MediaPipe Face Mesh 468-point model) ──────────────────
 // Eye aspect ratio: 6 points per eye
 const LEFT_EYE  = [362, 385, 387, 263, 373, 380];
@@ -194,10 +199,11 @@ export default function EmotionDetector({ onClose }) {
   const stopAll = useCallback(() => {
     cameraRef.current?.stop();
     cameraRef.current = null;
-    if (streamRef.current) {
+    // Only stop tracks if this is our own stream, not the shared one
+    if (streamRef.current && streamRef.current !== sharedCameraStream.current) {
       streamRef.current.getTracks().forEach(t => t.stop());
-      streamRef.current = null;
     }
+    streamRef.current = null;
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
@@ -325,17 +331,31 @@ export default function EmotionDetector({ onClose }) {
     }
   }, [pushResult, runHeuristic]);
 
-  // ── Start camera ──────────────────────────────────────────────────────────
+  // ── Start camera — reuse shared stream from BackgroundEmotionMonitor ────────
   const startCamera = useCallback(async () => {
     stopAll();
     setErrorMsg(null);
     if (videoRef.current) videoRef.current.srcObject = null;
+
+    // Try to reuse the already-running stream (avoids flicker from double getUserMedia)
+    const existing = sharedCameraStream.current;
+    if (existing && existing.active) {
+      streamRef.current = existing;
+      if (videoRef.current) {
+        videoRef.current.srcObject = existing;
+        videoRef.current.play()
+          .then(() => { setCameraActive(true); initMediaPipe(existing); })
+          .catch(() => setCameraActive(true)); // still show video even if initMediaPipe fails
+      }
+      return;
+    }
 
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 320, height: 240, facingMode: "user" },
         audio: false,
       });
+      sharedCameraStream.current = stream;
       streamRef.current = stream;
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
@@ -428,7 +448,7 @@ export default function EmotionDetector({ onClose }) {
           ref={videoRef}
           className="w-full h-full object-cover"
           autoPlay muted playsInline
-          style={{ transform: "scaleX(-1)", display: cameraActive ? "block" : "none" }}
+          style={{ transform: "scaleX(-1)" }}
           aria-label="Camera feed for emotion detection"
         />
         <canvas ref={canvasRef} className="hidden" aria-hidden="true" />

@@ -24,6 +24,7 @@ import { useEffect, useRef, useCallback } from "react";
 import { useAppStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
+import { sharedCameraStream } from "@/components/EmotionDetector";
 
 // ── Landmark indices (MediaPipe Face Mesh 468-point model) ──────────────────
 const LEFT_EYE  = [362, 385, 387, 263, 373, 380];
@@ -282,6 +283,7 @@ export default function BackgroundEmotionMonitor() {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 320, height: 240, facingMode: "user" }, audio: false });
       streamRef.current = stream;
+      sharedCameraStream.current = stream; // expose for EmotionDetector to reuse
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         const tryPlay = () => {
@@ -303,6 +305,7 @@ export default function BackgroundEmotionMonitor() {
     cameraRef.current?.stop();
     cameraRef.current = null;
     if (streamRef.current) { streamRef.current.getTracks().forEach(t => t.stop()); streamRef.current = null; }
+    sharedCameraStream.current = null;
     if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null; }
   }, []);
 
