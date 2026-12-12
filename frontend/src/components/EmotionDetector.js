@@ -163,7 +163,7 @@ export default function EmotionDetector({ onClose }) {
   const [permissionDenied, setPermissionDenied] = useState(false);
   const [errorMsg,         setErrorMsg]         = useState(null);
   const [detectedEmotion,  setDetectedEmotion]  = useState("neutral");
-  const [confidence,       setConfidence]       = useState(0);
+  const [confidence,       setConfidence]       = useState(55); // start at 55 not 0
   const [cogLoad,          setCogLoad]          = useState(30);
   const [attention,        setAttention]        = useState(75);
   const [mode,             setMode]             = useState("loading"); // "mediapipe" | "heuristic" | "simulated"
@@ -269,7 +269,7 @@ export default function EmotionDetector({ onClose }) {
     }
     faceVariance = facePixels > 0 ? Math.sqrt(faceVariance / facePixels) : 0;
 
-    if (frameCount.current % 30 === 0) {
+    if (frameCount.current % 10 === 0) {
       const r = heuristicEmotion(brightness, motionDelta, faceBrightness, faceVariance, frameCount.current);
       pushResult(r.emotion, r.confidence, r.cogLoad, r.attention);
     }
@@ -468,6 +468,14 @@ export default function EmotionDetector({ onClose }) {
         {cameraActive && (
           <div className="absolute bottom-2 left-2 px-2 py-1 rounded-lg text-xs font-bold text-white" style={{ background: "rgba(0,0,0,0.5)" }}>
             {EMOTION_EMOJIS[detectedEmotion]} {detectedEmotion}
+          </div>
+        )}
+        {/* Face positioning hint when camera active but no face detected */}
+        {cameraActive && confidence < 10 && mode === "heuristic" && (
+          <div className="absolute top-2 left-0 right-0 flex justify-center">
+            <div className="px-3 py-1.5 rounded-xl text-xs font-bold text-white bg-black/60 flex items-center gap-1.5">
+              📷 Point camera at your face
+            </div>
           </div>
         )}
 
