@@ -111,6 +111,7 @@ export default function AITutor({ onClose, lessonContext = "" }) {
   const [messages, setMessages] = useState([{ role: "assistant", text: welcomeMsg }]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [slowWarning, setSlowWarning] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
   const voiceRecRef = useRef(null);
   const bottomRef = useRef(null);
@@ -166,6 +167,9 @@ export default function AITutor({ onClose, lessonContext = "" }) {
     const userMsg = { role: "user", text: trimmed };
     setMessages((m) => [...m, userMsg]);
     setLoading(true);
+    setSlowWarning(false);
+    // Show slow warning after 8s (Render cold start)
+    const slowTimer = setTimeout(() => setSlowWarning(true), 8000);
     try {
       const reply = await callBackend({
         message: trimmed,
@@ -179,11 +183,24 @@ export default function AITutor({ onClose, lessonContext = "" }) {
       setMessages((m) => [...m, { role: "assistant", text: reply }]);
       if (isTTSActive) speak(reply);
     } catch (err) {
-      // log AI error to assist debugging, fallback to rule-based reply
-      const fallback = getRuleBasedReply(trimmed, isJunior, disability);
+      console.error("AI Tutor backend error:", err?.response?.status, err?.response?.data || err?.message);
+      // Show a helpful message if backend is waking up (cold start)
+      const status = err?.response?.status;
+      let fallback;
+      if (!status || status === 0) {
+        fallback = "⏳ Backend is waking up (Render cold start — usually takes ~30s). Please try again in a moment.";
+      } else if (status === 429) {
+        fallback = "⏱️ Too many requests. Please wait a moment and try again.";
+      } else if (status === 500) {
+        fallback = "⚠️ Server error. The AI is temporarily unavailable. Using offline mode.\n\n" + getRuleBasedReply(trimmed, isJunior, disability);
+      } else {
+        fallback = getRuleBasedReply(trimmed, isJunior, disability);
+      }
       setMessages((m) => [...m, { role: "assistant", text: fallback }]);
       if (isTTSActive) speak(fallback);
     } finally {
+      clearTimeout(slowTimer);
+      setSlowWarning(false);
       setLoading(false);
     }
   };
@@ -317,15 +334,22 @@ export default function AITutor({ onClose, lessonContext = "" }) {
           </div>
         ))}
         {loading && (
-          <div className="flex justify-start">
-            <div className="w-6 h-6 rounded-full bg-[#4F46E5]/10 flex items-center justify-center shrink-0 mr-2 mt-1">
-              <Sparkles className="w-3 h-3 text-[#4F46E5]" />
+          <div className="flex justify-start flex-col gap-1">
+            <div className="flex items-center">
+              <div className="w-6 h-6 rounded-full bg-[#4F46E5]/10 flex items-center justify-center shrink-0 mr-2 mt-1">
+                <Sparkles className="w-3 h-3 text-[#4F46E5]" />
+              </div>
+              <div className="bg-[#f1f5f9] border border-[#e2e8f0] px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "300ms" }} />
+              </div>
             </div>
-            <div className="bg-[#f1f5f9] border border-[#e2e8f0] px-4 py-3 rounded-2xl rounded-bl-sm flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "0ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "150ms" }} />
-              <span className="w-1.5 h-1.5 rounded-full bg-[#4F46E5] animate-bounce" style={{ animationDelay: "300ms" }} />
-            </div>
+            {slowWarning && (
+              <p className="text-[10px] text-[#D97706] font-semibold ml-8">
+                ⏳ Waking up backend… please wait (~30s first time)
+              </p>
+            )}
           </div>
         )}
         <div ref={bottomRef} />
