@@ -707,27 +707,41 @@ export default function DashboardPage() {
           <div className="flex-1 min-w-0 flex flex-col gap-4">
             {/* Spaced Review Alert */}
             {dueReviews.length > 0 && (
-              <div className={`p-4 flex items-center gap-3 ${
+              <div className={`p-4 ${
                 isSenior
                   ? "rounded-xl border border-amber-200 bg-[#FEF3C7]"
                   : "rounded-2xl border-2 border-[#1E293B] bg-[#FEF3C7] shadow-[3px_3px_0px_#1E293B]"
               }`}>
-                <RefreshCw className="w-5 h-5 text-[#92400E] shrink-0" />
-                <div className="flex-1">
-                  <p className="font-bold text-base text-[#92400E]">
-                    {isSenior ? `${dueReviews.length} lessons due for review` : `🔁 ${dueReviews.length} ready for review!`}
+                <div className="flex items-center gap-3 mb-2">
+                  <RefreshCw className="w-5 h-5 text-[#92400E] shrink-0" />
+                  <p className="font-bold text-base text-[#92400E] flex-1">
+                    {isSenior ? `${dueReviews.length} lesson${dueReviews.length > 1 ? "s" : ""} due for review` : `🔁 ${dueReviews.length} ready for review!`}
                   </p>
-                  <p className="text-sm text-[#64748B]">{dueReviews[0]?.lesson?.title}</p>
                 </div>
-                {dueReviews[0]?.lesson_id && (
-                  <Link to={`/lesson/${dueReviews[0].lesson_id}`}>
-                    <button className={`text-sm font-semibold h-9 px-4 ${
-                      isSenior
-                        ? "rounded-lg border border-[#D97706] bg-white text-[#92400E] hover:bg-amber-50 transition-colors"
-                        : "rounded-full bg-[#D97706] text-white border-2 border-[#1E293B] font-bold"
-                    }`}>Review →</button>
-                  </Link>
-                )}
+                <div className="flex flex-col gap-1.5">
+                  {dueReviews.slice(0, 3).map((r, i) => (
+                    <div key={r.lesson_id || i} className="flex items-center justify-between gap-2">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-semibold text-[#92400E] truncate">{r.lesson?.title || r.lesson_id}</p>
+                        <p className="text-[11px] text-[#b45309]">
+                          Last score: {r.last_score ?? "—"}% · Interval: {r.interval ?? 1}d · Rep #{r.repetitions ?? 0}
+                        </p>
+                      </div>
+                      {r.lesson_id && (
+                        <Link to={`/lesson/${r.lesson_id}`}>
+                          <button className={`text-xs font-bold h-8 px-3 shrink-0 ${
+                            isSenior
+                              ? "rounded-lg border border-[#D97706] bg-white text-[#92400E] hover:bg-amber-50 transition-colors"
+                              : "rounded-full bg-[#D97706] text-white border-2 border-[#1E293B] font-bold"
+                          }`}>Review →</button>
+                        </Link>
+                      )}
+                    </div>
+                  ))}
+                  {dueReviews.length > 3 && (
+                    <p className="text-[11px] text-[#b45309] font-semibold">+{dueReviews.length - 3} more due</p>
+                  )}
+                </div>
               </div>
             )}
 

@@ -970,11 +970,21 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
 # ============ SM-2 ALGORITHM (fixed encoding) ============
 
 def sm2_next_review(ease_factor: float, interval: int, repetitions: int, score: int) -> dict:
-    """SM-2 spaced repetition. score: 0-100."""
-    quality = round(score / 20)  # 0-5
+    """
+    SM-2 Spaced Repetition Algorithm.
+    score: 0–100  →  quality: 0–5
+    
+    Schedule:
+      quality >= 3 (score >= 60%):
+        rep 0 → 1 day, rep 1 → 6 days, rep 2+ → prev_interval * ease_factor
+      quality < 3 (score < 60%):
+        reset interval to 1 day, keep repetitions (don't regress student progress)
+    """
+    quality = round(score / 20)  # maps 0-100 to 0-5
+
     if quality < 3:
-        # Failed — reset
-        repetitions = 0
+        # Failed — restart interval but don't reset repetitions completely
+        # (keeps ease_factor adjustments, just reschedules sooner)
         interval = 1
     else:
         if repetitions == 0:
@@ -982,11 +992,20 @@ def sm2_next_review(ease_factor: float, interval: int, repetitions: int, score: 
         elif repetitions == 1:
             interval = 6
         else:
-            interval = round(interval * ease_factor)
+            interval = max(1, round(interval * ease_factor))
         repetitions += 1
+
+    # Ease factor adjustment (SM-2 formula)
     ease_factor = max(1.3, ease_factor + 0.1 - (5 - quality) * (0.08 + (5 - quality) * 0.02))
-    next_review = datetime.now(timezone.utc) + timedelta(days=interval)
-    return {"ease_factor": round(ease_factor, 2), "interval": interval, "repetitions": repetitions, "next_review_date": next_review.isoformat()}
+
+    # Store next review as UTC ISO string without microseconds for clean comparison
+    next_review = datetime.now(timezone.utc).replace(microsecond=0) + timedelta(days=interval)
+    return {
+        "ease_factor": round(ease_factor, 2),
+        "interval": interval,
+        "repetitions": repetitions,
+        "next_review_date": next_review.isoformat()
+    }
 
 
 # ============ SPACED REPETITION ============
