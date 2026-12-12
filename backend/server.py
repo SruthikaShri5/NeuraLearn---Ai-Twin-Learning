@@ -845,7 +845,19 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
         upsert=True
     )
 
+    # ── XP Calculation ─────────────────────────────────────────────────────
+    # Base: score / 10  (100% = 10 XP, 70% = 7 XP)
+    # Bonus: +5 for perfect score, +3 for first attempt, +2 for speed (<60s)
+    # Focus bonus: +10 for completing 25 min focus session (separate endpoint)
     xp_gained = score // 10
+    if score == 100:
+        xp_gained += 5   # Perfect score bonus
+    total_sessions_check = await db.sessions.count_documents({"user_id": user["_id"], "lesson_id": req.lesson_id})
+    if total_sessions_check == 0:
+        xp_gained += 3   # First attempt bonus
+    if req.time_spent_seconds and 10 < req.time_spent_seconds < 60:
+        xp_gained += 2   # Speed bonus
+
     await db.users.update_one(
         {"_id": ObjectId(user["_id"])},
         {"$inc": {"xp": xp_gained}, "$set": {"last_active": datetime.now(timezone.utc).isoformat(), "learning_profile": profile}}
@@ -922,7 +934,19 @@ async def submit_quiz(req: SubmitQuizRequest, user: dict = Depends(get_current_u
         streak = max(1, streak)
 
     new_xp = (user_doc.get("xp", 0) or 0) + xp_gained
-    new_level = max(1, new_xp // 100 + 1)
+    # Level formula: each level requires progressively more XP
+    # Level 1: 0-99 XP, Level 2: 100-249, Level 3: 250-449, Level 4: 450-699...
+    # XP needed for level n = 100 + (n-1)*50  → cumulative threshold grows by 50 each level
+    def xp_to_level(xp):
+        level = 1
+        threshold = 100
+        accumulated = 0
+        while xp >= accumulated + threshold:
+            accumulated += threshold
+            level += 1
+            threshold += 50  # each level needs 50 more XP than the previous
+        return level
+    new_level = xp_to_level(new_xp)
     await db.users.update_one(
         {"_id": ObjectId(user["_id"])},
         {"$set": {"streak": streak, "level": new_level, "last_active": datetime.now(timezone.utc).isoformat()}}
