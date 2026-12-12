@@ -50,6 +50,7 @@ export function speak(text, options = {}) {
   utt.volume = options.volume ?? 1;
   const lang = options.lang ?? (useAppStore.getState().settings?.ttsLanguage || "en-IN");
   utt.lang = lang;
+  if (options.onend) utt.onend = options.onend;
 
   const assignVoice = () => {
     const voices = window.speechSynthesis.getVoices();

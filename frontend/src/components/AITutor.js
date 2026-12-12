@@ -113,62 +113,27 @@ export default function AITutor({ onClose, lessonContext = "" }) {
   const [loading, setLoading] = useState(false);
   const [slowWarning, setSlowWarning] = useState(false);
   const [voiceListening, setVoiceListening] = useState(false);
-  const voiceRecRef = useRef(null);
+  const [voiceTranscript, setVoiceTranscript] = useState("");
+  const voiceRecRef    = useRef(null);
+  const shouldListenRef = useRef(false); // continuous listen flag for visual mode
   const bottomRef = useRef(null);
-  const inputRef = useRef(null);
+  const inputRef  = useRef(null);
   const dialogRef = useRef(null);
   useFocusTrap(dialogRef);
 
-  // Voice input for visual / motor disabilities
+  const isVisual = disability === "visual";
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  const startVoice = useCallback(() => {
-    if (!SR) return;
-    const r = new SR();
-    r.lang = "en-IN";
-    r.continuous = false;
-    r.interimResults = false;
-    r.onresult = (e) => {
-      const text = e.results[0][0].transcript;
-      setInput(text);
-      setVoiceListening(false);
-    };
-    r.onerror = () => setVoiceListening(false);
-    r.onend = () => setVoiceListening(false);
-    voiceRecRef.current = r;
-    r.start();
-    setVoiceListening(true);
-  }, [SR]);
 
-  const stopVoice = useCallback(() => {
-    voiceRecRef.current?.stop();
-    setVoiceListening(false);
-  }, []);
-
-  // Close on Escape via focustrap-escape custom event dispatched by useFocusTrap
-  useEffect(() => {
-    const el = dialogRef.current;
-    if (!el) return;
-    const handler = () => onClose();
-    el.addEventListener("focustrap-escape", handler);
-    return () => el.removeEventListener("focustrap-escape", handler);
-  }, [onClose]);
-
-  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
-  useEffect(() => {
-    inputRef.current?.focus();
-    // Auto-speak welcome only for TTS-active users, with a small delay to let voices load
-    if (isTTSActive) setTimeout(() => speak(welcomeMsg), 600);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const sendMessage = async (text) => {
+  // ── Send a message (called by voice or text) ───────────────────────────
+  const sendMessage = useCallback(async (text) => {
     const trimmed = (text || input).trim();
-    if (!trimmed) return;
+    if (!trimmed || loading) return;
     setInput("");
+    setVoiceTranscript("");
     const userMsg = { role: "user", text: trimmed };
     setMessages((m) => [...m, userMsg]);
     setLoading(true);
     setSlowWarning(false);
-    // Show slow warning after 8s (Render cold start)
     const slowTimer = setTimeout(() => setSlowWarning(true), 8000);
     try {
       const reply = await callBackend({
@@ -181,29 +146,148 @@ export default function AITutor({ onClose, lessonContext = "" }) {
         learningProfile,
       });
       setMessages((m) => [...m, { role: "assistant", text: reply }]);
-      if (isTTSActive) speak(reply);
+      // Always speak replies for visual disability
+      if (isTTSActive || isVisual) {
+        stopSpeaking();
+        speak(reply, {
+          rate: 0.88,
+          onend: () => {
+            // After speaking, auto-restart listening for visual users
+            if (isVisual && shouldListenRef.current) startContinuousListen();
+          }
+        });
+      }
     } catch (err) {
       console.error("AI Tutor backend error:", err?.response?.status, err?.response?.data || err?.message);
-      // Show a helpful message if backend is waking up (cold start)
       const status = err?.response?.status;
       let fallback;
       if (!status || status === 0) {
-        fallback = "⏳ Backend is waking up (Render cold start — usually takes ~30s). Please try again in a moment.";
+        fallback = "Backend is waking up. Please try again in a moment.";
       } else if (status === 429) {
-        fallback = "⏱️ Too many requests. Please wait a moment and try again.";
+        fallback = "Too many requests. Please wait a moment and try again.";
       } else if (status === 500) {
-        fallback = "⚠️ Server error. The AI is temporarily unavailable. Using offline mode.\n\n" + getRuleBasedReply(trimmed, isJunior, disability);
+        fallback = "Server error. Using offline mode. " + getRuleBasedReply(trimmed, isJunior, disability);
       } else {
         fallback = getRuleBasedReply(trimmed, isJunior, disability);
       }
       setMessages((m) => [...m, { role: "assistant", text: fallback }]);
-      if (isTTSActive) speak(fallback);
+      if (isTTSActive || isVisual) speak(fallback);
     } finally {
       clearTimeout(slowTimer);
       setSlowWarning(false);
       setLoading(false);
     }
-  };
+  }, [input, loading, messages, lessonContext, disability, grade, emotionState, learningProfile, isTTSActive, isVisual, isJunior]); // eslint-disable-line
+
+  // ── Continuous voice listener (visual disability) ──────────────────────
+  const startContinuousListen = useCallback(() => {
+    if (!SR || loading) return;
+    try {
+      const r = new SR();
+      r.lang = "en-IN";
+      r.continuous = false;    // one utterance at a time, then auto-restart
+      r.interimResults = true;
+
+      r.onresult = (e) => {
+        const result = e.results[e.results.length - 1];
+        const text = result[0].transcript;
+        setVoiceTranscript(text);
+        if (result.isFinal) {
+          setVoiceTranscript("");
+          if (text.trim()) sendMessage(text.trim());
+        }
+      };
+      r.onerror = (e) => {
+        if (e.error === "not-allowed") {
+          shouldListenRef.current = false;
+          setVoiceListening(false);
+          speak("Microphone permission denied. Please allow microphone access.");
+        }
+        // On no-speech or aborted, restart automatically
+        else if (shouldListenRef.current) {
+          setTimeout(() => startContinuousListen(), 500);
+        }
+      };
+      r.onend = () => {
+        // Don't restart if speaking — wait for speech to end (handled in onend of TTS)
+        if (shouldListenRef.current && !window.speechSynthesis?.speaking) {
+          setTimeout(() => startContinuousListen(), 300);
+        } else if (!window.speechSynthesis?.speaking) {
+          setVoiceListening(false);
+        }
+      };
+
+      voiceRecRef.current = r;
+      r.start();
+      setVoiceListening(true);
+    } catch {
+      setVoiceListening(false);
+    }
+  }, [SR, loading, sendMessage]);
+
+  // Single-shot mic for motor disability
+  const startVoice = useCallback(() => {
+    if (!SR) return;
+    const r = new SR();
+    r.lang = "en-IN";
+    r.continuous = false;
+    r.interimResults = false;
+    r.onresult = (e) => { setInput(e.results[0][0].transcript); setVoiceListening(false); };
+    r.onerror  = () => setVoiceListening(false);
+    r.onend    = () => setVoiceListening(false);
+    voiceRecRef.current = r;
+    r.start();
+    setVoiceListening(true);
+  }, [SR]);
+
+  const stopVoice = useCallback(() => {
+    shouldListenRef.current = false;
+    voiceRecRef.current?.stop();
+    setVoiceListening(false);
+    setVoiceTranscript("");
+    stopSpeaking();
+  }, []);
+
+  const toggleVisualListen = useCallback(() => {
+    if (voiceListening) {
+      stopVoice();
+      speak("Voice assistant paused.");
+    } else {
+      shouldListenRef.current = true;
+      speak("I am listening. Ask me anything.", {
+        onend: () => startContinuousListen()
+      });
+      setVoiceListening(true);
+    }
+  }, [voiceListening, stopVoice, startContinuousListen]);
+
+  // Close on Escape
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el) return;
+    const handler = () => { stopVoice(); onClose(); };
+    el.addEventListener("focustrap-escape", handler);
+    return () => el.removeEventListener("focustrap-escape", handler);
+  }, [onClose, stopVoice]);
+
+  useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+
+  // On open: speak welcome + auto-start continuous listening for visual disability
+  useEffect(() => {
+    if (isVisual) {
+      shouldListenRef.current = true;
+      setTimeout(() => {
+        speak(welcomeMsg, {
+          rate: 0.88,
+          onend: () => { if (shouldListenRef.current) startContinuousListen(); }
+        });
+      }, 400);
+    } else {
+      inputRef.current?.focus();
+      if (isTTSActive) setTimeout(() => speak(welcomeMsg), 600);
+    }
+    return () => { stopVoice(); };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const clearChat = () =>
     setMessages([{ role: "assistant", text: isJunior ? "Chat cleared! Ask me anything 😊" : "Conversation cleared. How can I help?" }]);
@@ -357,63 +441,84 @@ export default function AITutor({ onClose, lessonContext = "" }) {
 
       {/* Input */}
       <div className="px-3 py-3 border-t border-[#e2e8f0] shrink-0">
-        <div className="flex items-center gap-2">
-          {/* Voice mic for visual/motor disabilities */}
-          {(disability === "visual" || disability === "motor") && SR && (
+        {/* Visual disability: large always-on mic with status */}
+        {isVisual ? (
+          <div className="flex flex-col items-center gap-2">
             <button
-              onClick={voiceListening ? stopVoice : startVoice}
-              className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all shrink-0 ${
+              onClick={toggleVisualListen}
+              className={`w-16 h-16 rounded-full border-4 flex items-center justify-center transition-all shadow-xl ${
                 voiceListening
                   ? "bg-[#E11D48] border-[#9F1239] text-white animate-pulse"
-                  : "bg-white border-[#E2E8F0] text-[#4F46E5] hover:border-[#4F46E5]"
+                  : "bg-[#4F46E5] border-[#3730A3] text-white hover:bg-[#4338CA]"
               }`}
-              aria-label={voiceListening ? "Stop voice input" : "Speak your question"}
-              title={voiceListening ? "Listening… click to stop" : "Click to speak"}
+              aria-label={voiceListening ? "Pause — click to stop listening" : "Start — click to speak to Neura"}
             >
-              {voiceListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+              {voiceListening ? <MicOff className="w-7 h-7" /> : <Mic className="w-7 h-7" />}
             </button>
-          )}
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
-            placeholder={
-              voiceListening ? "🎤 Listening..." :
-              disability === "visual" ? "Type or tap mic to speak..." :
-              disability === "motor" ? "Type 1–4 or tap mic..." :
-              isJunior ? "Ask Neura anything... 💬" : "Ask a question..."
-            }
-            className="flex-1 px-3 py-2.5 rounded-xl text-sm border-2 focus:outline-none focus:border-[#4F46E5] text-[#0F172A] border-[#E2E8F0]"
-            disabled={loading}
-            aria-label="Message to AI tutor"
-          />
-          {/* Stop speaking button for visual disability */}
-          {disability === "visual" && (
-            <button
-              onClick={() => stopSpeaking()}
-              className="w-10 h-10 flex items-center justify-center rounded-xl border-2 border-[#E2E8F0] text-[#64748B] hover:text-[#E11D48] hover:border-[#E11D48] transition-all shrink-0"
-              aria-label="Stop reading"
-              title="Stop reading aloud"
-            >
-              <Volume2 className="w-4 h-4" />
-            </button>
-          )}
-          <button
-            onClick={() => sendMessage()}
-            disabled={loading || !input.trim()}
-            className="w-10 h-10 flex items-center justify-center rounded-xl transition-all disabled:opacity-40 bg-[#4F46E5] text-white border-2 border-[#1E293B] shrink-0"
-            aria-label="Send message"
-            data-testid="tutor-send-btn"
-          >
-            <Send className="w-4 h-4" />
-          </button>
-        </div>
-        {voiceListening && (
-          <p className="text-[10px] text-[#E11D48] font-bold text-center mt-1 animate-pulse">
-            🔴 Listening… speak your question
-          </p>
+            {voiceTranscript && (
+              <p className="text-xs font-bold text-[#4F46E5] text-center px-2">
+                🎤 "{voiceTranscript}"
+              </p>
+            )}
+            <p className="text-[10px] text-[#64748B] text-center font-semibold">
+              {voiceListening
+                ? loading ? "⏳ Thinking…" : "🔴 Listening — speak your question"
+                : "Click mic to speak • Replies read aloud automatically"}
+            </p>
+            {slowWarning && (
+              <p className="text-[10px] text-[#D97706] font-semibold text-center">
+                ⏳ Waking up backend… please wait (~30s first time)
+              </p>
+            )}
+          </div>
+        ) : (
+          /* All other disabilities: text input + optional mic for motor */
+          <div className="flex flex-col gap-1">
+            <div className="flex items-center gap-2">
+              {disability === "motor" && SR && (
+                <button
+                  onClick={voiceListening ? stopVoice : startVoice}
+                  className={`w-10 h-10 flex items-center justify-center rounded-xl border-2 transition-all shrink-0 ${
+                    voiceListening
+                      ? "bg-[#E11D48] border-[#9F1239] text-white animate-pulse"
+                      : "bg-white border-[#E2E8F0] text-[#4F46E5] hover:border-[#4F46E5]"
+                  }`}
+                  aria-label={voiceListening ? "Stop voice input" : "Speak your question"}
+                >
+                  {voiceListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+                </button>
+              )}
+              <input
+                ref={inputRef}
+                type="text"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
+                placeholder={
+                  voiceListening ? "🎤 Listening..." :
+                  disability === "motor" ? "Type 1–4 or tap mic..." :
+                  isJunior ? "Ask Neura anything... 💬" : "Ask a question..."
+                }
+                className="flex-1 px-3 py-2.5 rounded-xl text-sm border-2 focus:outline-none focus:border-[#4F46E5] text-[#0F172A] border-[#E2E8F0]"
+                disabled={loading}
+                aria-label="Message to AI tutor"
+              />
+              <button
+                onClick={() => sendMessage()}
+                disabled={loading || !input.trim()}
+                className="w-10 h-10 flex items-center justify-center rounded-xl transition-all disabled:opacity-40 bg-[#4F46E5] text-white border-2 border-[#1E293B] shrink-0"
+                aria-label="Send message"
+                data-testid="tutor-send-btn"
+              >
+                <Send className="w-4 h-4" />
+              </button>
+            </div>
+            {slowWarning && (
+              <p className="text-[10px] text-[#D97706] font-semibold text-center">
+                ⏳ Waking up backend… please wait (~30s first time)
+              </p>
+            )}
+          </div>
         )}
       </div>
     </div>
